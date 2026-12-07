@@ -25,6 +25,9 @@
 #define PET_ARM_L_REVERSE 0
 #define PET_ARM_R_REVERSE 1
 
+// 펫과 밴드가 같은 무선 채널을 써야 ESP-NOW로 통신돼요 (1~13, 두 보드가 같은 값)
+#define PET_RADIO_CHANNEL 1
+
 enum PetSpecies { PENGUIN = 0, MONKEY = 1, LION = 2 };
 enum PetMode { SIM = 0, REAL = 1 };
 
@@ -116,6 +119,7 @@ class Pet {
   void hug();            // 두 팔로 안기
   void adopt();  // 펫 입양(등록): 웹페이지에서 이름을 받아 펫이 기억해요
   const char* getName() { return _name; }
+  uint8_t kit() { return _kit; }
 
   // 감지하기
   int card();

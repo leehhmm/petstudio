@@ -2,6 +2,7 @@
 #include <Wire.h>
 #include <WiFi.h>
 #include <esp_now.h>
+#include <esp_wifi.h>
 #include <U8g2lib.h>
 #include <HUSKYLENS.h>
 #include <Preferences.h>
@@ -47,9 +48,13 @@ bool Band::lidOpen() { if (Pet::instance) { Pet::instance->ensure(); return Pet:
 bool Band::connected() { return Pet::instance && millis() - Pet::instance->bandSeen < 500; }
 
 // ---------- ESP-NOW ----------
+// 무선 진단: 밴드 신호가 안 올 때 이유를 시리얼에 알려 줘요
+static volatile uint32_t gRxBand = 0, gRxBadSize = 0, gRxOtherKit = 0;
+static volatile uint8_t gOtherKit = 0;
 static void onRecv(const esp_now_recv_info_t* info, const uint8_t* data, int len) {
   if (!Pet::instance || len < 3 || data[0] != 'D') return;
-  if (data[1] == 1 && len == sizeof(DoroPacket)) { DoroPacket p; memcpy(&p, data, sizeof(p)); Pet::instance->onPacket(p); }
+  if (data[1] == 1 && len != sizeof(DoroPacket)) { gRxBadSize++; return; }
+  if (data[1] == 1) { DoroPacket p; memcpy(&p, data, sizeof(p)); gRxBand++; if (p.kit != Pet::instance->kit()) { gRxOtherKit++; gOtherKit = p.kit; } Pet::instance->onPacket(p); }
   else if (data[1] == 3 && len == sizeof(DoroName)) { DoroName n; memcpy(&n, data, sizeof(n)); Pet::instance->onName(n); }
 }
 
@@ -84,6 +89,7 @@ void Pet::begin() {
   else Serial.println("[펫] HuskyLens를 찾지 못했어요. T선은 RX2 패드, R선은 TX2 패드에 연결됐는지, HuskyLens 설정이 UART 9600인지 확인하세요.");
   // ESP-NOW
   WiFi.mode(WIFI_STA);
+  esp_wifi_set_channel(PET_RADIO_CHANNEL, WIFI_SECOND_CHAN_NONE);
   if (esp_now_init() == ESP_OK) {
     esp_now_register_recv_cb(onRecv);
     esp_now_peer_info_t peer = {};
@@ -95,7 +101,7 @@ void Pet::begin() {
     Serial.println("[펫] ESP-NOW 시작 실패");
   }
   { Preferences pr; pr.begin("doropet", true); String nm = pr.getString("name", ""); pr.end(); if (nm.length()) { strncpy(_name, nm.c_str(), sizeof(_name) - 1); _nameUntil = millis() + 2500; } }
-  Serial.printf("[펫] %s 펫 준비 완료 · %s 모드 · 키트 %d\n", SPECIES_KO[_species], _mode == REAL ? "REAL" : "SIM", _kit);
+  Serial.printf("[펫] %s 펫 준비 완료 · %s 모드 · 키트 %d · 무선 채널 %d\n", SPECIES_KO[_species], _mode == REAL ? "REAL" : "SIM", _kit, PET_RADIO_CHANNEL);
   if (_mode == SIM) Serial.println("[펫] SIM 모드: 보드에서는 바퀴와 서보가 움직이지 않아요. 실물로 움직이려면 REAL로 바꾸세요.");
   xTaskCreatePinnedToCore(serviceThunk, "pet", 6144, this, 1, nullptr, 0);
 }
@@ -229,7 +235,7 @@ void Pet::feed(int n) { _hunger = constrain(_hunger - n, 0.0f, 100.0f); }
 
 // ---------- 백그라운드 작업 (20ms마다) ----------
 void Pet::serviceTask() {
-  uint32_t lastHusky = 0, lastDraw = 0, lastSend = 0, lastStat = millis();
+  uint32_t lastHusky = 0, lastDraw = 0, lastSend = 0, lastStat = millis(), lastDiag = millis();
   for (;;) {
     uint32_t now = millis();
     _pressure = analogRead(PET_PIN_FSR);
@@ -256,6 +262,15 @@ void Pet::serviceTask() {
       if (_hunger > 80) _mood = max(0.0f, _mood - 0.6f);
     }
     if (_pressure > 300 && _pressure < 3000) _mood = min(100.0f, _mood + 0.06f);
+    if (now - lastDiag > 4000) {
+      lastDiag = now;
+      if (now - bandSeen > 1000) {
+        if (gRxOtherKit) Serial.printf("[펫] 밴드 신호는 오는데 키트 번호가 달라요: 밴드 %d번, 펫 %d번. 같은 번호로 맞춰 주세요.\n", gOtherKit, _kit);
+        else if (gRxBadSize) Serial.println("[펫] 밴드 신호는 오는데 버전이 달라요. 밴드와 펫을 같은 버전으로 다시 올려 주세요.");
+        else Serial.println("[펫] 밴드 신호가 하나도 안 들어와요. 밴드 전원, 밴드 펌웨어, 무선 채널을 확인해 주세요.");
+        gRxOtherKit = 0; gRxBadSize = 0;
+      }
+    }
     if (now - lastDraw > 80) { lastDraw = now; drawFace(now); }
     if (now - lastSend > 50) { lastSend = now; sendStatus(); }
     vTaskDelay(pdMS_TO_TICKS(20));

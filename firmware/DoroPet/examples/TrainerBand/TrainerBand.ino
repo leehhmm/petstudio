@@ -6,6 +6,7 @@
 #include <Wire.h>
 #include <WiFi.h>
 #include <esp_now.h>
+#include <esp_wifi.h>
 #include <BLEDevice.h>
 #include <BLEServer.h>
 #include <BLE2902.h>
@@ -78,7 +79,8 @@ void setup() {
   for (int i = 0; i < 50; i++) { float p, r; mpuRead(p, r); pitch0 += p / 50; roll0 += r / 50; delay(20); }
 
   WiFi.mode(WIFI_STA);
-  esp_now_init();
+  esp_wifi_set_channel(PET_RADIO_CHANNEL, WIFI_SECOND_CHAN_NONE);  // 펫과 같은 채널
+  if (esp_now_init() != ESP_OK) Serial.println("[밴드] ESP-NOW 시작 실패");
   esp_now_register_recv_cb(onRecv);
   esp_now_peer_info_t peer = {};
   memcpy(peer.peer_addr, BCAST, 6);
@@ -104,10 +106,10 @@ void setup() {
   adv->setAdvertisementData(advData);
   adv->setScanResponseData(scanData);
   adv->start();
-  Serial.printf("[밴드] 준비 완료 · %s\n", name);
+  Serial.printf("[밴드] 준비 완료 · %s · 키트 %d · 무선 채널 %d\n", name, KIT_ID, PET_RADIO_CHANNEL);
 }
 
-uint32_t lastSend = 0, lastBle = 0;
+uint32_t lastSend = 0, lastBle = 0, lastDiag = 0, sendFail = 0;
 
 void loop() {
   float p, r;
@@ -124,7 +126,7 @@ void loop() {
     pk.pitch = constrain((int)pitchF, -90, 90);
     pk.roll = constrain((int)rollF, -90, 90);
     pk.lid = lid;
-    esp_now_send(BCAST, (uint8_t*)&pk, sizeof(pk));
+    if (esp_now_send(BCAST, (uint8_t*)&pk, sizeof(pk)) != ESP_OK) sendFail++;
   }
   if (bleOn && now - lastBle >= 50) {
     lastBle = now;
@@ -137,6 +139,13 @@ void loop() {
              petAlive ? petStatus.wheelL : 0, petAlive ? petStatus.wheelR : 0);
     tx->setValue((uint8_t*)line, strlen(line));
     tx->notify();
+  }
+  // 5초마다 밴드 상태를 시리얼에 알려 줘요
+  if (now - lastDiag > 5000) {
+    lastDiag = now;
+    Serial.printf("[밴드] 키트 %d · 기울기 앞뒤 %d 좌우 %d · 펫 신호 %s%s\n", KIT_ID, (int)pitchF, (int)rollF,
+                  millis() - petSeen < 1000 ? "받는 중" : "없음", sendFail ? " · 보내기 실패 있음" : "");
+    sendFail = 0;
   }
   delay(5);
 }
