@@ -13,6 +13,8 @@
 #include <DoroPet.h>  // DoroPacket 구조
 
 #define KIT_ID 1            // 펫과 같은 번호 (Pet pet(LION, REAL, 1);)
+#define PIN_SDA 21          // MPU6050 SDA 핀 (다른 핀에 꽂았으면 여기만 바꿔요)
+#define PIN_SCL 22          // MPU6050 SCL 핀
 #define PIN_LID 13          // 문양 보관함 리드 스위치 (뚜껑 안쪽 자석)
 #define LID_OPEN_LEVEL HIGH // 뚜껑이 닫히면 자석이 붙어 스위치가 닫히고 LOW
 #define PITCH_SIGN 1        // 밴드를 차는 방향에 따라 -1로 바꿔요
@@ -48,6 +50,9 @@ class ServerCb : public BLEServerCallbacks {
   void onDisconnect(BLEServer* s) override { bleOn = false; s->getAdvertising()->start(); }
 };
 
+volatile uint32_t sentOk = 0, sentFail = 0;
+void onSent(const esp_now_send_info_t* info, esp_now_send_status_t st) { if (st == ESP_NOW_SEND_SUCCESS) sentOk++; else sentFail++; }
+
 void onRecv(const esp_now_recv_info_t* info, const uint8_t* data, int len) {
   if (len != sizeof(DoroPacket)) return;
   DoroPacket p;
@@ -70,11 +75,11 @@ void mpuRead(float& pitch, float& roll) {
 void setup() {
   Serial.begin(115200);
   pinMode(PIN_LID, INPUT_PULLUP);
-  Wire.begin(21, 22);
+  Wire.begin(PIN_SDA, PIN_SCL);
   Wire.beginTransmission(0x68);
   Wire.write(0x6B);
   Wire.write(0);  // MPU6050 깨우기
-  if (Wire.endTransmission() != 0) Serial.println("[밴드] MPU6050을 찾지 못했어요. SDA 21, SCL 22 연결을 확인하세요.");
+  if (Wire.endTransmission() != 0) Serial.printf("[밴드] MPU6050을 찾지 못했어요. SDA %d, SCL %d 연결을 확인하세요 (핀은 파일 맨 위 PIN_SDA, PIN_SCL).\n", PIN_SDA, PIN_SCL);
   // 처음 1초 동안의 자세를 0도로 맞춤 (손목을 편하게 둔 상태)
   for (int i = 0; i < 50; i++) { float p, r; mpuRead(p, r); pitch0 += p / 50; roll0 += r / 50; delay(20); }
 
@@ -82,8 +87,11 @@ void setup() {
   esp_wifi_set_channel(PET_RADIO_CHANNEL, WIFI_SECOND_CHAN_NONE);  // 펫과 같은 채널
   if (esp_now_init() != ESP_OK) Serial.println("[밴드] ESP-NOW 시작 실패");
   esp_now_register_recv_cb(onRecv);
+  esp_now_register_send_cb(onSent);
   esp_now_peer_info_t peer = {};
   memcpy(peer.peer_addr, BCAST, 6);
+  peer.channel = PET_RADIO_CHANNEL;
+  peer.ifidx = WIFI_IF_STA;
   esp_now_add_peer(&peer);
 
   char name[20];
@@ -143,9 +151,9 @@ void loop() {
   // 5초마다 밴드 상태를 시리얼에 알려 줘요
   if (now - lastDiag > 5000) {
     lastDiag = now;
-    Serial.printf("[밴드] 키트 %d · 기울기 앞뒤 %d 좌우 %d · 펫 신호 %s%s\n", KIT_ID, (int)pitchF, (int)rollF,
-                  millis() - petSeen < 1000 ? "받는 중" : "없음", sendFail ? " · 보내기 실패 있음" : "");
-    sendFail = 0;
+    Serial.printf("[밴드] 키트 %d · 기울기 앞뒤 %d 좌우 %d · 펫 신호 %s · 5초 동안 보낸 신호 %u개 (실패 %u)\n", KIT_ID, (int)pitchF, (int)rollF,
+                  millis() - petSeen < 1000 ? "받는 중" : "없음", (unsigned)sentOk, (unsigned)(sentFail + sendFail));
+    sendFail = 0; sentOk = 0; sentFail = 0;
   }
   delay(5);
 }

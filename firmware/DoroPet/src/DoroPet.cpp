@@ -49,9 +49,10 @@ bool Band::connected() { return Pet::instance && millis() - Pet::instance->bandS
 
 // ---------- ESP-NOW ----------
 // 무선 진단: 밴드 신호가 안 올 때 이유를 시리얼에 알려 줘요
-static volatile uint32_t gRxBand = 0, gRxBadSize = 0, gRxOtherKit = 0;
+static volatile uint32_t gRxAll = 0, gRxBand = 0, gRxBadSize = 0, gRxOtherKit = 0;
 static volatile uint8_t gOtherKit = 0;
 static void onRecv(const esp_now_recv_info_t* info, const uint8_t* data, int len) {
+  gRxAll++;
   if (!Pet::instance || len < 3 || data[0] != 'D') return;
   if (data[1] == 1 && len != sizeof(DoroPacket)) { gRxBadSize++; return; }
   if (data[1] == 1) { DoroPacket p; memcpy(&p, data, sizeof(p)); gRxBand++; if (p.kit != Pet::instance->kit()) { gRxOtherKit++; gOtherKit = p.kit; } Pet::instance->onPacket(p); }
@@ -89,12 +90,14 @@ void Pet::begin() {
   else Serial.println("[펫] HuskyLens를 찾지 못했어요. T선은 RX2 패드, R선은 TX2 패드에 연결됐는지, HuskyLens 설정이 UART 9600인지 확인하세요.");
   // ESP-NOW
   WiFi.mode(WIFI_STA);
+  WiFi.setSleep(false);  // 무선 절전을 꺼서 밴드 신호를 놓치지 않게
   esp_wifi_set_channel(PET_RADIO_CHANNEL, WIFI_SECOND_CHAN_NONE);
   if (esp_now_init() == ESP_OK) {
     esp_now_register_recv_cb(onRecv);
     esp_now_peer_info_t peer = {};
     memcpy(peer.peer_addr, BCAST, 6);
-    peer.channel = 0;
+    peer.channel = PET_RADIO_CHANNEL;
+    peer.ifidx = WIFI_IF_STA;
     peer.encrypt = false;
     esp_now_add_peer(&peer);
   } else {
@@ -264,12 +267,13 @@ void Pet::serviceTask() {
     if (_pressure > 300 && _pressure < 3000) _mood = min(100.0f, _mood + 0.06f);
     if (now - lastDiag > 4000) {
       lastDiag = now;
-      if (now - bandSeen > 1000) {
+      if ((int32_t)(millis() - bandSeen) > 1000) {
         if (gRxOtherKit) Serial.printf("[펫] 밴드 신호는 오는데 키트 번호가 달라요: 밴드 %d번, 펫 %d번. 같은 번호로 맞춰 주세요.\n", gOtherKit, _kit);
         else if (gRxBadSize) Serial.println("[펫] 밴드 신호는 오는데 버전이 달라요. 밴드와 펫을 같은 버전으로 다시 올려 주세요.");
-        else Serial.println("[펫] 밴드 신호가 하나도 안 들어와요. 밴드 전원, 밴드 펌웨어, 무선 채널을 확인해 주세요.");
+        else Serial.printf("[펫] 밴드 신호가 안 들어와요 (4초 동안 받은 무선 신호 %u개, 그중 밴드 %u개). 밴드 전원, 밴드 펌웨어를 확인해 주세요.\n", (unsigned)gRxAll, (unsigned)gRxBand);
         gRxOtherKit = 0; gRxBadSize = 0;
       }
+      gRxAll = 0; gRxBand = 0;
     }
     if (now - lastDraw > 80) { lastDraw = now; drawFace(now); }
     if (now - lastSend > 50) { lastSend = now; sendStatus(); }
