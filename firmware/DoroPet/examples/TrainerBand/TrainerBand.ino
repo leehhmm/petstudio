@@ -94,8 +94,14 @@ void setup() {
   BLECharacteristic* rx = svc->createCharacteristic(NUS_RX, BLECharacteristic::PROPERTY_WRITE);
   rx->setCallbacks(new RxCb());
   svc->start();
+  // 광고 패킷에 이름을, 스캔 응답에 서비스 번호를 나눠 담아요 (윈도우 크롬에서도 목록에 잘 보이게)
   BLEAdvertising* adv = BLEDevice::getAdvertising();
-  adv->addServiceUUID(NUS_SERVICE);
+  BLEAdvertisementData advData, scanData;
+  advData.setFlags(0x06);
+  advData.setName(name);
+  scanData.setCompleteServices(BLEUUID(NUS_SERVICE));
+  adv->setAdvertisementData(advData);
+  adv->setScanResponseData(scanData);
   adv->start();
   Serial.printf("[밴드] 준비 완료 · %s\n", name);
 }
