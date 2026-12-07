@@ -61,6 +61,8 @@ struct __attribute__((packed)) DoroPacket {
   uint8_t hunger;
   uint8_t face;
   uint8_t flags;    // bit0: 펫이 이름을 기다리는 중
+  int8_t wheelL;    // 펫이 지금 돌리는 왼쪽 바퀴 (-100~100), 화면 속 펫이 따라 움직여요
+  int8_t wheelR;    // 오른쪽 바퀴
 };
 
 // 웹페이지 -> 밴드 -> 펫 이름 전달
@@ -149,6 +151,7 @@ class Pet {
   uint32_t _nameUntil = 0;
   volatile PetFace _face = FACE_NORMAL;
   volatile int _customFace = -1;
+  volatile int _wheelL = 0, _wheelR = 0;
   volatile uint32_t _wagUntil = 0;
   volatile bool _sitting = false;
   volatile float _mood = 60, _hunger = 40;

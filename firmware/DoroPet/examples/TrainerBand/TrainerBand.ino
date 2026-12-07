@@ -25,6 +25,7 @@ static const uint8_t BCAST[6] = {0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF};
 BLECharacteristic* tx;
 volatile bool bleOn = false;
 volatile DoroPacket petStatus = {};
+volatile uint32_t petSeen = 0;
 float pitchF = 0, rollF = 0, pitch0 = 0, roll0 = 0;
 
 // 웹페이지가 보낸 "NAME:보리" 를 펫에게 전달
@@ -50,7 +51,7 @@ void onRecv(const esp_now_recv_info_t* info, const uint8_t* data, int len) {
   if (len != sizeof(DoroPacket)) return;
   DoroPacket p;
   memcpy(&p, data, sizeof(p));
-  if (p.magic == 'D' && p.type == 2 && p.kit == KIT_ID) memcpy((void*)&petStatus, &p, sizeof(p));
+  if (p.magic == 'D' && p.type == 2 && p.kit == KIT_ID) { memcpy((void*)&petStatus, &p, sizeof(p)); petSeen = millis(); }
 }
 
 void mpuRead(float& pitch, float& roll) {
@@ -127,10 +128,13 @@ void loop() {
   }
   if (bleOn && now - lastBle >= 50) {
     lastBle = now;
-    char line[64];
+    char line[96];
     // pitch,roll,뚜껑,카드,압력,기분,배고픔,표정,이름대기
-    snprintf(line, sizeof(line), "%d,%d,%d,%d,%d,%d,%d,%d,%d\n", (int)pitchF, (int)rollF, lid, petStatus.card,
-             petStatus.pressure, petStatus.mood, petStatus.hunger, petStatus.face, petStatus.flags);
+    // 펫 신호가 1초 넘게 없으면 바퀴 값은 0으로 (화면 속 펫이 멈추게)
+    bool petAlive = millis() - petSeen < 1000;
+    snprintf(line, sizeof(line), "%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d\n", (int)pitchF, (int)rollF, lid, petStatus.card,
+             petStatus.pressure, petStatus.mood, petStatus.hunger, petStatus.face, petStatus.flags,
+             petAlive ? petStatus.wheelL : 0, petAlive ? petStatus.wheelR : 0);
     tx->setValue((uint8_t*)line, strlen(line));
     tx->notify();
   }

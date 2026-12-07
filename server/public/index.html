@@ -599,7 +599,8 @@ $('bleBtn').onclick=async()=>{
     const dev=await navigator.bluetooth.requestDevice({filters:[{namePrefix:'DORO-BAND'},{services:[NUS]}],optionalServices:[NUS]});
     const srv=await (await dev.gatt.connect()).getPrimaryService(NUS);const ch=await srv.getCharacteristic(TX);try{rxChar=await srv.getCharacteristic('6e400002-b5a3-f393-e0a9-e50e24dcca9e')}catch(e){rxChar=null}
     let buf='';ch.addEventListener('characteristicvaluechanged',e=>{buf+=new TextDecoder().decode(e.target.value);let i;while((i=buf.indexOf('\n'))>=0){
-      const [p,r,l,c,f,m,h,fc,fl]=buf.slice(0,i).split(',').map(Number);buf=buf.slice(i+1);
+      const [p,r,l,c,f,m,h,fc,fl,wl,wr]=buf.slice(0,i).split(',').map(Number);buf=buf.slice(i+1);
+      if(Number.isFinite(wl)&&Number.isFinite(wr)){B.wl=wl;B.wr=wr;B.wheelAt=performance.now()}
       B.pitch=p||0;B.roll=r||0;B.lid=!!l;
       if(mode()==='REAL'&&!running){S.pressure=f||0;if(m>=0)S.mood=m;if(h>=0)S.hunger=h;if(FACE_NAMES[fc])S.face=FACE_NAMES[fc];if(c&&c!==twinCard)showCard(c);twinCard=c;B.twin=true;if((fl&1)&&!nameWait)askName(true)}
     }});
@@ -767,7 +768,7 @@ const HELP=[['펫 만들기',[['Pet pet(LION, SIM);','펫 객체를 만들어요
  ['아두이노 기본',[['delay(500);','0.5초 기다려요'],['Serial.println("안녕");','시리얼 모니터에 출력해요'],['random(1, 7)','1~6 중 무작위 숫자'],['millis()','실행한 뒤 지난 시간(ms)']]]];
 $('helpList').innerHTML=HELP.map(([g,fs])=>`<div class="hg">${g}</div>`+fs.map(([c,d])=>`<div class="fn"><code>${esc(c)}</code><p>${d}</p><button class="mini" data-ins="${esc(c).replace(/"/g,'&quot;')}">넣기</button></div>`).join('')).join('')+
  '<p class="note" style="margin-top:14px">SIM에서는 loop()가 끝날 때마다 다시 실행되고, 동작 함수는 끝날 때까지 기다린 뒤 다음 줄로 넘어가요. 실물 펫(REAL)에서도 같은 함수가 같은 순서로 동작하도록 펫 라이브러리를 만들어요.</p>'+
- '<p class="note">실제 밴드 연결 규격: 장치 이름 DORO-BAND-로 시작, Nordic UART 서비스로 "pitch,roll,뚜껑,카드번호,압력,기분,배고픔,표정,플래그" 한 줄씩 보내요.</p>';
+ '<p class="note">실제 밴드 연결 규격: 장치 이름 DORO-BAND-로 시작, Nordic UART 서비스로 "pitch,roll,뚜껑,카드번호,압력,기분,배고픔,표정,플래그,왼바퀴,오른바퀴" 한 줄씩 보내요.</p>';
 $('helpList').onclick=e=>{const c=e.target.dataset.ins;if(c){insertAtCursor(c.includes(';')||c.startsWith('int ')?c:c);toast('코드에 넣었어요')}};
 
 /* ---------- 상태 표시 ---------- */
@@ -896,6 +897,10 @@ function frame(now){
   const dt=Math.min(.05,(now-prev)/1000);prev=now;
   if(performance.now()<serSensor.until){S.pressure=serSensor.pressure}
   else if(!B.twin){S.pressure=patting?clamp(S.pressure+dt*9000,0,2600+Math.random()*200):Math.max(0,S.pressure-dt*9000)}
+  // 실물 펫이 돌리는 바퀴 값을 화면 속 펫이 그대로 따라 해요 (디지털 트윈: REAL 모드, 가상 실행 중이 아닐 때)
+  if(!running&&mode()==='REAL'&&B.real&&performance.now()-(B.wheelAt||0)<600){S.vl=clamp(B.wl/100,-1,1);S.vr=clamp(B.wr/100,-1,1)}
+  else if(!running&&B.twinMove){S.vl=S.vr=0}
+  B.twinMove=!running&&mode()==='REAL'&&B.real&&performance.now()-(B.wheelAt||0)<600;
     const v=(S.vl+S.vr)/2*150,om=(S.vl-S.vr)*2.2;S.hd+=om*dt;S.turnAcc+=Math.abs(om)*dt;
   S.x=clamp(S.x+Math.sin(S.hd)*v*dt,50,W-50);S.y=clamp(S.y-Math.cos(S.hd)*v*dt,150,H-80);
   if(running){decay+=dt;if(decay>1){decay=0;S.hunger=clamp(S.hunger+.6,0,100);if(S.hunger>80)S.mood=clamp(S.mood-.6,0,100)}}

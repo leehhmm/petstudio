@@ -119,7 +119,13 @@ void Pet::motor(int a, int b, int v) {
   if (v >= 0) { ledcWrite(a, v); ledcWrite(b, 0); }
   else { ledcWrite(a, 0); ledcWrite(b, -v); }
 }
-void Pet::setWheels(int l, int r) { ensure(); motor(PET_PIN_M1A, PET_PIN_M1B, l); motor(PET_PIN_M2A, PET_PIN_M2B, r); }
+void Pet::setWheels(int l, int r) {
+  ensure();
+  _wheelL = constrain(l, -255, 255) * 100 / 255;
+  _wheelR = constrain(r, -255, 255) * 100 / 255;
+  motor(PET_PIN_M1A, PET_PIN_M1B, l);
+  motor(PET_PIN_M2A, PET_PIN_M2B, r);
+}
 void Pet::servoDeg(int pin, int deg) {
   if (_mode == SIM) return;
   int us = map(constrain(deg, 0, 180), 0, 180, 500, 2400);
@@ -265,6 +271,8 @@ void Pet::sendStatus() {
   p.hunger = (uint8_t)_hunger;
   p.face = _face;
   p.flags = waitingName ? 1 : 0;
+  p.wheelL = _wheelL;
+  p.wheelR = _wheelR;
   esp_now_send(BCAST, (uint8_t*)&p, sizeof(p));
 }
 
