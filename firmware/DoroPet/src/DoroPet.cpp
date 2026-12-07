@@ -111,7 +111,9 @@ void Pet::drive(int pitch, int roll) {
   ensure();
   float f = abs(pitch) < 10 ? 0 : constrain(pitch / 45.0f, -1.0f, 1.0f);
   float t = abs(roll) < 10 ? 0 : constrain(roll / 45.0f, -1.0f, 1.0f);
-  setWheels((int)(constrain(f + t * 0.7f, -1.0f, 1.0f) * 230), (int)(constrain(f - t * 0.7f, -1.0f, 1.0f) * 230));
+  // 앞뒤 기울기 = 직진·후진, 좌우 기울기 = 제자리 회전 (더 많이 기울인 쪽 하나만)
+  if (fabsf(f) >= fabsf(t)) setWheels((int)(f * 230), (int)(f * 230));
+  else setWheels((int)(t * 190), (int)(-t * 190));
 }
 void Pet::forward(int ms) { log("forward"); setWheels(200, 200); delay(ms); stop(); }
 void Pet::backward(int ms) { log("backward"); setWheels(-180, -180); delay(ms); stop(); }

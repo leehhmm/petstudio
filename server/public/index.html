@@ -530,7 +530,8 @@ const pet={
   adopt(){return askName(false)},
   face(f){f=String(f).toLowerCase();if(!FACES.includes(f)){serWrite(`[펫] '${f}' 표정은 없어요. ${FACES.join(', ')} 중에서 골라요.`,1);return}S.face=f},
   move(l,r){wheels((+l||0)/255,(+r||0)/255)},
-  drive(p,r){p=+p||0;r=+r||0;const f=Math.abs(p)<10?0:clamp(p/45,-1,1),t=Math.abs(r)<10?0:clamp(r/45,-1,1);wheels(f+t*.7,f-t*.7)},
+  drive(p,r){p=+p||0;r=+r||0;const f=Math.abs(p)<10?0:clamp(p/45,-1,1),t=Math.abs(r)<10?0:clamp(r/45,-1,1);
+    if(Math.abs(f)>=Math.abs(t))wheels(f,f);else wheels(t*.8,-t*.8)},  // 앞뒤 기울기=직진·후진, 좌우 기울기=제자리 회전 (더 많이 기울인 쪽 하나만)
   stop(){wheels(0,0)},
   async forward(ms=1000){wheels(.8,.8);await sleep(ms);wheels(0,0)},
   async backward(ms=1000){wheels(-.7,-.7);await sleep(ms);wheels(0,0)},
@@ -771,7 +772,7 @@ function renderCards(){$('cardGrid').innerHTML=allCards().map(c=>`<div class="tc
 
 /* ---------- 도움말 ---------- */
 const HELP=[['펫 만들기',[['Pet pet(LION, SIM);','펫 객체를 만들어요. 종류는 PENGUIN · MONKEY · LION, 모드는 SIM(가상) · REAL(실물)'],['pet.adopt();','펫 입양: 이름을 지어 주는 창이 떠요. 지은 이름은 펫이 기억해요 (1번 등록 카드와 함께 써요)'],['pet.name("보리");','코드에서 바로 이름을 정해요']]],
- ['움직이기',[['pet.drive(band.pitch(), band.roll());','밴드 기울기대로 바로 운전해요 (10° 이하는 무시)'],['pet.move(180, 180);','왼쪽 · 오른쪽 바퀴 속도를 정해요 (-255~255)'],['pet.forward(1000);','1초 동안 앞으로 가요. backward, left, right도 있어요'],['pet.stop();','멈춰요'],['pet.spin();','제자리에서 한 바퀴 돌아요. spin(2)는 두 바퀴']]],
+ ['움직이기',[['pet.drive(band.pitch(), band.roll());','밴드로 운전해요. 앞뒤로 기울이면 직진·후진, 좌우로 기울이면 그 방향으로 제자리 회전 (10° 이하는 무시)'],['pet.move(180, 180);','왼쪽 · 오른쪽 바퀴 속도를 정해요 (-255~255)'],['pet.forward(1000);','1초 동안 앞으로 가요. backward, left, right도 있어요'],['pet.stop();','멈춰요'],['pet.spin();','제자리에서 한 바퀴 돌아요. spin(2)는 두 바퀴']]],
  ['표현하기',[['pet.face("happy");','OLED 표정: normal · happy · sad · surprised · sleepy · love · angry'],['pet.wag(3);','꼬리 서보로 꼬리를 3번 흔들어요'],['pet.hello();','한 팔을 흔들며 인사해요'],['pet.dance();','춤을 춰요'],['pet.sit();','멈춰서 얌전히 앉아 있어요']]],
  ['팔 움직이기',[['pet.leftArm(90);','왼팔 각도: 0은 내림, 90은 앞으로, 180은 번쩍 올림. rightArm도 있어요'],['pet.arms(180, 0);','두 팔을 한 번에: (왼팔, 오른팔)'],['pet.raise();','만세! 두 팔을 번쩍 들었다 내려요'],['pet.flap(3);','양팔을 3번 파닥파닥'],['pet.wave(2);','오른팔로 2번 손 흔들기'],['pet.hug();','두 팔로 안아요']]],
  ['감지하기',[['int id = pet.card();','HuskyLens가 새로 본 카드 번호 (없으면 0). 카드 한 장을 보여 주면 한 번만 알려 줘요'],['pet.touched()','머리를 쓰다듬고 있으면 true'],['pet.pressure()','머리 압력센서 값 0~4095'],['band.pitch()','밴드 앞뒤 기울기 (앞이 +)'],['band.roll()','밴드 좌우 기울기 (오른쪽이 +)'],['band.lidOpen()','문양 보관함(카드함) 뚜껑이 열려 있으면 true. 스위치 입력으로 운전 모드와 카드 모드를 나눠요']]],
