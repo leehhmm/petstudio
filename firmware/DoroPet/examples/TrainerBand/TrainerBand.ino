@@ -145,8 +145,13 @@ void loop() {
     snprintf(line, sizeof(line), "%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d\n", (int)pitchF, (int)rollF, lid, petStatus.card,
              petStatus.pressure, petStatus.mood, petStatus.hunger, petStatus.face, petStatus.flags,
              petAlive ? petStatus.wheelL : 0, petAlive ? petStatus.wheelR : 0);
-    tx->setValue((uint8_t*)line, strlen(line));
-    tx->notify();
+    // 블루투스 한 번에 20바이트까지만 확실히 가서, 줄을 20바이트씩 나눠 보내요 (페이지가 줄바꿈으로 다시 합쳐요)
+    size_t n = strlen(line);
+    for (size_t i = 0; i < n; i += 20) {
+      size_t len = n - i < 20 ? n - i : 20;
+      tx->setValue((uint8_t*)line + i, len);
+      tx->notify();
+    }
   }
   // 5초마다 밴드 상태를 시리얼에 알려 줘요
   if (now - lastDiag > 5000) {

@@ -601,12 +601,12 @@ $('bleBtn').onclick=async()=>{
     const srv=await (await dev.gatt.connect()).getPrimaryService(NUS);const ch=await srv.getCharacteristic(TX);try{rxChar=await srv.getCharacteristic('6e400002-b5a3-f393-e0a9-e50e24dcca9e')}catch(e){rxChar=null}
     let buf='';ch.addEventListener('characteristicvaluechanged',e=>{buf+=new TextDecoder().decode(e.target.value);let i;while((i=buf.indexOf('\n'))>=0){
       const [p,r,l,c,f,m,h,fc,fl,wl,wr]=buf.slice(0,i).split(',').map(Number);buf=buf.slice(i+1);
-      if(Number.isFinite(wl)&&Number.isFinite(wr)){B.wl=wl;B.wr=wr;B.wheelAt=performance.now()}
+      if(Number.isFinite(wl)&&Number.isFinite(wr)){B.wl=wl;B.wr=wr;B.wheelAt=performance.now();if(!B.wheelLogged&&(wl||wr)){B.wheelLogged=true;log(mode()==='REAL'?'실물 펫 바퀴 값을 받고 있어요. 화면 속 펫이 따라 움직여요 (가상 실행은 멈춘 상태여야 해요).':'실물 펫 바퀴 값을 받고 있어요. 화면 속 펫이 따라 움직이게 하려면 툴바에서 REAL을 눌러 주세요.','ok')}}
       B.pitch=p||0;B.roll=r||0;B.lid=!!l;
       if(mode()==='REAL'&&!running){S.pressure=f||0;if(m>=0)S.mood=m;if(h>=0)S.hunger=h;if(FACE_NAMES[fc])S.face=FACE_NAMES[fc];if(c&&c!==twinCard)showCard(c);twinCard=c;B.twin=true;if((fl&1)&&!nameWait)askName(true)}
     }});
     await ch.startNotifications();B.real=true;$('bandDot').classList.add('on');$('bleBtn').textContent='● '+dev.name;log(`밴드 연결됨: ${dev.name}. REAL 모드에서는 실물 펫의 상태가 화면 속 펫에 그대로 보여요(디지털 트윈).`,'ok');
-    dev.addEventListener('gattserverdisconnected',()=>{B.real=false;B.twin=false;$('bandDot').classList.remove('on');$('bleBtn').textContent='● 밴드 연결';log('밴드 연결이 끊겼어요.','er')});
+    dev.addEventListener('gattserverdisconnected',()=>{B.real=false;B.wheelLogged=false;B.twin=false;$('bandDot').classList.remove('on');$('bleBtn').textContent='● 밴드 연결';log('밴드 연결이 끊겼어요.','er')});
   }catch(e){log('밴드 연결 안 됨: '+(e.name==='NotFoundError'?'장치를 고르지 않았어요. 목록이 비어 있었다면 밴드 보드에 전원이 들어와 있는지, 컴퓨터 블루투스가 켜져 있는지 확인해 주세요.':e.message),'er')}
 };
 let twinCard=0;
