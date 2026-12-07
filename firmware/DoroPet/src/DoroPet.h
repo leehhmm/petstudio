@@ -40,9 +40,12 @@ enum PetFace { FACE_NORMAL, FACE_HAPPY, FACE_SAD, FACE_SURPRISED, FACE_SLEEPY, F
 // 펫 공작소 '표정 만들기'에서 그린 표정 (128x64 흑백 그림, XBM 형식 1024바이트)
 // 펫 공작소가 컴파일할 때 아래처럼 자동으로 붙여 줘요. 직접 쓸 필요는 없어요.
 //   static const uint8_t PETFACE_0[1024] = {...};
-//   static PetFaceReg _petface_0("윙크", PETFACE_0);
-#define PET_MAX_FACES 32
-struct PetFaceReg { PetFaceReg(const char* name, const uint8_t* bits); };
+//   static PetFaceReg _petface_0("happy", PETFACE_0, PENGUIN);  // 펭귄 전용 기쁨 표정
+//   static PetFaceReg _petface_1("윙크", PETFACE_1);             // 모든 동물 공통
+// 기본 표정 이름(happy 등)으로 그린 그림이 있으면, 라이브러리가 알아서 바꾸는 표정도 그 그림으로 나와요.
+// 그림이 없는 기본 표정은 눈만 있는 임시 얼굴로 보여요.
+#define PET_MAX_FACES 40
+struct PetFaceReg { PetFaceReg(const char* name, const uint8_t* bits, int species = -1); };
 
 // ESP-NOW 패킷 (밴드 <-> 펫), 두 펌웨어가 같은 구조를 씁니다
 struct __attribute__((packed)) DoroPacket {
@@ -126,7 +129,8 @@ class Pet {
 
   // 라이브러리 내부용
   static Pet* instance;
-  static bool addFace(const char* name, const uint8_t* bits);
+  static bool addFace(const char* name, const uint8_t* bits, int species = -1);
+  int findFace(const char* name);
   void ensure();
   void serviceTask();
   void onPacket(const DoroPacket& p);

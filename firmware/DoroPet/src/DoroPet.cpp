@@ -11,15 +11,24 @@ Pet* Pet::instance = nullptr;
 // ---------- 그린 표정 목록 ----------
 static const char* gFaceName[PET_MAX_FACES];
 static const uint8_t* gFaceBits[PET_MAX_FACES];
+static int8_t gFaceSpecies[PET_MAX_FACES];
 static int gFaceCount = 0;
-bool Pet::addFace(const char* name, const uint8_t* bits) {
+static const char* BASE_FACE_NAMES[] = {"normal", "happy", "sad", "surprised", "sleepy", "love", "angry"};
+bool Pet::addFace(const char* name, const uint8_t* bits, int species) {
   if (gFaceCount >= PET_MAX_FACES) return false;
   gFaceName[gFaceCount] = name;
   gFaceBits[gFaceCount] = bits;
+  gFaceSpecies[gFaceCount] = species;
   gFaceCount++;
   return true;
 }
-PetFaceReg::PetFaceReg(const char* name, const uint8_t* bits) { Pet::addFace(name, bits); }
+PetFaceReg::PetFaceReg(const char* name, const uint8_t* bits, int species) { Pet::addFace(name, bits, species); }
+// 이 펫 종류 전용 그림을 먼저, 없으면 모든 동물 공통 그림을 찾아요 (없으면 -1)
+int Pet::findFace(const char* name) {
+  for (int i = 0; i < gFaceCount; i++) if (gFaceSpecies[i] == _species && !strcmp(name, gFaceName[i])) return i;
+  for (int i = 0; i < gFaceCount; i++) if (gFaceSpecies[i] < 0 && !strcmp(name, gFaceName[i])) return i;
+  return -1;
+}
 Band band;
 
 static U8G2_SSD1309_128X64_NONAME0_F_HW_I2C oled(U8G2_R0, U8X8_PIN_NONE);
@@ -165,7 +174,8 @@ void Pet::face(const char* f) {
   ensure();
   static const char* names[] = {"normal", "happy", "sad", "surprised", "sleepy", "love", "angry"};
   for (int i = 0; i < 7; i++) if (!strcmp(f, names[i])) { _face = (PetFace)i; _customFace = -1; return; }
-  for (int i = 0; i < gFaceCount; i++) if (!strcmp(f, gFaceName[i])) { _customFace = i; _face = FACE_CUSTOM; return; }
+  int k = findFace(f);
+  if (k >= 0) { _customFace = k; _face = FACE_CUSTOM; return; }
   Serial.printf("[펫] '%s' 표정은 없어요. 기본 표정(normal, happy, sad, surprised, sleepy, love, angry)이나 펫 공작소에서 그린 표정 이름을 써요.\n", f);
 }
 void Pet::wag(int n) { ensure(); log("wag"); _wagUntil = millis() + n * 320; delay(n * 320); }
@@ -270,13 +280,15 @@ void Pet::drawFace(uint32_t now) {
     oled.sendBuffer();
     return;
   }
-  if (_face == FACE_CUSTOM && _customFace >= 0 && _customFace < gFaceCount) {
-    oled.drawXBMP(0, 0, 128, 64, gFaceBits[_customFace]);
+  // 그린 그림이 있으면 그림으로: 직접 고른 그린 표정, 또는 기본 표정 이름으로 그린 그림
+  int k = (_face == FACE_CUSTOM) ? _customFace : findFace(BASE_FACE_NAMES[_face]);
+  if (k >= 0 && k < gFaceCount) {
+    oled.drawXBMP(0, 0, 128, 64, gFaceBits[k]);
     if (xSemaphoreTake(lock, pdMS_TO_TICKS(30))) { oled.sendBuffer(); xSemaphoreGive(lock); }
     return;
   }
   const int ex[2] = {38, 90};
-  const int ey = 26 + (_sitting ? 4 : 0);
+  const int ey = 30 + (_sitting ? 4 : 0);
   bool blink = (_face == FACE_NORMAL || _face == FACE_HAPPY) && (now % 3600) < 140;
   for (int i = 0; i < 2; i++) {
     int x = ex[i], s = i ? 1 : -1;
@@ -291,16 +303,6 @@ void Pet::drawFace(uint32_t now) {
       default: oled.drawRBox(x - 7, ey - 9, 14, 22, 6);
     }
   }
-  // 종마다 다른 코와 입
-  int my = 52;
-  if (_species == PENGUIN) oled.drawTriangle(58, my - 6, 70, my - 6, 64, my);
-  else if (_species == MONKEY) { oled.drawDisc(60, my - 5, 1); oled.drawDisc(68, my - 5, 1); }
-  else { oled.drawTriangle(59, my - 7, 69, my - 7, 64, my - 2); oled.drawLine(44, my - 4, 30, my - 6); oled.drawLine(84, my - 4, 98, my - 6); }
-  if (_face == FACE_HAPPY || _face == FACE_LOVE) oled.drawCircle(64, my + 1, 6, U8G2_DRAW_LOWER_LEFT | U8G2_DRAW_LOWER_RIGHT);
-  else if (_face == FACE_SAD || _face == FACE_ANGRY) oled.drawCircle(64, my + 9, 6, U8G2_DRAW_UPPER_LEFT | U8G2_DRAW_UPPER_RIGHT);
-  else if (_face == FACE_SURPRISED) oled.drawCircle(64, my + 4, 3);
-  else oled.drawHLine(60, my + 3, 9);
-  if (_face == FACE_SLEEPY) { oled.setFont(u8g2_font_6x10_tr); oled.drawStr(104, 16 - (now / 300) % 6, "z"); }
-  if (_face == FACE_SAD) oled.drawDisc(102, 40 + (now / 90) % 10, 2);
+  // 그림이 없는 기본 표정은 눈만 있는 임시 얼굴 (코와 입은 펫 공작소에서 직접 그려요)
   if (xSemaphoreTake(lock, pdMS_TO_TICKS(30))) { oled.sendBuffer(); xSemaphoreGive(lock); }
 }

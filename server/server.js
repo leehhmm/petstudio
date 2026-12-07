@@ -64,24 +64,33 @@ function prepare(code) {
 }
 
 // 컴파일 에러를 아이들이 읽을 수 있는 말로
-// '표정 만들기'에서 그린 표정 중 코드에서 쓰는 것만 C 배열로 붙여요 (스케치 맨 끝에 붙여서 줄 번호는 그대로)
+// '표정 만들기'에서 그린 표정을 C 배열로 붙여요 (스케치 맨 끝에 붙여서 줄 번호는 그대로)
+// - 코드의 Pet 동물 종류와 맞는 그림(또는 모든 동물 공통 그림)만
+// - 기본 표정 이름(happy 등)으로 그린 그림은 항상, 다른 이름은 코드에서 "이름"으로 쓴 것만
 const BUILTIN_FACES = ['normal', 'happy', 'sad', 'surprised', 'sleepy', 'love', 'angry'];
+const SPECIES = ['PENGUIN', 'MONKEY', 'LION'];
 const FACE_NAME = /^[a-z0-9_가-힣]{1,16}$/;
 function facesCode(code, faces) {
   if (!Array.isArray(faces)) return '';
+  const m = code.match(/\bPet\s+\w+\s*\(\s*(PENGUIN|MONKEY|LION)/);
+  const species = m ? m[1] : 'LION';
   const used = [];
-  for (const f of faces.slice(0, 64)) {
+  for (const f of faces.slice(0, 200)) {
     if (!f || typeof f.name !== 'string' || typeof f.bits !== 'string') continue;
-    if (!FACE_NAME.test(f.name) || BUILTIN_FACES.includes(f.name)) continue;
-    if (!code.includes(`"${f.name}"`) || used.some((u) => u.name === f.name)) continue;
+    const sp = SPECIES.includes(f.species) ? f.species : '';
+    if (!FACE_NAME.test(f.name) || (sp && sp !== species)) continue;
+    if (!BUILTIN_FACES.includes(f.name) && !code.includes(`"${f.name}"`)) continue;
+    if (used.some((u) => u.name === f.name && u.sp === sp)) continue;
     const bits = Buffer.from(f.bits, 'base64');
     if (bits.length !== 1024) continue;
-    used.push({ name: f.name, bits });
-    if (used.length >= 32) break;
+    used.push({ name: f.name, sp, bits });
   }
-  if (!used.length) return '';
-  return '\n// ---- 펫 공작소에서 그린 표정 (자동으로 붙임) ----\n' + used.map((f, i) =>
-    `static const uint8_t PETFACE_${i}[1024] = {${Array.from(f.bits).join(',')}};\nstatic PetFaceReg _petface_${i}("${f.name}", PETFACE_${i});`).join('\n') + '\n';
+  // 이 동물 전용 그림을 먼저 넣어요 (라이브러리 최대 40개)
+  used.sort((a, b) => (b.sp ? 1 : 0) - (a.sp ? 1 : 0));
+  const list = used.slice(0, 40);
+  if (!list.length) return '';
+  return '\n// ---- 펫 공작소에서 그린 표정 (자동으로 붙임) ----\n' + list.map((f, i) =>
+    `static const uint8_t PETFACE_${i}[1024] = {${Array.from(f.bits).join(',')}};\nstatic PetFaceReg _petface_${i}("${f.name}", PETFACE_${i}${f.sp ? ', ' + f.sp : ''});`).join('\n') + '\n';
 }
 
 function hint(msg) {

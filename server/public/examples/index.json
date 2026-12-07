@@ -29,6 +29,10 @@
     "file": "week11-my-card.ino"
   },
   {
+    "title": "실물 펫 운전: 밴드로 펫 로봇 움직이기",
+    "file": "real-band-drive.ino"
+  },
+  {
     "title": "센서 테스트: 머리 압력센서",
     "file": "test-pressure.ino"
   },
@@ -39,5 +43,9 @@
   {
     "title": "센서 테스트: OLED 표정",
     "file": "test-oled.ino"
+  },
+  {
+    "title": "센서 테스트: 바퀴 모터",
+    "file": "test-motor.ino"
   }
 ]

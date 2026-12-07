@@ -454,7 +454,7 @@ const pet={
   addMood(n){S.mood=clamp(S.mood+(+n||0),0,100)},
   feed(n){S.hunger=clamp(S.hunger-(+n||0),0,100)}
 };
-const band={pitch(){return Math.round(B.pitch)},roll(){return Math.round(B.roll)},lidOpen(){return B.lid}};
+const band={pitch(){return Math.round(B.pitch)},roll(){return Math.round(B.roll)},lidOpen(){return B.lid},connected(){return true}};  // 가상에서는 가상 밴드가 늘 연결돼 있어요
 const Serial={begin(){},print(x){serWrite(String(x),0)},println(x=''){serWrite(String(x),1)}};
 const t0=performance.now();
 const CONSTS={PENGUIN:'PENGUIN',MONKEY:'MONKEY',LION:'LION',SIM:'SIM',REAL:'REAL',HIGH:1,LOW:0,OUTPUT:1,INPUT:0};
@@ -761,7 +761,7 @@ const HELP=[['펫 만들기',[['Pet pet(LION, SIM);','펫 객체를 만들어요
  ['움직이기',[['pet.drive(band.pitch(), band.roll());','밴드로 운전해요. 앞뒤로 기울이면 직진·후진, 좌우로 기울이면 그 방향으로 제자리 회전 (10° 이하는 무시)'],['pet.move(180, 180);','왼쪽 · 오른쪽 바퀴 속도를 정해요 (-255~255)'],['pet.forward(1000);','1초 동안 앞으로 가요. backward, left, right도 있어요'],['pet.stop();','멈춰요'],['pet.spin();','제자리에서 한 바퀴 돌아요. spin(2)는 두 바퀴']]],
  ['표현하기',[['pet.face("happy");','OLED 표정: 기본 표정 normal · happy · sad · surprised · sleepy · love · angry, 또는 \'표정 만들기\' 탭에서 그린 표정 이름'],['pet.wag(3);','꼬리 서보로 꼬리를 3번 흔들어요'],['pet.hello();','한 팔을 흔들며 인사해요'],['pet.dance();','춤을 춰요'],['pet.sit();','멈춰서 얌전히 앉아 있어요']]],
  ['팔 움직이기',[['pet.leftArm(90);','왼팔 각도: 0은 내림, 90은 앞으로, 180은 번쩍 올림. rightArm도 있어요'],['pet.arms(180, 0);','두 팔을 한 번에: (왼팔, 오른팔)'],['pet.raise();','만세! 두 팔을 번쩍 들었다 내려요'],['pet.flap(3);','양팔을 3번 파닥파닥'],['pet.wave(2);','오른팔로 2번 손 흔들기'],['pet.hug();','두 팔로 안아요']]],
- ['감지하기',[['int id = pet.card();','HuskyLens가 새로 본 카드 번호 (없으면 0). 카드 한 장을 보여 주면 한 번만 알려 줘요'],['pet.touched()','머리를 쓰다듬고 있으면 true'],['pet.pressure()','머리 압력센서 값 0~4095'],['band.pitch()','밴드 앞뒤 기울기 (앞이 +)'],['band.roll()','밴드 좌우 기울기 (오른쪽이 +)'],['band.lidOpen()','문양 보관함(카드함) 뚜껑이 열려 있으면 true. 스위치 입력으로 운전 모드와 카드 모드를 나눠요']]],
+ ['감지하기',[['int id = pet.card();','HuskyLens가 새로 본 카드 번호 (없으면 0). 카드 한 장을 보여 주면 한 번만 알려 줘요'],['pet.touched()','머리를 쓰다듬고 있으면 true'],['pet.pressure()','머리 압력센서 값 0~4095'],['band.pitch()','밴드 앞뒤 기울기 (앞이 +)'],['band.roll()','밴드 좌우 기울기 (오른쪽이 +)'],['band.connected()','밴드 신호가 0.5초 안에 들어왔으면 true. 실물 펫에서 밴드가 꺼지면 멈추게 할 때 써요'],['band.lidOpen()','문양 보관함(카드함) 뚜껑이 열려 있으면 true. 스위치 입력으로 운전 모드와 카드 모드를 나눠요']]],
  ['돌보기',[['pet.eat("fish");','먹이 주기: fish · banana · meat · snack. 좋아하는 먹이면 배고픔이 크게 줄어요'],['pet.mood()','기분 0~100'],['pet.hunger()','배고픔 0~100 (시간이 지나면 올라가요)'],['pet.addMood(10);','기분을 직접 올리거나 내려요']]],
  ['카드 번호 이름',[['CARD_HAPPY','2번 기쁨 카드. CARD_SAD 3, CARD_SURPRISED 4, CARD_SLEEPY 5'],['CARD_SPIN','6번 빙글. CARD_HELLO 7, CARD_DANCE 8, CARD_SIT 9'],['CARD_FISH','10번 생선. CARD_BANANA 11, CARD_MEAT 12, CARD_SNACK 13']]],
  ['아두이노 기본',[['delay(500);','0.5초 기다려요'],['Serial.println("안녕");','시리얼 모니터에 출력해요'],['random(1, 7)','1~6 중 무작위 숫자'],['millis()','실행한 뒤 지난 시간(ms)']]]];
