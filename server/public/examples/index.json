@@ -35,5 +35,9 @@
   {
     "title": "센서 테스트: 밴드 기울기",
     "file": "test-tilt.ino"
+  },
+  {
+    "title": "센서 테스트: OLED 표정",
+    "file": "test-oled.ino"
   }
 ]
