@@ -132,8 +132,8 @@ void Pet::setWheels(int l, int r) {
   ensure();
   _wheelL = constrain(l, -255, 255) * 100 / 255;
   _wheelR = constrain(r, -255, 255) * 100 / 255;
-  motor(PET_PIN_M1A, PET_PIN_M1B, l);
-  motor(PET_PIN_M2A, PET_PIN_M2B, r);
+  motor(PET_PIN_M1A, PET_PIN_M1B, PET_MOTOR_L_REVERSE ? -l : l);
+  motor(PET_PIN_M2A, PET_PIN_M2B, PET_MOTOR_R_REVERSE ? -r : r);
 }
 void Pet::servoDeg(int pin, int deg) {
   if (_mode == SIM) return;

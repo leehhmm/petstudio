@@ -21,6 +21,9 @@
 #define PET_PIN_TAIL 25  // SG90 꼬리
 #define PET_PIN_FSR 36   // 머리 압력센서 (입력 전용 핀, 무선 사용 중에도 읽힘)
 #define PET_PIN_SERVO PET_PIN_TAIL  // 예전 이름 호환
+// 바퀴가 반대로 돌면 1로 바꿔요 (모터 선 두 가닥을 바꿔 꽂는 것과 같아요)
+#define PET_MOTOR_L_REVERSE 0  // 왼쪽 바퀴 (M1)
+#define PET_MOTOR_R_REVERSE 0  // 오른쪽 바퀴 (M2)
 // 서보를 반대 방향으로 달았으면 1로 바꿔요 (오른팔은 보통 거울처럼 달아서 1)
 #define PET_ARM_L_REVERSE 0
 #define PET_ARM_R_REVERSE 1
