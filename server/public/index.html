@@ -1,0 +1,920 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>펫 공작소</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect x='3' y='3' width='34' height='34' rx='8' fill='%232F6B35'/%3E%3Crect x='8' y='8' width='24' height='24' fill='%23F7FBEF'/%3E%3Crect x='12' y='12' width='16' height='16' fill='%232F6B35'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;500;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* VOICE: 아이들이 매일 여는 작업대. 차분한 도구, 귀여운 펫 하나.
+   IDEA: ㈜도로 공작소 편집기 + 사파리 사육장 모니터가 한 화면에 붙어 있는 구조.
+   PICTURE: 오른쪽 2D 사파리 위에서 움직이는 내 펫(OLED 얼굴, 감정 빛).
+   COLOUR and TYPE: 연두 바탕, 짙은 숲색 글자, 업로드는 진한 초록, 배고픔은 해바라기. Jua 제목, Noto Sans KR 본문, JetBrains Mono 코드.
+   LAYOUT: 위 툴바, 왼쪽 코드+콘솔, 오른쪽 탭(가상 펫/센서 그래프/카드/함수). 좁으면 위아래로. */
+:root{color-scheme:light dark;
+--bg:light-dark(#F3F8EA,#101712);--panel:light-dark(#FFFFFF,#18211A);--soft:light-dark(#EEF6E2,#1E2A20);
+--ink:light-dark(#1F3524,#E4EFDF);--muted:light-dark(#5F6F5A,#9DB09A);--line:light-dark(#DCE8CF,#2B3A2E);
+--lime:light-dark(#A8D86E,#7FB24A);--leaf:light-dark(#2F8A4A,#3FA35C);--leaf-ink:#FFFFFF;--sun:light-dark(#F2B833,#D9A22A);
+--code-bg:light-dark(#FFFFFF,#141B16);--c-kw:light-dark(#1F5FBF,#7FB0FF);--c-fn:light-dark(#2D4FD6,#8FA8FF);--c-str:light-dark(#B23A2E,#F29080);
+--c-num:light-dark(#7A3FC4,#C49AF2);--c-com:light-dark(#3E8A3A,#7CC27A);--c-const:light-dark(#B0461A,#F0A070);--c-type:light-dark(#0F7A6E,#5FD3C2);
+--s1:light-dark(#2F6FC4,#5B8FE0);--s2:light-dark(#C26A12,#C97A22);--err:light-dark(#B3261E,#F2867E)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 'Noto Sans KR',system-ui,sans-serif;overflow-x:clip}
+button,select,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--lime);outline-offset:2px}
+.app{display:grid;grid-template-rows:auto 1fr;height:100vh;gap:12px;padding:12px}
+.bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:10px 14px}
+.brand{font-family:Jua,sans-serif;font-size:24px;line-height:1;margin-right:6px;display:flex;align-items:center;gap:8px}
+.brand svg{width:30px;height:30px}
+.btn{height:40px;border:1px solid var(--line);background:var(--panel);border-radius:12px;padding:0 14px;display:inline-flex;align-items:center;gap:6px;font-weight:500}
+.btn:hover{background:var(--soft)}
+.btn.primary{background:var(--leaf);border-color:var(--leaf);color:var(--leaf-ink);font-weight:700}
+.btn.primary:hover{filter:brightness(1.07)}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+.sep{width:1px;height:26px;background:var(--line);margin:0 4px}
+.grow{flex:1}
+.menu{position:relative}
+.menu-list{position:absolute;top:46px;left:0;z-index:20;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:6px;min-width:230px;box-shadow:0 10px 30px rgb(0 0 0/.15);display:none}
+.menu.open .menu-list{display:block}
+.menu-list button{display:block;width:100%;text-align:left;border:0;background:none;padding:9px 12px;border-radius:8px}
+.menu-list button:hover{background:var(--soft)}
+.chip{height:40px;border:1px solid var(--line);border-radius:12px;display:inline-flex;align-items:center;gap:8px;padding:0 6px 0 12px}
+.chip select{border:0;background:transparent;height:36px;font-weight:700}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--muted);flex:none}
+.dot.on{background:#3FB45C}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:12px;overflow:hidden;height:40px}
+.seg button{border:0;background:var(--panel);padding:0 14px;font-weight:700;font-family:'JetBrains Mono',monospace}
+.seg button.on{background:var(--ink);color:var(--panel)}
+.main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;min-height:0}
+.col{display:grid;gap:12px;min-height:0}
+.left{grid-template-rows:minmax(0,1fr) 200px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;min-height:0;display:flex;flex-direction:column;overflow:hidden}
+.tabs{display:flex;align-items:center;gap:4px;border-bottom:1px solid var(--line);padding:0 10px;flex:none;overflow-x:auto}
+.tab{border:0;background:none;padding:12px 12px;font-weight:700;color:var(--muted);border-bottom:3px solid transparent;white-space:nowrap}
+.tab.on{color:var(--ink);border-bottom-color:var(--leaf)}
+.tabs .grow+.btn{height:32px;font-size:13px}
+/* editor */
+.ed{flex:1;display:grid;grid-template-columns:52px minmax(0,1fr);min-height:0;background:var(--code-bg)}
+.gut,.hl,.ta{font:14px/22px 'JetBrains Mono',ui-monospace,monospace;tab-size:2;margin:0;padding:14px 14px 40px}
+.gut{color:var(--muted);text-align:right;padding-right:10px;overflow:hidden;white-space:pre;user-select:none;opacity:.7}
+.codebox{position:relative;min-height:0}
+.hl,.ta{position:absolute;inset:0;white-space:pre;overflow:auto}
+.hl{pointer-events:none;color:var(--ink);overflow:hidden}
+.ta{resize:none;border:0;background:transparent;color:transparent;caret-color:var(--ink);outline:none}
+.ta::selection{background:rgb(120 180 90/.35);color:transparent}
+.t-k{color:var(--c-kw);font-weight:600}.t-f{color:var(--c-fn)}.t-s{color:var(--c-str)}.t-n{color:var(--c-num)}.t-c{color:var(--c-com);font-style:italic}.t-K{color:var(--c-const)}.t-t{color:var(--c-type);font-weight:600}
+.con{flex:1;overflow:auto;font:13px/1.6 'JetBrains Mono',monospace;padding:10px 16px;white-space:pre-wrap}
+.con .ok{color:var(--leaf)}.con .er{color:var(--err)}.con .mu{color:var(--muted)}
+/* right panel */
+.right{grid-template-rows:minmax(0,1fr)}
+.pane{flex:1;overflow:auto;padding:14px;display:none}
+.pane.on{display:block}
+.stats{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px 18px;margin-bottom:10px}
+.gauge .lab{display:flex;justify-content:space-between;font-size:13px;font-weight:700}
+.track{height:12px;border-radius:6px;background:var(--soft);overflow:hidden;border:1px solid var(--line)}
+.fillg{height:100%;border-radius:6px;transition:width .3s}
+.fig{position:relative;min-height:300px;aspect-ratio:16/10;border-radius:16px;overflow:hidden;border:1px solid var(--line);background:#CDE9A3}
+.fig>canvas{position:absolute;inset:0;width:100%;height:100%}
+.status{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.pill{font-size:13px;border:1px solid var(--line);border-radius:999px;padding:3px 10px;background:var(--soft);white-space:nowrap}
+.band{display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;align-items:start;background:var(--soft);border:1px solid var(--line);border-radius:16px;padding:12px}
+.band h3{margin:0 0 6px;font:18px Jua,sans-serif}
+.pad{width:150px;height:150px;border-radius:24px;background:var(--panel);border:1px solid var(--line);position:relative;touch-action:none;cursor:grab}
+.pad::before,.pad::after{content:"";position:absolute;background:var(--line)}
+.pad::before{left:50%;top:10px;bottom:10px;width:1px}.pad::after{top:50%;left:10px;right:10px;height:1px}
+.knob{position:absolute;width:44px;height:44px;border-radius:50%;background:var(--leaf);left:53px;top:53px;box-shadow:0 4px 10px rgb(0 0 0/.2);z-index:1}
+.pad small{position:absolute;font-size:11px;color:var(--muted)}
+.ctrl{display:grid;gap:8px}
+.row{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.mini{height:34px;border:1px solid var(--line);background:var(--panel);border-radius:10px;padding:0 10px;font-size:13px;font-weight:500}
+.mini:hover{background:var(--bg)}
+#quickCards.closed .cardbtn{opacity:.45}
+.mini.on{background:var(--ink);color:var(--panel)}
+.mini.hold{background:var(--lime);color:#1F3524}
+.cardbtn{display:inline-flex;align-items:center;gap:6px}
+.cardbtn b{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--muted)}
+.note{font-size:12.5px;color:var(--muted);margin:6px 0 0}
+/* charts */
+.ch{margin-bottom:16px}
+.ch h3{margin:0;font:18px Jua,sans-serif}
+.legend{display:flex;gap:14px;font-size:13px;margin:4px 0 6px;align-items:center;flex-wrap:wrap}
+.sw{display:inline-block;width:14px;height:3px;border-radius:2px;vertical-align:middle;margin-right:5px}
+.chart{position:relative;height:190px}
+.chart canvas{position:absolute;inset:0;width:100%;height:100%}
+.live{font-family:'JetBrains Mono',monospace;font-size:13px;color:var(--muted);margin-left:auto}
+/* cards */
+.cgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:10px}
+.tcard{border:1px solid var(--line);border-radius:14px;padding:10px;background:var(--panel);text-align:center;display:grid;gap:4px;justify-items:center}
+.tcard svg{width:70px;height:70px}
+.tcard .id{font:12px 'JetBrains Mono',monospace;color:var(--muted)}
+.tcard .nm{font-weight:700;font-size:14px}
+.tcard .gp{font:12px 'JetBrains Mono',monospace;color:var(--muted);overflow-wrap:anywhere}
+.tcard.mine{border-color:var(--lime);background:var(--soft)}
+.sec{font:20px Jua,sans-serif;margin:16px 0 8px}
+.maker{display:grid;gap:10px;background:var(--soft);border:1px solid var(--line);border-radius:16px;padding:14px}
+.maker label{font-size:13px;font-weight:700;display:grid;gap:4px}
+.maker input,.maker select{height:40px;border:1px solid var(--line);border-radius:10px;background:var(--panel);padding:0 10px;font-size:16px}
+.steps{display:flex;flex-wrap:wrap;gap:6px;min-height:34px}
+.step{font:12.5px 'JetBrains Mono',monospace;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:5px 8px;display:inline-flex;gap:6px;align-items:center}
+.step button{border:0;background:none;padding:0;color:var(--muted)}
+pre.snip{margin:0;background:var(--code-bg);border:1px solid var(--line);border-radius:10px;padding:10px;font:13px/1.55 'JetBrains Mono',monospace;overflow-x:auto}
+/* help */
+.fn{border-bottom:1px solid var(--line);padding:9px 0;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;align-items:center}
+.fn code{font:13.5px 'JetBrains Mono',monospace;color:var(--c-fn);overflow-wrap:anywhere}
+.fn p{margin:0;font-size:13.5px;color:var(--muted);grid-column:1}
+.fn .mini{grid-row:1/3;grid-column:2}
+.hg{font:19px Jua,sans-serif;margin:14px 0 2px}
+.lnk{border:0;background:none;padding:0;color:inherit;text-decoration:underline;font:inherit;cursor:pointer}
+.pill.good{border-color:var(--leaf);color:var(--leaf)}
+button.pill{cursor:pointer;font-family:inherit;color:inherit}
+.dlg{position:fixed;inset:0;background:rgb(0 0 0/.35);display:grid;place-items:center;z-index:60;padding:16px}.dlg[hidden]{display:none}
+.dlg-box{background:var(--panel);border-radius:18px;padding:20px;width:min(420px,100%);display:grid;gap:12px}.dlg-box h3{margin:0;font:22px Jua,sans-serif}.dlg-box label{display:grid;gap:4px;font-weight:700;font-size:14px}.dlg-box input{height:44px;border:1px solid var(--line);border-radius:10px;padding:0 12px;font-size:16px;background:var(--panel)}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--ink);color:var(--panel);padding:10px 16px;border-radius:12px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:50}
+.toast.on{opacity:1}
+@media(max-width:1000px){.app{height:auto}.main{grid-template-columns:minmax(0,1fr)}.left{grid-template-rows:460px 200px}.right .card{min-height:640px}}
+@media(max-width:600px){.band{grid-template-columns:minmax(0,1fr)}.brand{font-size:20px}.stats{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){.fillg{transition:none}}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="bar">
+    <div class="brand"><svg viewBox="0 0 40 40" aria-hidden="true"><rect x="3" y="3" width="34" height="34" rx="8" fill="#2F6B35"/><rect x="8" y="8" width="24" height="24" fill="#F7FBEF"/><rect x="12" y="12" width="16" height="16" fill="#2F6B35"/><rect x="12" y="12" width="4" height="4" fill="#F7FBEF"/><rect x="20" y="16" width="4" height="4" fill="#F7FBEF"/><rect x="12" y="24" width="4" height="4" fill="#F7FBEF"/><rect x="24" y="24" width="4" height="4" fill="#F7FBEF"/></svg>펫 공작소</div>
+    <div class="menu" id="mFile"><button class="btn" data-menu="mFile">파일 ▾</button>
+      <div class="menu-list"><button id="fNew">새 스케치</button><button id="fSave">브라우저에 저장</button><button id="fLoad">저장한 스케치 불러오기</button><button id="fOpen">.ino 파일 열기</button><button id="fCopy">코드 전체 복사</button></div></div>
+    <div class="menu" id="mEx"><button class="btn" data-menu="mEx">예제 ▾</button><div class="menu-list" id="exList"></div></div>
+    <div class="menu" id="mTool"><button class="btn" data-menu="mTool">도구 ▾</button><div class="menu-list"><button id="tBand">트레이너 밴드 펌웨어 올리기</button><button id="tLib">보드 핀 배치 보기</button></div></div>
+    <input type="file" id="fileIn" accept=".ino,.txt,.cpp" hidden>
+    <span class="sep"></span>
+    <label class="chip"><span class="dot" id="bandDot"></span><span>DORO 펫</span>
+      <select id="species" aria-label="펫 종류"><option value="PENGUIN">펭귄</option><option value="MONKEY">원숭이</option><option value="LION" selected>사자</option></select></label>
+    <div class="seg" role="group" aria-label="실행 모드"><button id="mSim" class="on">SIM</button><button id="mReal">REAL</button></div>
+    <button class="btn" id="bleBtn">● 밴드 연결</button>
+    <span class="grow"></span>
+    <button class="btn" id="compileBtn">‹› 컴파일</button>
+    <button class="btn" id="runBtn">▶ 가상 실행</button>
+    <button class="btn" id="stopBtn" disabled>■ 정지</button>
+    <button class="btn primary" id="uploadBtn">⤒ 실제 보드 업로드</button>
+  </header>
+
+  <main class="main">
+    <section class="col left">
+      <div class="card">
+        <div class="tabs"><span class="tab on">sketch.ino</span></div>
+        <div class="ed"><pre class="gut" id="gut">1</pre>
+          <div class="codebox"><pre class="hl" id="hl" aria-hidden="true"></pre><textarea class="ta" id="ta" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="아두이노 코드 편집기"></textarea></div></div>
+      </div>
+      <div class="card">
+        <div class="tabs"><button class="tab on" data-con="cOut">컴파일 결과</button><button class="tab" data-con="cSer">시리얼 모니터</button><span class="grow"></span><button class="pill" id="srvPill" title="컴파일 서버 주소 바꾸기">서버 확인 중</button><button class="btn" id="serBtn">USB 시리얼 연결</button><button class="btn" id="conClear">지우기</button></div>
+        <div class="con" id="cOut"></div><div class="con" id="cSer" hidden></div>
+      </div>
+    </section>
+
+    <section class="col right">
+      <div class="card">
+        <div class="tabs"><button class="tab on" data-pane="pPet">가상 펫</button><button class="tab" data-pane="pGraph">센서 그래프</button><button class="tab" data-pane="pCards">카드</button><button class="tab" data-pane="pHelp">함수 도움말</button></div>
+
+        <div class="pane on" id="pPet">
+          <div class="stats">
+            <div class="gauge"><div class="lab"><span>기분</span><span id="moodV">60</span></div><div class="track"><div class="fillg" id="moodB" style="background:var(--leaf);width:60%"></div></div></div>
+            <div class="gauge"><div class="lab"><span>배고픔</span><span id="hungV">40</span></div><div class="track"><div class="fillg" id="hungB" style="background:var(--sun);width:40%"></div></div></div>
+          </div>
+          <div class="fig" id="arenaFig"><canvas id="arena" aria-label="2D 사파리 위의 가상 펫"></canvas></div>
+          <div class="status"><span class="pill" id="stRun">대기 중</span><span class="pill" id="stName">이름 없음</span><span class="pill" id="stLid">보관함 닫힘</span><span class="pill" id="stCard">카드 없음</span><span class="pill" id="stPress">압력 0</span><span class="pill" id="stTilt">기울기 0° / 0°</span></div>
+          <div class="band">
+            <div><div class="pad" id="pad" aria-label="가상 밴드 기울기 패드"><small style="top:2px;left:58px">앞</small><small style="bottom:2px;left:58px">뒤</small><small style="left:4px;top:66px">왼</small><small style="right:4px;top:66px">오</small><div class="knob" id="knob"></div></div></div>
+            <div class="ctrl">
+              <h3>가상 트레이너 밴드</h3>
+              <p class="note" style="margin:0">패드를 끌거나 방향키로 손목을 기울여요. 문양 보관함(카드함)을 열면 카드를 꺼내 펫에게 보여 줄 수 있어요.</p>
+              <div class="row"><button class="mini" id="lidBtn">문양 보관함 열기 (Space)</button><button class="mini" id="patBtn">머리 쓰다듬기 (누르고 있기)</button></div>
+              <div class="row" id="quickCards"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="pane" id="pGraph">
+          <div class="ch"><div class="legend"><h3>밴드 기울기</h3><span><i class="sw" style="background:var(--s1)"></i>pitch (앞뒤)</span><span><i class="sw" style="background:var(--s2)"></i>roll (좌우)</span><span class="live" id="liveTilt"></span></div>
+            <div class="chart"><canvas id="chTilt"></canvas></div></div>
+          <div class="ch"><div class="legend"><h3>머리 압력센서 (FSR)</h3><span class="live" id="livePress"></span></div>
+            <div class="chart"><canvas id="chPress"></canvas></div></div>
+          <p class="note">최근 10초 값이에요. 가상 밴드나 연결된 실제 밴드 값을 0.05초마다 기록해요. 그래프 위에 마우스를 올리면 그 순간의 값이 보여요.</p>
+        </div>
+
+        <div class="pane" id="pCards">
+          <div class="sec" style="margin-top:0">기본 문양 카드 13종</div>
+          <div class="cgrid" id="cardGrid"></div>
+          <div class="sec">나만의 카드 만들기</div>
+          <div class="maker">
+            <div class="row" style="gap:12px"><label style="flex:1">카드 이름<input id="mkName" maxlength="12" value="꼬리 인사"></label><label style="width:110px">카드 번호<input id="mkId" readonly></label></div>
+            <label>동작 추가<span class="row"><select id="mkAct" style="flex:1"></select><button class="mini" id="mkAdd">추가</button></span></label>
+            <div class="steps" id="mkSteps"></div>
+            <pre class="snip" id="mkCode"></pre>
+            <div class="row"><button class="btn primary" id="mkSave">카드 저장</button><button class="btn" id="mkInsert">loop()에 코드 넣기</button><button class="btn" id="mkCopy">코드 복사</button></div>
+            <p class="note">저장한 카드는 가상 밴드의 카드 버튼에 추가돼요. 실제 수업에서 쓸 인쇄용 문양은 HuskyLens 태그 모드가 읽는 공식 태그 이미지로 출력해요. 여기 그림은 카드 구분용 미리보기예요.</p>
+          </div>
+        </div>
+
+        <div class="pane" id="pHelp"><div id="helpList"></div></div>
+      </div>
+    </section>
+  </main>
+</div>
+<div class="toast" id="toast"></div>
+<div class="dlg" id="nameDlg" hidden><div class="dlg-box"><h3>펫 입양</h3><p class="note" id="nameMsg">새 친구에게 이름을 지어 주세요. 한글 7자까지 돼요.</p><label>이름<input id="nameIn" maxlength="7" autocomplete="off"></label><div class="row" style="justify-content:flex-end"><button class="btn primary" id="nameOk">이름 짓기</button></div></div></div>
+<div class="dlg" id="dlg" hidden><div class="dlg-box"><h3>트레이너 밴드 펌웨어 올리기</h3><p class="note">밴드 보드를 USB로 연결하고, 펫과 같은 키트 번호를 적어요. 펫 코드에서는 Pet pet(LION, REAL, 번호); 로 맞춰요. 기본은 1번이에요.</p><label>키트 번호<input id="kitIn" type="number" min="1" max="99" value="1"></label><div class="row" style="justify-content:flex-end"><button class="btn" id="dlgCancel">취소</button><button class="btn primary" id="dlgOk">컴파일하고 올리기</button></div></div></div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const toast=(m)=>{const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('on'),2200)};
+
+/* ---------- 카드 ---------- */
+const BASE_CARDS=[
+ [1,'CARD_REGISTER','펫 등록','등록'],[2,'CARD_HAPPY','기쁨','표정'],[3,'CARD_SAD','슬픔','표정'],[4,'CARD_SURPRISED','놀람','표정'],[5,'CARD_SLEEPY','졸림','표정'],
+ [6,'CARD_SPIN','빙글','놀이'],[7,'CARD_HELLO','인사','놀이'],[8,'CARD_DANCE','춤','놀이'],[9,'CARD_SIT','앉아','놀이'],
+ [10,'CARD_FISH','생선','먹이'],[11,'CARD_BANANA','바나나','먹이'],[12,'CARD_MEAT','고기','먹이'],[13,'CARD_SNACK','공통 간식','먹이']];
+let myCards=store.get('pet-mycards')||[];
+const allCards=()=>[...BASE_CARDS.map(c=>({id:c[0],k:c[1],name:c[2],g:c[3]})),...myCards.map(c=>({id:c.id,k:'',name:c.name,g:'나만의 카드',mine:1}))];
+function tagSVG(id,dark='#23402A',light='#F7FBEF'){
+  let h=id*2654435761>>>0,cells='';
+  for(let y=0;y<4;y++)for(let x=0;x<4;x++){h=(h*1103515245+12345)>>>0;if((h>>>16)&1)cells+=`<rect x="${20+x*10}" y="${20+y*10}" width="10" height="10" fill="${light}"/>`}
+  return `<svg viewBox="0 0 80 80" aria-label="${id}번 문양"><rect x="2" y="2" width="76" height="76" rx="8" fill="${dark}"/><rect x="10" y="10" width="60" height="60" fill="${light}"/><rect x="20" y="20" width="40" height="40" fill="${dark}"/>${cells}</svg>`;
+}
+
+/* ---------- 예제 ---------- */
+const EX={
+'밴드로 운전하고 카드에 반응하기':`// 문양 보관함(카드함)으로 운전 모드와 카드 모드 나누기
+Pet pet(LION, SIM);
+
+void setup() {
+  Serial.begin(115200);
+}
+
+void loop() {
+  if (band.lidOpen() == false) {
+    // 운전 모드: 보관함이 닫혀 있으면 손목으로 운전
+    pet.drive(band.pitch(), band.roll());
+  } else {
+    // 카드 모드: 보관함을 열면 멈추고 문양 카드를 읽어요
+    pet.stop();
+    int id = pet.card();
+      if (id == CARD_REGISTER) {
+        pet.adopt();
+        pet.hello();
+      } else if (id == CARD_HAPPY) {
+        pet.face("happy");
+        pet.wag(3);
+      } else if (id == CARD_SAD) {
+        pet.face("sad");
+      } else if (id == CARD_SURPRISED) {
+        pet.face("surprised");
+      } else if (id == CARD_SLEEPY) {
+        pet.face("sleepy");
+      } else if (id == CARD_SPIN) {
+        pet.spin();
+      } else if (id == CARD_HELLO) {
+        pet.hello();
+      } else if (id == CARD_DANCE) {
+        pet.dance();
+      } else if (id == CARD_SIT) {
+        pet.sit();
+      } else if (id == CARD_FISH) {
+        pet.eat("fish");
+      } else if (id == CARD_BANANA) {
+        pet.eat("banana");
+      } else if (id == CARD_MEAT) {
+        pet.eat("meat");
+      } else if (id == CARD_SNACK) {
+        pet.eat("snack");
+      }
+  }
+
+  // 머리를 쓰다듬으면
+  if (pet.touched()) {
+    pet.face("love");
+    pet.wag(1);
+  }
+  delay(50);
+}
+`,
+'1주 · 펫 입양식':`// 내 펫에게 이름을 지어 주고 인사해요
+Pet pet(PENGUIN, SIM);
+
+void setup() {
+  Serial.begin(115200);
+  pet.face("surprised");
+  delay(1000);
+  pet.adopt();
+  Serial.println("이름을 지어 줬어요!");
+  pet.hello();
+}
+
+void loop() {
+  pet.face("happy");
+  delay(2000);
+  pet.face("sleepy");
+  delay(2000);
+}
+`,
+'2주 · 팔 기울기를 숫자로':`// 밴드 기울기 값을 시리얼 모니터와 그래프로 확인해요
+Pet pet(MONKEY, SIM);
+
+void setup() {
+  Serial.begin(115200);
+}
+
+void loop() {
+  int p = band.pitch();
+  int r = band.roll();
+  Serial.print("pitch: ");
+  Serial.print(p);
+  Serial.print("  roll: ");
+  Serial.println(r);
+  delay(300);
+}
+`,
+'3주 · 가상 펫 운전':`// 앞으로 기울이면 앞으로, 옆으로 기울이면 회전
+Pet pet(MONKEY, SIM);
+
+void loop() {
+  int p = band.pitch();
+  int r = band.roll();
+  if (p > 20) {
+    pet.move(180, 180);
+  } else if (p < -20) {
+    pet.move(-150, -150);
+  } else if (r > 20) {
+    pet.move(150, -150);
+  } else if (r < -20) {
+    pet.move(-150, 150);
+  } else {
+    pet.stop();
+  }
+  delay(30);
+}
+`,
+'8주 · 쓰다듬기':`// 살살 쓰다듬으면 좋아하고, 세게 누르면 싫어해요
+Pet pet(LION, SIM);
+
+void loop() {
+  int f = pet.pressure();
+  if (f > 3000) {
+    pet.face("angry");
+    pet.backward(300);
+  } else if (f > 300) {
+    pet.face("love");
+    pet.wag(1);
+  } else {
+    pet.face("normal");
+  }
+  delay(50);
+}
+`,
+'10주 · 카드로 돌보기':`// 먹이 카드: 펫마다 좋아하는 먹이가 달라요 (보관함을 열어 카드 모드로)
+Pet pet(PENGUIN, SIM);
+
+void setup() {
+  pet.name("콩이");
+}
+
+void loop() {
+  // 문양 보관함이 열려 있을 때만 먹이 카드를 읽어요
+  if (band.lidOpen()) {
+    pet.stop();
+    int id = pet.card();
+    if (id == CARD_FISH) {
+      pet.eat("fish");
+    } else if (id == CARD_BANANA) {
+      pet.eat("banana");
+    } else if (id == CARD_MEAT) {
+      pet.eat("meat");
+    } else if (id == CARD_SNACK) {
+      pet.eat("snack");
+    }
+  } else {
+    pet.drive(band.pitch(), band.roll());
+  }
+
+  if (pet.hunger() > 70) {
+    pet.face("sad");
+  }
+  delay(50);
+}
+`,
+'11주 · 나만의 카드':`// 카드 탭에서 만든 14번 카드에 나만의 동작 연결하기
+Pet pet(LION, SIM);
+
+void doMyCard() {
+  pet.face("happy");
+  pet.spin();
+  pet.wag(3);
+  pet.hello();
+}
+
+void loop() {
+  int id = pet.card();
+  if (id == 14) {
+    doMyCard();
+  }
+  delay(50);
+}
+`};
+
+/* ---------- 편집기 ---------- */
+const ta=$('ta'),hlEl=$('hl'),gut=$('gut');
+const KW=new Set('void int float double long short bool boolean char byte unsigned signed const static if else for while do return switch case default break continue true false new'.split(' '));
+const TYPES=new Set(['Pet','Serial','band','String']);
+const esc=s=>s.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+function hl(src){
+  const re=/(\/\/[^\n]*|\/\*[\s\S]*?\*\/)|("(?:\\.|[^"\\\n])*"?|'(?:\\.|[^'\\\n])*'?)|(\b\d+(?:\.\d+)?\b)|(#\w+)|([A-Za-z_]\w*)/g;
+  let o='',last=0,m;
+  while((m=re.exec(src))){
+    o+=esc(src.slice(last,m.index));const t=m[0];let c='';
+    if(m[1])c='t-c';else if(m[2])c='t-s';else if(m[3])c='t-n';else if(m[4])c='t-k';
+    else if(KW.has(t))c='t-k';else if(TYPES.has(t))c='t-t';else if(/^[A-Z][A-Z0-9_]+$/.test(t))c='t-K';else if(/^\s*\(/.test(src.slice(re.lastIndex)))c='t-f';
+    o+=c?`<span class="${c}">${esc(t)}</span>`:esc(t);last=re.lastIndex;
+  }
+  return o+esc(src.slice(last))+'\n';
+}
+function paint(){const v=ta.value;hlEl.innerHTML=hl(v);const n=v.split('\n').length;gut.textContent=Array.from({length:n},(_,i)=>i+1).join('\n');syncScroll();store.set('pet-draft-v3',v)}
+function syncScroll(){hlEl.scrollTop=ta.scrollTop;hlEl.scrollLeft=ta.scrollLeft;gut.scrollTop=ta.scrollTop}
+ta.addEventListener('input',paint);ta.addEventListener('scroll',syncScroll);
+ta.addEventListener('keydown',e=>{
+  if(e.key==='Tab'){e.preventDefault();ta.setRangeText('  ',ta.selectionStart,ta.selectionEnd,'end');paint()}
+  else if(e.key==='Enter'){const b=ta.value.slice(0,ta.selectionStart),line=b.slice(b.lastIndexOf('\n')+1),ind=line.match(/^\s*/)[0]+(/\{\s*$/.test(line)?'  ':'');e.preventDefault();ta.setRangeText('\n'+ind,ta.selectionStart,ta.selectionEnd,'end');paint()}
+});
+function setCode(s){ta.value=s;paint();syncSpeciesFromCode()}
+function insertAtCursor(s){ta.focus();ta.setRangeText(s,ta.selectionStart,ta.selectionEnd,'end');paint()}
+
+/* ---------- 콘솔 ---------- */
+const out=$('cOut'),ser=$('cSer');
+function log(msg,cls=''){const d=document.createElement('div');if(cls)d.className=cls;d.textContent=msg;out.appendChild(d);out.scrollTop=out.scrollHeight;showCon('cOut')}
+let serLine=null;
+function serWrite(s,nl){if(!serLine){serLine=document.createElement('div');ser.appendChild(serLine)}serLine.textContent+=s;if(nl)serLine=null;while(ser.childNodes.length>400)ser.removeChild(ser.firstChild);ser.scrollTop=ser.scrollHeight}
+function showCon(id){document.querySelectorAll('[data-con]').forEach(b=>b.classList.toggle('on',b.dataset.con===id));out.hidden=id!=='cOut';ser.hidden=id!=='cSer'}
+document.querySelectorAll('[data-con]').forEach(b=>b.onclick=()=>showCon(b.dataset.con));
+$('conClear').onclick=()=>{(out.hidden?ser:out).innerHTML='';serLine=null};
+
+/* ---------- 번역(아두이노 → 가상 실행) ---------- */
+const T='(?:(?:unsigned|signed|const|static)\\s+)*(?:void|int|float|double|long|short|bool|boolean|String|char|byte|word|size_t|u?int(?:8|16|32)_t)';
+function translate(src){
+  let s=src;const petVars=[],fns=[];
+  s=s.replace(/^[ \t]*#include[^\n]*$/gm,'');
+  s=s.replace(/^[ \t]*#define\s+(\w+)\s+([^\n]+)$/gm,'const $1 = $2;');
+  s=s.replace(/\bPet\s+(\w+)\s*\(([^)]*)\)\s*;/g,(m,v,a)=>{petVars.push(v);return `const ${v} = __pet(${a.trim()||'LION, SIM'});`});
+  s=s.replace(new RegExp(`\\b${T}\\s+(\\w+)\\s*\\(([^)]*)\\)\\s*\\{`,'g'),(m,n,p)=>{fns.push(n);const q=p.trim();const ps=q&&q!=='void'?q.split(',').map(x=>x.trim().replace(/\[\s*\]$/,'').split(/[\s*&]+/).pop()).join(', '):'';return `async function ${n}(${ps}) {`});
+  s=s.replace(new RegExp(`\\b${T}\\s+(\\w+)\\s*\\[\\s*\\w*\\s*\\]\\s*=\\s*\\{([^}]*)\\}`,'g'),'let $1 = [$2]');
+  s=s.replace(new RegExp(`\\b${T}\\s+(\\w+)\\s*\\[\\s*(\\w+)\\s*\\]\\s*;`,'g'),'let $1 = new Array($2).fill(0);');
+  s=s.replace(new RegExp(`\\b${T}\\s+(?=[A-Za-z_])`,'g'),'let ');
+  s=s.replace(/\(\s*(?:int|long|float|double|byte)\s*\)\s*/g,'');
+  const calls=['delay',...fns];
+  s=s.replace(new RegExp(`(?<![\\w.]|function\\s{1,9})\\b(${calls.join('|')})\\s*\\(`,'g'),'await $1(');
+  const objs=[...petVars,'band'];
+  s=s.replace(new RegExp(`(?<![\\w.])(${objs.join('|')})\\.(\\w+)\\s*\\(`,'g'),'await $1.$2(');
+  s=s.replace(/\bwhile\s*\(/g,'while (__g() && ');
+  s=s.replace(/\bfor\s*\(([^;]*);/g,'for ($1; __g() && ');
+  return {js:s,petVars,fns};
+}
+const AsyncFn=Object.getPrototypeOf(async function(){}).constructor;
+const SPEC_KO={PENGUIN:'펭귄',MONKEY:'원숭이',LION:'사자'};
+function compile(quiet){
+  const src=ta.value;
+  if(!quiet){out.innerHTML='';log('코드 검사 중...','mu')}
+  const {js,petVars}=translate(src);
+  const decl=src.match(/\bPet\s+\w+\s*\(\s*(\w+)\s*(?:,\s*(\w+))?\s*\)/);
+  if(!petVars.length||!decl){log("오류: 펫 객체가 없어요. 맨 위에 Pet pet(LION, SIM); 처럼 만들어 주세요.",'er');return null}
+  if(!SPEC_KO[decl[1]]){log(`오류: 펫 종류 '${decl[1]}'를 몰라요. PENGUIN, MONKEY, LION 중에서 골라요.`,'er');return null}
+  if(!/\bvoid\s+loop\s*\(/.test(src)){log('오류: void loop() 함수가 필요해요.','er');return null}
+  const opens=(src.match(/\{/g)||[]).length,closes=(src.match(/\}/g)||[]).length;
+  if(opens!==closes){log(`오류: 중괄호 { } 개수가 맞지 않아요. 여는 괄호 ${opens}개, 닫는 괄호 ${closes}개.`,'er');return null}
+  let fn;
+  try{fn=new AsyncFn(...ENV_NAMES,js+'\nreturn {setup: typeof setup==="function"?setup:null, loop: typeof loop==="function"?loop:null};')}
+  catch(e){log('오류: 문법을 확인해 주세요. 세미콜론(;), 괄호, 따옴표를 빠뜨리지 않았나요?','er');log('  '+e.message,'mu');return null}
+  const mode=decl[2]||'SIM';
+  if(!quiet)log(`기본 검사 통과 · ${SPEC_KO[decl[1]]} 펫 · ${mode} 모드 · ${src.split('\n').length}줄`,'mu');
+  return {fn,species:decl[1],mode};
+}
+
+/* ---------- 시뮬레이션 상태 ---------- */
+const W=800,H=500;
+const S={pressure:0,species:'LION',name:'',x:400,y:300,hd:0,vl:0,vr:0,face:'normal',wagEnd:0,sit:0,mood:60,hunger:40,turnAcc:0,cardId:0,cardFresh:false,cardUntil:0,eatUntil:0,food:'',armL:0,armR:0,aL:0,aR:0};
+const B={pitch:0,roll:0,lid:false,pressure:0,real:false,twin:false};
+let running=false,runTok=0,guard=0;
+const STOP={stop:1};
+function sleep(ms){const tok=runTok;guard=0;return new Promise((res,rej)=>{setTimeout(()=>tok===runTok&&running?res():rej(STOP),Math.max(0,ms))})}
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const FAV={PENGUIN:'fish',MONKEY:'banana',LION:'meat'};
+const FOOD_KO={fish:'생선',banana:'바나나',meat:'고기',snack:'간식'};
+const FACES=['normal','happy','sad','surprised','sleepy','love','angry'];
+const AURA={normal:'#8EC9F0',happy:'#7CCB7A',love:'#FFFFFF',surprised:'#F2D04B',angry:'#EF6B5E',sad:'#A68BDB',sleepy:'#A68BDB'};
+let nameWait=null,rxChar=null;
+function askName(real){
+  $('nameMsg').textContent=real?'실물 펫이 이름을 기다려요. 지은 이름은 밴드를 거쳐 펫에게 전해지고, 펫이 기억해요.':'새 친구에게 이름을 지어 주세요. 한글 7자까지 돼요.';
+  $('nameIn').value=S.name||'';$('nameDlg').hidden=false;setTimeout(()=>$('nameIn').focus(),30);
+  return new Promise(res=>{nameWait={res,real}});
+}
+async function nameDone(){
+  if(!nameWait)return;const n=($('nameIn').value.trim()||'친구').slice(0,7);const w=nameWait;nameWait=null;$('nameDlg').hidden=true;
+  S.name=n;store.set('pet-name-'+S.species,n);updStatus();serWrite(`[펫] 입양 완료! 이름: ${n}`,1);
+  if(w.real&&rxChar){try{await rxChar.writeValue(new TextEncoder().encode('NAME:'+n+'\n'));log(`실물 펫에게 이름을 보냈어요: ${n}`,'ok')}catch(e){log('이름 보내기 실패: '+e.message,'er')}}
+  w.res();
+}
+function wheels(l,r){S.vl=clamp(l,-1,1);S.vr=clamp(r,-1,1)}
+const pet={
+  name(n){S.name=String(n);store.set('pet-name-'+S.species,S.name);updStatus()},
+  adopt(){return askName(false)},
+  face(f){f=String(f).toLowerCase();if(!FACES.includes(f)){serWrite(`[펫] '${f}' 표정은 없어요. ${FACES.join(', ')} 중에서 골라요.`,1);return}S.face=f},
+  move(l,r){wheels((+l||0)/255,(+r||0)/255)},
+  drive(p,r){p=+p||0;r=+r||0;const f=Math.abs(p)<10?0:clamp(p/45,-1,1),t=Math.abs(r)<10?0:clamp(r/45,-1,1);wheels(f+t*.7,f-t*.7)},
+  stop(){wheels(0,0)},
+  async forward(ms=1000){wheels(.8,.8);await sleep(ms);wheels(0,0)},
+  async backward(ms=1000){wheels(-.7,-.7);await sleep(ms);wheels(0,0)},
+  async left(ms=500){wheels(-.6,.6);await sleep(ms);wheels(0,0)},
+  async right(ms=500){wheels(.6,-.6);await sleep(ms);wheels(0,0)},
+  async spin(n=1){wheels(1,-1);await sleep(1430*n);wheels(0,0)},
+  async wag(n=3){S.wagEnd=performance.now()+n*320;await sleep(n*320)},
+  async hello(){S.face='happy';await this.wave(2);await this.wag(2)},
+  async dance(){S.face='happy';for(let i=0;i<2;i++){this.arms(150,30);await this.left(220);this.arms(30,150);await this.right(220)}this.arms(0,0);await this.spin(1);await this.flap(2);await this.wag(3)},
+  async sit(){wheels(0,0);this.arms(0,0);S.sit=1;await sleep(1400);S.sit=0},
+  leftArm(a){S.armL=clamp(+a||0,0,180)},
+  rightArm(a){S.armR=clamp(+a||0,0,180)},
+  arms(l,r){this.leftArm(l);this.rightArm(r)},
+  async raise(){S.face='happy';this.arms(170,170);await sleep(900);this.arms(0,0);await sleep(200)},
+  async flap(n=3){for(let i=0;i<n;i++){this.arms(110,110);await sleep(180);this.arms(20,20);await sleep(180)}this.arms(0,0)},
+  async wave(n=2){for(let i=0;i<n;i++){this.rightArm(170);await sleep(220);this.rightArm(110);await sleep(220)}this.rightArm(0);await sleep(150)},
+  async hug(){S.face='love';this.arms(90,90);await sleep(1200);this.arms(0,0)},
+  async eat(food){food=String(food).toLowerCase();if(!FOOD_KO[food]){serWrite(`[펫] '${food}' 먹이는 없어요. fish, banana, meat, snack 중에서 골라요.`,1);return}
+    S.food=food;S.eatUntil=performance.now()+1500;const m0=Math.round(S.mood),h0=Math.round(S.hunger);setTimeout(()=>serWrite(`[펫] ${FOOD_KO[food]} 먹음 · 기분 ${m0}→${Math.round(S.mood)} · 배고픔 ${h0}→${Math.round(S.hunger)}`,1),50);
+    if(food===FAV[S.species]){S.hunger=clamp(S.hunger-40,0,100);S.mood=clamp(S.mood+15,0,100);await this.hug();await this.wag(3)}
+    else if(food==='snack'){S.hunger=clamp(S.hunger-15,0,100);S.mood=clamp(S.mood+5,0,100);S.face='happy';await this.wag(1)}
+    else{S.hunger=clamp(S.hunger-3,0,100);S.face='sad';await this.left(150);await this.right(300);await this.left(150)}},
+  card(){if(S.cardFresh){S.cardFresh=false;return S.cardId}return 0},
+  touched(){return S.pressure>300},
+  pressure(){return Math.round(S.pressure)},
+  mood(){return Math.round(S.mood)},
+  hunger(){return Math.round(S.hunger)},
+  addMood(n){S.mood=clamp(S.mood+(+n||0),0,100)},
+  feed(n){S.hunger=clamp(S.hunger-(+n||0),0,100)}
+};
+const band={pitch(){return Math.round(B.pitch)},roll(){return Math.round(B.roll)},lidOpen(){return B.lid}};
+const Serial={begin(){},print(x){serWrite(String(x),0)},println(x=''){serWrite(String(x),1)}};
+const t0=performance.now();
+const CONSTS={PENGUIN:'PENGUIN',MONKEY:'MONKEY',LION:'LION',SIM:'SIM',REAL:'REAL',HIGH:1,LOW:0,OUTPUT:1,INPUT:0};
+BASE_CARDS.forEach(c=>CONSTS[c[1]]=c[0]);
+const ENV={
+  __pet(sp,mode){S.species=sp in SPEC_KO?sp:'LION';$('species').value=S.species;S.name=store.get('pet-name-'+S.species)||'';return pet},
+  band,Serial,
+  delay:ms=>sleep(+ms||0),millis:()=>Math.floor(performance.now()-t0),
+  random:(a,b)=>b===undefined?Math.floor(Math.random()*a):a+Math.floor(Math.random()*(b-a)),
+  map:(x,a,b,c,d)=>Math.trunc((x-a)*(d-c)/(b-a)+c),constrain:clamp,abs:Math.abs,min:Math.min,max:Math.max,
+  pinMode(){},digitalWrite(){},analogRead:()=>0,
+  __g(){if(++guard>300000){guard=0;throw new Error('LOOPGUARD')}return true},...CONSTS};
+const ENV_NAMES=Object.keys(ENV);
+
+async function run(){
+  const c=compile(true);if(!c){return}
+  if(c.mode==='REAL'){log('REAL 모드 코드예요. 가상 펫에서 실행하려면 툴바에서 SIM을 누르거나, 실제 보드 업로드를 눌러요.','er');return}
+  stop(true);running=true;const tok=++runTok;
+  Object.assign(S,{x:400,y:300,hd:0,vl:0,vr:0,face:'normal',sit:0,cardFresh:false,armL:0,armR:0});
+  setRunUI(true);showCon('cSer');serWrite('— 가상 실행 시작 —',1);
+  try{const prog=await c.fn(...ENV_NAMES.map(k=>ENV[k]));
+    if(prog.setup)await prog.setup();
+    while(running&&tok===runTok){await prog.loop();await sleep(16)}}
+  catch(e){if(e!==STOP&&tok===runTok){
+    if(e.message==='LOOPGUARD')log('실행 멈춤: delay() 없이 너무 오래 반복돼요. 반복문 안에 delay()를 넣어 주세요.','er');
+    else log('실행 오류: '+(e.message||e),'er');stop()}}
+}
+function stop(silent){if(nameWait){const w=nameWait;nameWait=null;$('nameDlg').hidden=true;w.res()}
+if(running&&!silent)serWrite('— 정지 —',1);running=false;runTok++;wheels(0,0);S.sit=0;S.armL=S.armR=0;setRunUI(false)}
+function setRunUI(on){$('runBtn').disabled=on||mode()==='REAL';$('stopBtn').disabled=!on;updStatus()}
+
+/* ---------- 툴바 ---------- */
+const mode=()=>{const m=ta.value.match(/\bPet\s+\w+\s*\(\s*\w+\s*,\s*(\w+)\s*\)/);return m?m[1]:'SIM'};
+function setMode(m){
+  const re=/(\bPet\s+\w+\s*\(\s*\w+\s*)(?:,\s*\w+\s*)?\)/;
+  if(!re.test(ta.value)){toast('코드에 Pet 선언이 없어요');return}
+  setCode(ta.value.replace(re,`$1, ${m})`));syncModeUI();
+  log(`모드 변경: Pet 선언의 단어 하나를 ${m}(으)로 바꿨어요. 같은 코드가 ${m==='SIM'?'가상 펫':'실물 펫'}을 움직여요.`,'ok');
+}
+function syncModeUI(){const m=mode();$('mSim').classList.toggle('on',m==='SIM');$('mReal').classList.toggle('on',m==='REAL');if(!running)$('runBtn').disabled=m==='REAL'}
+function syncSpeciesFromCode(){const m=ta.value.match(/\bPet\s+\w+\s*\(\s*(PENGUIN|MONKEY|LION)/);if(m){S.species=m[1];$('species').value=m[1]}syncModeUI()}
+$('mSim').onclick=()=>{stop(true);setMode('SIM')};$('mReal').onclick=()=>{stop(true);setMode('REAL')};
+$('species').onchange=e=>{const v=e.target.value;S.species=v;const re=/(\bPet\s+\w+\s*\(\s*)(PENGUIN|MONKEY|LION)/;if(re.test(ta.value))setCode(ta.value.replace(re,`$1${v}`))};
+$('runBtn').onclick=run;$('stopBtn').onclick=()=>stop();
+/* ---------- 서버 컴파일 · USB 업로드 · 시리얼 ---------- */
+let serverOk=false,port=null,serialReader=null,busyUp=false;
+/* 컴파일 서버 주소: 저장된 주소 → 이 페이지를 준 서버 → 내 컴퓨터(localhost:8080) 순서로 찾아요 */
+let API='';
+const DEFAULT_SERVER='http://localhost:8080';
+async function probeServer(base){try{const ctl=new AbortController();const t=setTimeout(()=>ctl.abort(),2500);const r=await fetch(base+'/api/health',{signal:ctl.signal});clearTimeout(t);const j=await r.json();return !!j.ok}catch(e){return false}}
+async function findServer(){
+  const pill=$('srvPill');pill.textContent='서버 찾는 중';pill.classList.remove('good');serverOk=false;
+  const saved=store.get('server-url');const here=/^https?:$/.test(location.protocol)&&!/github\.io$/.test(location.hostname)?location.origin:null;
+  const cands=[...new Set([saved,here,DEFAULT_SERVER].filter(Boolean))];
+  for(const c of cands){if(await probeServer(c)){API=c===location.origin?'':c;serverOk=true;break}}
+  pill.textContent=serverOk?'● 컴파일 서버 연결됨':'서버 없음 · 가상 실행만';pill.classList.toggle('good',serverOk);
+  pill.title=serverOk?`컴파일 서버: ${API||location.origin} (눌러서 바꾸기)`:'컴파일 서버를 켜고 눌러서 주소를 확인해 주세요';
+}
+$('srvPill').onclick=async()=>{
+  const cur=store.get('server-url')||API||DEFAULT_SERVER;
+  const v=prompt('컴파일 서버 주소를 입력해요.\n수업 컴퓨터에서 서버를 켰다면 그대로 두고 확인을 누르세요.\n(학교 서버를 쓰면 선생님이 알려 준 주소)',cur);
+  if(v===null)return;const u=v.trim().replace(/\/+$/,'');store.set('server-url',u||null);await findServer();
+  log(serverOk?`컴파일 서버 연결: ${API||location.origin}`:`컴파일 서버(${u||DEFAULT_SERVER})에 연결하지 못했어요. 서버가 켜져 있는지 확인해 주세요.`,serverOk?'ok':'er');
+};
+findServer();
+function jumpLine(n){const lines=ta.value.split('\n');let pos=0;for(let i=0;i<n-1&&i<lines.length;i++)pos+=lines[i].length+1;ta.focus();ta.setSelectionRange(pos,pos+(lines[n-1]||'').length);ta.scrollTop=Math.max(0,(n-6)*22)}
+function logErr(e){const d=document.createElement('div');d.className='er';const a=document.createElement('button');a.className='lnk';a.textContent=`${e.line}번째 줄`;a.onclick=()=>jumpLine(e.line);d.append(a,document.createTextNode(` ${e.hint||e.msg}`));if(e.hint){const s=document.createElement('div');s.className='mu';s.textContent='    '+e.msg;d.append(s)}out.appendChild(d);out.scrollTop=out.scrollHeight}
+async function serverCompile(url,body){
+  if(!serverOk){await findServer();if(!serverOk){log('컴파일 서버에 연결되지 않았어요. 수업 컴퓨터에서 서버를 켠 뒤, 오른쪽 아래 서버 표시를 눌러 다시 연결해 주세요.','er');return null}}
+  log('컴파일 서버에서 ESP32용으로 빌드하는 중... (처음엔 1분쯤 걸려요)','mu');
+  const t=setInterval(()=>log('  빌드 중...','mu'),15000);
+  try{const r=await fetch(API+url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body||{})});const j=await r.json();
+    if(!j.ok){if(j.errors&&j.errors.length){log(`컴파일 실패: 오류 ${j.errors.length}개`,'er');j.errors.forEach(logErr)}else{log('컴파일 실패: '+(j.error||'알 수 없는 오류'),'er');if(j.log)log(j.log.slice(-1500),'mu')}return null}
+    log(`컴파일 성공 · ${(j.ms/1000).toFixed(1)}초`+(j.size?` · 프로그램 ${Math.round(j.size.bytes/1024)}KB (${j.size.percent}%)`:''),'ok');return j}
+  catch(e){log('서버와 통신하지 못했어요: '+e.message,'er');return null}finally{clearInterval(t)}
+}
+async function closeSerial(){try{if(serialReader){await serialReader.cancel();serialReader=null}}catch(e){}try{if(port&&port.readable===null&&port.writable===null){}else if(port)await port.close()}catch(e){}$('serBtn').textContent='USB 시리얼 연결'}
+async function pickPort(){if(!('serial' in navigator)){log('이 브라우저는 USB 업로드(Web Serial)를 지원하지 않아요. 컴퓨터용 크롬이나 엣지를 써 주세요.','er');return null}
+  await closeSerial();try{port=await navigator.serial.requestPort();return port}catch(e){log('USB 포트를 고르지 않았어요.','er');return null}}
+async function flash(b64,label){
+  const p=await pickPort();if(!p)return false;
+  const {ESPLoader,Transport}=await import('./vendor/esptool.js');
+  const bin=atob(b64);const term={clean(){},writeLine(s){if(/Chip is|Uploading|Hash of data|Leaving|Hard resetting|Connected/.test(s))log('  '+s,'mu')},write(){}};
+  const transport=new Transport(p,false);
+  try{
+    log(`${label} 업로드 시작 · 보드와 연결 중... (안 되면 BOOT 버튼을 누른 채로 다시 시도)`,'mu');
+    const loader=new ESPLoader({transport,baudrate:460800,romBaudrate:115200,terminal:term});
+    const chip=await loader.main();log('  보드 확인: '+chip,'mu');
+    let lastPct=-10;
+    await loader.writeFlash({fileArray:[{data:bin,address:0}],flashSize:'keep',flashMode:'keep',flashFreq:'keep',eraseAll:false,compress:true,
+      reportProgress:(i,w,t)=>{const pct=Math.floor(w/t*100);if(pct>=lastPct+20){lastPct=pct;log(`  기록 ${pct}%`,'mu')}}});
+    await loader.after('hard_reset');await transport.disconnect();
+    log(`${label} 업로드 완료! 보드가 다시 시작해요.`,'ok');return true;
+  }catch(e){log('업로드 실패: '+(e.message||e),'er');try{await transport.disconnect()}catch(_){}return false}
+}
+async function openSerial(){
+  if(!port){const p=await pickPort();if(!p)return}
+  try{await port.open({baudRate:115200})}catch(e){if(!/already open/i.test(e.message)){log('시리얼을 열지 못했어요: '+e.message,'er');return}}
+  $('serBtn').textContent='시리얼 끊기';showCon('cSer');serWrite('— 보드 시리얼 연결 (115200) —',1);
+  const dec=new TextDecoder();serialReader=port.readable.getReader();
+  (async()=>{try{for(;;){const {value,done}=await serialReader.read();if(done)break;const s=dec.decode(value);const parts=s.split('\n');parts.forEach((x,i)=>serWrite(x.replace('\r',''),i<parts.length-1))}}catch(e){}finally{try{serialReader&&serialReader.releaseLock()}catch(_){}}})();
+}
+$('serBtn').onclick=async()=>{if(serialReader){await closeSerial();serWrite('— 시리얼 끊김 —',1)}else openSerial()};
+$('compileBtn').onclick=async()=>{const c=compile(false);if(!c)return;if(busyUp)return;busyUp=true;$('compileBtn').disabled=true;await serverCompile('/api/compile',{code:ta.value});busyUp=false;$('compileBtn').disabled=false};
+$('uploadBtn').onclick=async()=>{
+  const c=compile(false);if(!c||busyUp)return;
+  if(c.mode==='SIM'){log('지금은 SIM 모드예요. 실물 펫에 올리려면 툴바에서 REAL을 눌러 Pet 선언을 바꿔 주세요.','er');return}
+  busyUp=true;$('uploadBtn').disabled=true;
+  try{const j=await serverCompile('/api/compile',{code:ta.value});if(j&&await flash(j.bin,'펫 로봇'))setTimeout(openSerial,1200)}
+  finally{busyUp=false;$('uploadBtn').disabled=false}
+};
+$('tBand').onclick=()=>{$('dlg').hidden=false;$('kitIn').focus()};
+$('dlgCancel').onclick=()=>$('dlg').hidden=true;
+$('dlgOk').onclick=async()=>{const kit=Math.max(1,Math.min(99,+$('kitIn').value||1));$('dlg').hidden=true;if(busyUp)return;busyUp=true;
+  try{log(`트레이너 밴드 펌웨어 · 키트 ${kit}번`,'mu');const j=await serverCompile('/api/band?kit='+kit);if(j)await flash(j.bin,`밴드(DORO-BAND-${kit})`)}finally{busyUp=false}};
+$('tLib').onclick=()=>{showCon('cOut');log('보드 핀 배치 (DoroPet 라이브러리)','mu');['바퀴: 왼쪽 IO26/27, 오른쪽 IO4/18 (DRV8833)','꼬리 서보: IO25 · 머리 압력센서: IO36','OLED: I2C SDA 21 / SCL 22 · HuskyLens: UART RX 16 / TX 17','밴드: MPU6050 I2C 21/22 · 카드함 스위치 IO13'].forEach(x=>log('  '+x))};
+const FACE_NAMES=['normal','happy','sad','surprised','sleepy','love','angry'];
+$('bleBtn').onclick=async()=>{
+  if(!navigator.bluetooth){log('밴드 연결: 이 브라우저는 Web Bluetooth를 지원하지 않아요. 컴퓨터용 크롬이나 엣지에서 열어 주세요.','er');return}
+  try{
+    const NUS='6e400001-b5a3-f393-e0a9-e50e24dcca9e',TX='6e400003-b5a3-f393-e0a9-e50e24dcca9e';
+    const dev=await navigator.bluetooth.requestDevice({filters:[{namePrefix:'DORO-BAND'}],optionalServices:[NUS]});
+    const srv=await (await dev.gatt.connect()).getPrimaryService(NUS);const ch=await srv.getCharacteristic(TX);try{rxChar=await srv.getCharacteristic('6e400002-b5a3-f393-e0a9-e50e24dcca9e')}catch(e){rxChar=null}
+    let buf='';ch.addEventListener('characteristicvaluechanged',e=>{buf+=new TextDecoder().decode(e.target.value);let i;while((i=buf.indexOf('\n'))>=0){
+      const [p,r,l,c,f,m,h,fc,fl]=buf.slice(0,i).split(',').map(Number);buf=buf.slice(i+1);
+      B.pitch=p||0;B.roll=r||0;B.lid=!!l;
+      if(mode()==='REAL'&&!running){S.pressure=f||0;if(m>=0)S.mood=m;if(h>=0)S.hunger=h;if(FACE_NAMES[fc])S.face=FACE_NAMES[fc];if(c&&c!==twinCard)showCard(c);twinCard=c;B.twin=true;if((fl&1)&&!nameWait)askName(true)}
+    }});
+    await ch.startNotifications();B.real=true;$('bandDot').classList.add('on');$('bleBtn').textContent='● '+dev.name;log(`밴드 연결됨: ${dev.name}. REAL 모드에서는 실물 펫의 상태가 화면 속 펫에 그대로 보여요(디지털 트윈).`,'ok');
+    dev.addEventListener('gattserverdisconnected',()=>{B.real=false;B.twin=false;$('bandDot').classList.remove('on');$('bleBtn').textContent='● 밴드 연결';log('밴드 연결이 끊겼어요.','er')});
+  }catch(e){log('밴드 연결 안 됨: '+(e.name==='NotFoundError'?'장치를 고르지 않았어요.':e.message),'er')}
+};
+let twinCard=0;
+document.querySelectorAll('[data-menu]').forEach(b=>b.onclick=e=>{e.stopPropagation();const m=$(b.dataset.menu),o=m.classList.contains('open');document.querySelectorAll('.menu').forEach(x=>x.classList.remove('open'));if(!o)m.classList.add('open')});
+document.addEventListener('click',()=>document.querySelectorAll('.menu').forEach(x=>x.classList.remove('open')));
+$('exList').innerHTML=Object.keys(EX).map(k=>`<button data-ex="${k}">${k}</button>`).join('');
+$('exList').onclick=e=>{const k=e.target.dataset.ex;if(k){stop(true);setCode(EX[k]);out.innerHTML='';log(`예제 불러옴: ${k}`,'mu')}};
+$('fNew').onclick=()=>{stop(true);setCode('Pet pet(LION, SIM);\n\nvoid setup() {\n  \n}\n\nvoid loop() {\n  \n}\n')};
+$('fSave').onclick=()=>{store.set('pet-saved',ta.value);toast('브라우저에 저장했어요')};
+$('fLoad').onclick=()=>{const v=store.get('pet-saved');if(v){setCode(v);toast('저장한 스케치를 불러왔어요')}else toast('저장한 스케치가 없어요')};
+$('fOpen').onclick=()=>$('fileIn').click();
+$('fileIn').onchange=e=>{const f=e.target.files[0];if(f)f.text().then(t=>{setCode(t);toast(f.name+' 열기')})};
+$('fCopy').onclick=()=>navigator.clipboard.writeText(ta.value).then(()=>toast('코드를 복사했어요'),()=>toast('복사가 막혀 있어요. 직접 선택해 복사해 주세요'));
+
+$('nameOk').onclick=nameDone;$('nameIn').addEventListener('keydown',e=>{if(e.key==='Enter')nameDone()});
+/* ---------- 탭 ---------- */
+document.querySelectorAll('[data-pane]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-pane]').forEach(x=>x.classList.toggle('on',x===b));document.querySelectorAll('.pane').forEach(p=>p.classList.toggle('on',p.id===b.dataset.pane))});
+
+/* ---------- 가상 밴드 ---------- */
+const pad=$('pad'),knob=$('knob');let drag=false,keyT={p:0,r:0};
+function setTilt(p,r){if(B.real)return;B.pitch=clamp(p,-60,60);B.roll=clamp(r,-60,60);knob.style.left=(53+B.roll/60*53)+'px';knob.style.top=(53-B.pitch/60*53)+'px'}
+function padMove(e){const b=pad.getBoundingClientRect();const dx=(e.clientX-b.left-b.width/2)/(b.width/2-22),dy=(e.clientY-b.top-b.height/2)/(b.height/2-22);setTilt(-clamp(dy,-1,1)*60,clamp(dx,-1,1)*60)}
+pad.addEventListener('pointerdown',e=>{drag=true;pad.setPointerCapture(e.pointerId);padMove(e)});
+pad.addEventListener('pointermove',e=>{if(drag)padMove(e)});
+pad.addEventListener('pointerup',()=>{drag=false;setTilt(0,0)});
+const KEYS={ArrowUp:['p',40],ArrowDown:['p',-40],ArrowLeft:['r',-40],ArrowRight:['r',40]};
+addEventListener('keydown',e=>{if(e.target.matches('textarea,input,select'))return;const k=KEYS[e.key];if(k){e.preventDefault();keyT[k[0]]=k[1];setTilt(keyT.p,keyT.r)}});
+addEventListener('keyup',e=>{const k=KEYS[e.key];if(k){keyT[k[0]]=0;setTilt(keyT.p,keyT.r)}});
+let patting=false;const pb=$('patBtn');
+pb.addEventListener('pointerdown',()=>{patting=true;pb.classList.add('hold')});
+['pointerup','pointerleave','pointercancel'].forEach(ev=>pb.addEventListener(ev,()=>{patting=false;pb.classList.remove('hold')}));
+function showCard(id){
+  if(!B.lid&&!B.twin){toast('문양 보관함을 먼저 열어야 카드를 꺼낼 수 있어요 (Space)');return}
+  S.cardId=id;S.cardFresh=true;S.cardUntil=performance.now()+2200;updStatus();
+  if(!running&&!B.twin){toast('▶ 가상 실행을 먼저 눌러야 펫이 카드에 반응해요');return}
+  const tok=runTok;setTimeout(()=>{if(running&&tok===runTok&&S.cardFresh&&S.cardId===id){S.cardFresh=false;serWrite(`[펫] ${id}번 카드를 봤지만 코드에서 pet.card()로 읽지 않았어요.`,1)}},1500)}
+function setLid(v){if(B.real)return;B.lid=v;$('lidBtn').textContent=v?'문양 보관함 닫기 (Space)':'문양 보관함 열기 (Space)';$('lidBtn').classList.toggle('on',v);$('quickCards').classList.toggle('closed',!v);updStatus()}
+$('lidBtn').onclick=()=>setLid(!B.lid);
+addEventListener('keydown',e=>{if(e.code==='Space'&&!e.target.matches('textarea,input,select')&&$('nameDlg').hidden){e.preventDefault();if(!e.repeat)setLid(!B.lid)}});
+addEventListener('keyup',e=>{if(e.code==='Space'&&e.target.matches('button'))e.preventDefault()});
+function renderQuick(){$('quickCards').innerHTML=allCards().map(c=>`<button class="mini cardbtn" data-card="${c.id}"><b>${c.id}</b>${c.name}</button>`).join('')}
+$('quickCards').onclick=e=>{const b=e.target.closest('[data-card]');if(b)showCard(+b.dataset.card)};
+
+/* ---------- 카드 탭 / 나만의 카드 ---------- */
+const ACTS=[['pet.adopt();','입양 (이름 짓기)'],['pet.face("happy");','기쁜 표정'],['pet.face("love");','하트 눈'],['pet.face("surprised");','놀란 표정'],['pet.face("sleepy");','졸린 표정'],['pet.spin();','빙글 한 바퀴'],['pet.wag(3);','꼬리 3번 흔들기'],['pet.hello();','인사 (한 팔 흔들기)'],['pet.raise();','만세'],['pet.flap(3);','양팔 파닥파닥'],['pet.hug();','두 팔로 안기'],['pet.dance();','춤'],['pet.sit();','앉아'],['pet.forward(500);','앞으로 0.5초'],['pet.backward(500);','뒤로 0.5초'],['pet.left(400);','왼쪽 돌기'],['pet.right(400);','오른쪽 돌기'],['delay(500);','0.5초 기다리기']];
+$('mkAct').innerHTML=ACTS.map((a,i)=>`<option value="${i}">${a[1]} · ${a[0]}</option>`).join('');
+let mkSteps=[5,6,7];
+const nextId=()=>Math.max(13,...myCards.map(c=>c.id))+1;
+function mkCode(){const id=+$('mkId').value;return `// ${$('mkName').value||'나만의 카드'} (${id}번 카드)\nif (id == ${id}) {\n${mkSteps.map(i=>'  '+ACTS[i][0]).join('\n')}\n}`}
+function renderMaker(){$('mkId').value=nextId();$('mkSteps').innerHTML=mkSteps.length?mkSteps.map((s,i)=>`<span class="step">${ACTS[s][0]}<button data-rm="${i}" aria-label="빼기">✕</button></span>`).join(''):'<span class="note">동작을 하나 이상 추가해 주세요</span>';$('mkCode').textContent=mkCode()}
+$('mkAdd').onclick=()=>{mkSteps.push(+$('mkAct').value);renderMaker()};
+$('mkSteps').onclick=e=>{const i=e.target.dataset.rm;if(i!==undefined){mkSteps.splice(+i,1);renderMaker()}};
+$('mkName').oninput=renderMaker;
+$('mkSave').onclick=()=>{if(!mkSteps.length)return toast('동작을 추가해 주세요');myCards.push({id:nextId(),name:$('mkName').value||'나만의 카드',steps:[...mkSteps]});store.set('pet-mycards',myCards);renderCards();renderMaker();toast('카드를 저장했어요')};
+$('mkCopy').onclick=()=>navigator.clipboard.writeText(mkCode()).then(()=>toast('코드를 복사했어요'),()=>toast('복사가 막혀 있어요'));
+$('mkInsert').onclick=()=>{
+  const v=ta.value,m=v.match(/void\s+loop\s*\(\s*\)\s*\{/);if(!m)return toast('loop() 함수가 없어요');
+  let code=mkCode().split('\n').map(l=>'  '+l).join('\n');
+  if(!/\bint\s+id\s*=/.test(v))code='  int id = pet.card();\n'+code;
+  const at=m.index+m[0].length;setCode(v.slice(0,at)+'\n'+code+'\n'+v.slice(at));toast('loop() 맨 앞에 넣었어요');
+};
+function renderCards(){$('cardGrid').innerHTML=allCards().map(c=>`<div class="tcard${c.mine?' mine':''}">${tagSVG(c.id)}<span class="id">${c.id}번 · ${c.g}</span><span class="nm">${c.name}</span>${c.k?`<span class="gp">${c.k}</span>`:''}</div>`).join('');renderQuick()}
+
+/* ---------- 도움말 ---------- */
+const HELP=[['펫 만들기',[['Pet pet(LION, SIM);','펫 객체를 만들어요. 종류는 PENGUIN · MONKEY · LION, 모드는 SIM(가상) · REAL(실물)'],['pet.adopt();','펫 입양: 이름을 지어 주는 창이 떠요. 지은 이름은 펫이 기억해요 (1번 등록 카드와 함께 써요)'],['pet.name("보리");','코드에서 바로 이름을 정해요']]],
+ ['움직이기',[['pet.drive(band.pitch(), band.roll());','밴드 기울기대로 바로 운전해요 (10° 이하는 무시)'],['pet.move(180, 180);','왼쪽 · 오른쪽 바퀴 속도를 정해요 (-255~255)'],['pet.forward(1000);','1초 동안 앞으로 가요. backward, left, right도 있어요'],['pet.stop();','멈춰요'],['pet.spin();','제자리에서 한 바퀴 돌아요. spin(2)는 두 바퀴']]],
+ ['표현하기',[['pet.face("happy");','OLED 표정: normal · happy · sad · surprised · sleepy · love · angry'],['pet.wag(3);','꼬리 서보로 꼬리를 3번 흔들어요'],['pet.hello();','한 팔을 흔들며 인사해요'],['pet.dance();','춤을 춰요'],['pet.sit();','멈춰서 얌전히 앉아 있어요']]],
+ ['팔 움직이기',[['pet.leftArm(90);','왼팔 각도: 0은 내림, 90은 앞으로, 180은 번쩍 올림. rightArm도 있어요'],['pet.arms(180, 0);','두 팔을 한 번에: (왼팔, 오른팔)'],['pet.raise();','만세! 두 팔을 번쩍 들었다 내려요'],['pet.flap(3);','양팔을 3번 파닥파닥'],['pet.wave(2);','오른팔로 2번 손 흔들기'],['pet.hug();','두 팔로 안아요']]],
+ ['감지하기',[['int id = pet.card();','HuskyLens가 새로 본 카드 번호 (없으면 0). 카드 한 장을 보여 주면 한 번만 알려 줘요'],['pet.touched()','머리를 쓰다듬고 있으면 true'],['pet.pressure()','머리 압력센서 값 0~4095'],['band.pitch()','밴드 앞뒤 기울기 (앞이 +)'],['band.roll()','밴드 좌우 기울기 (오른쪽이 +)'],['band.lidOpen()','문양 보관함(카드함) 뚜껑이 열려 있으면 true. 스위치 입력으로 운전 모드와 카드 모드를 나눠요']]],
+ ['돌보기',[['pet.eat("fish");','먹이 주기: fish · banana · meat · snack. 좋아하는 먹이면 배고픔이 크게 줄어요'],['pet.mood()','기분 0~100'],['pet.hunger()','배고픔 0~100 (시간이 지나면 올라가요)'],['pet.addMood(10);','기분을 직접 올리거나 내려요']]],
+ ['카드 번호 이름',[['CARD_HAPPY','2번 기쁨 카드. CARD_SAD 3, CARD_SURPRISED 4, CARD_SLEEPY 5'],['CARD_SPIN','6번 빙글. CARD_HELLO 7, CARD_DANCE 8, CARD_SIT 9'],['CARD_FISH','10번 생선. CARD_BANANA 11, CARD_MEAT 12, CARD_SNACK 13']]],
+ ['아두이노 기본',[['delay(500);','0.5초 기다려요'],['Serial.println("안녕");','시리얼 모니터에 출력해요'],['random(1, 7)','1~6 중 무작위 숫자'],['millis()','실행한 뒤 지난 시간(ms)']]]];
+$('helpList').innerHTML=HELP.map(([g,fs])=>`<div class="hg">${g}</div>`+fs.map(([c,d])=>`<div class="fn"><code>${esc(c)}</code><p>${d}</p><button class="mini" data-ins="${esc(c).replace(/"/g,'&quot;')}">넣기</button></div>`).join('')).join('')+
+ '<p class="note" style="margin-top:14px">SIM에서는 loop()가 끝날 때마다 다시 실행되고, 동작 함수는 끝날 때까지 기다린 뒤 다음 줄로 넘어가요. 실물 펫(REAL)에서도 같은 함수가 같은 순서로 동작하도록 펫 라이브러리를 만들어요.</p>'+
+ '<p class="note">실제 밴드 연결 규격: 장치 이름 DORO-BAND-로 시작, Nordic UART 서비스로 "pitch,roll,뚜껑,카드번호,압력,기분,배고픔,표정,플래그" 한 줄씩 보내요.</p>';
+$('helpList').onclick=e=>{const c=e.target.dataset.ins;if(c){insertAtCursor(c.includes(';')||c.startsWith('int ')?c:c);toast('코드에 넣었어요')}};
+
+/* ---------- 상태 표시 ---------- */
+let lastStat='';
+function updStatus(){
+  $('stRun').textContent=running?'● 가상 실행 중':'대기 중';
+  $('stName').textContent=S.name?S.name+' · '+SPEC_KO[S.species]:SPEC_KO[S.species]+' · 이름 없음 (1번 카드로 입양)';
+  const vis=performance.now()<S.cardUntil?allCards().find(c=>c.id===S.cardId):null;
+  $('stLid').textContent=B.lid?'보관함 열림 · 카드 모드':'보관함 닫힘 · 운전 모드';
+  $('stCard').textContent=vis?`카드 ${vis.id} ${vis.name}`:'카드 없음';
+  $('stPress').textContent='압력 '+Math.round(S.pressure);
+  $('stTilt').textContent=`기울기 ${Math.round(B.pitch)}° / ${Math.round(B.roll)}°`;
+  const m=Math.round(S.mood),h=Math.round(S.hunger),k=m+'/'+h;
+  if(k!==lastStat){lastStat=k;$('moodV').textContent=m;$('moodB').style.width=m+'%';$('hungV').textContent=h;$('hungB').style.width=h+'%'}
+}
+
+/* ---------- 사파리 그리기 ---------- */
+const cv=$('arena'),cx=cv.getContext('2d');let scale=1,offX=0,offY=0;
+const bg=document.createElement('canvas');bg.width=W;bg.height=H;
+(function drawBg(){const g=bg.getContext('2d');
+  g.fillStyle='#CDE9A3';g.fillRect(0,0,W,H);
+  g.fillStyle='#BFE08F';for(let i=0;i<9;i++){g.beginPath();g.ellipse(60+i*97%W,40+(i*173)%H,70,26,0,0,7);g.fill()}
+  g.strokeStyle='rgba(47,107,53,.10)';g.lineWidth=1;for(let x=0;x<=W;x+=40){g.beginPath();g.moveTo(x,0);g.lineTo(x,H);g.stroke()}for(let y=0;y<=H;y+=40){g.beginPath();g.moveTo(0,y);g.lineTo(W,y);g.stroke()}
+  g.strokeStyle='#E8D9A6';g.lineWidth=46;g.lineCap='round';g.beginPath();g.moveTo(-20,420);g.bezierCurveTo(200,330,520,470,820,360);g.stroke();
+  g.fillStyle='#8EC9F0';g.beginPath();g.ellipse(690,90,70,30,0,0,7);g.fill();g.fillStyle='rgba(255,255,255,.5)';g.beginPath();g.ellipse(670,82,26,6,0,0,7);g.fill();
+  const tree=(x,y,s)=>{g.save();g.translate(x,y);g.scale(s,s);g.fillStyle='rgba(0,0,0,.08)';g.beginPath();g.ellipse(0,4,60,12,0,0,7);g.fill();g.fillStyle='#8B6B4A';g.fillRect(-5,-60,10,62);g.fillStyle='#5FA845';[[-34,-104,50,16],[30,-108,54,17],[0,-120,58,19]].forEach(e=>{g.beginPath();g.ellipse(e[0],e[1]+40,e[2],e[3],0,0,7);g.fill()});g.restore()};
+  tree(80,140,.8);tree(730,470,.9);tree(130,480,.6);
+  g.fillStyle='#A9B69A';[[560,250,14],[575,262,9],[300,90,10]].forEach(r=>{g.beginPath();g.arc(r[0],r[1],r[2],0,7);g.fill()});
+  g.fillStyle='#7CB85A';for(let i=0;i<40;i++){const x=(i*211)%W,y=(i*97+31)%H;g.beginPath();g.moveTo(x,y);g.lineTo(x-4,y-10);g.lineTo(x+1,y-4);g.lineTo(x+4,y-12);g.lineTo(x+6,y);g.fill()}
+  g.fillStyle='rgba(47,107,53,.55)';g.font='bold 13px "Noto Sans KR",sans-serif';g.fillText('DOROBUS · 가상 사파리',14,H-14);
+})();
+const COL={PENGUIN:{body:'#34466E',belly:'#FBFBF7',acc:'#F2A33A'},MONKEY:{body:'#8A5A3C',belly:'#F3C9A0',acc:'#6B4430'},LION:{body:'#F2B544',belly:'#FFF1D0',acc:'#E8962E'}};
+function rr(c,x,y,w,h,r){c.beginPath();c.roundRect?c.roundRect(x,y,w,h,r):c.rect(x,y,w,h)}
+function drawFace(c,face,t){
+  const M='#CFFFE9';c.fillStyle=M;c.strokeStyle=M;c.lineWidth=3.2;c.lineCap='round';
+  const blink=(face==='normal'||face==='happy')&&(t%3600)<130;
+  const eye=(x)=>{
+    if(blink){c.beginPath();c.moveTo(x-6,0);c.lineTo(x+6,0);c.stroke();return}
+    switch(face){
+      case 'happy':c.beginPath();c.arc(x,3,6,Math.PI*1.1,Math.PI*1.9);c.stroke();break;
+      case 'sad':c.beginPath();c.moveTo(x-6,x<0?-3:-8);c.lineTo(x+6,x<0?-8:-3);c.stroke();rr(c,x-3,-1,6,8,3);c.fill();break;
+      case 'surprised':c.beginPath();c.arc(x,0,6.5,0,7);c.stroke();break;
+      case 'sleepy':c.beginPath();c.moveTo(x-6,2);c.lineTo(x+6,2);c.stroke();break;
+      case 'love':c.beginPath();c.moveTo(x,6);c.bezierCurveTo(x-10,-2,x-5,-9,x,-3);c.bezierCurveTo(x+5,-9,x+10,-2,x,6);c.fill();break;
+      case 'angry':c.beginPath();c.moveTo(x+(x<0?-7:7),-7);c.lineTo(x+(x<0?5:-5),-2);c.stroke();rr(c,x-3,0,6,7,3);c.fill();break;
+      default:rr(c,x-4,-6,8,13,4);c.fill();
+    }};
+  eye(-13);eye(13);
+  c.beginPath();
+  if(face==='happy'||face==='love'){c.arc(0,9,5,0.1*Math.PI,0.9*Math.PI);c.stroke()}
+  else if(face==='sad'||face==='angry'){c.arc(0,15,4,1.15*Math.PI,1.85*Math.PI);c.stroke()}
+  else if(face==='surprised'){c.arc(0,11,3,0,7);c.stroke()}
+  else{c.moveTo(-3,11);c.lineTo(3,11);c.stroke()}
+  if(face==='sad'){c.fillStyle='#8EC9F0';c.beginPath();c.arc(17,12+(t/90%8),2.5,0,7);c.fill()}
+  if(face==='sleepy'){c.fillStyle=M;c.font='bold 10px sans-serif';c.fillText('z',20,-6-(t/300%6))}
+}
+function drawPet(c,t){
+  const col=COL[S.species],moving=Math.abs(S.vl)+Math.abs(S.vr)>.05;
+  const wag=performance.now()<S.wagEnd?Math.sin(t/55)*.7:(S.sit?-.5:0);
+  const bob=moving?Math.sin(t/60)*2.2:Math.sin(t/600)*1;
+  const turning=Math.abs(S.vl-S.vr)>1.2;const sx=turning?Math.max(.25,Math.abs(Math.cos(S.turnAcc))):1;
+  c.save();c.translate(S.x,S.y);c.scale(1.35,1.35);
+  const au=AURA[S.face]||AURA.normal;const gr=c.createRadialGradient(0,-30,10,0,-30,90);gr.addColorStop(0,au+'AA');gr.addColorStop(1,au+'00');c.fillStyle=gr;c.beginPath();c.arc(0,-30,90,0,7);c.fill();
+  c.fillStyle='rgba(0,0,0,.14)';c.beginPath();c.ellipse(0,8,44,11,0,0,7);c.fill();
+  c.save();c.translate(0,4);c.scale(1,.38);c.rotate(S.hd);c.fillStyle='rgba(47,107,53,.6)';c.beginPath();c.moveTo(0,-66);c.lineTo(-13,-48);c.lineTo(13,-48);c.closePath();c.fill();c.restore();
+  c.translate(0,bob+(S.sit?6:0));c.scale(sx,S.sit?.93:1);
+  c.lineWidth=7;c.lineCap='round';
+  if(S.species==='MONKEY'){c.strokeStyle=col.body;c.beginPath();c.moveTo(26,-10);c.quadraticCurveTo(60,-20+wag*18,50,-55+wag*10);c.quadraticCurveTo(44,-66,36,-56);c.stroke()}
+  if(S.species==='LION'){c.strokeStyle='#C98A2A';c.beginPath();c.moveTo(26,-8);c.quadraticCurveTo(58,-14+wag*16,56,-44+wag*12);c.stroke();c.fillStyle='#8A5A20';c.beginPath();c.arc(56,-46+wag*12,6,0,7);c.fill();
+    c.fillStyle=col.acc;for(let i=0;i<12;i++){const a=i/12*Math.PI*2;c.beginPath();c.arc(Math.cos(a)*36,-56+Math.sin(a)*36,13,0,7);c.fill()}}
+  c.fillStyle='#2B2B2B';rr(c,-30,-6,14,12,4);c.fill();rr(c,16,-6,14,12,4);c.fill();
+  if(S.species==='PENGUIN'){c.fillStyle=col.body;c.save();c.translate(24,-4);c.rotate(.5+wag*.6);c.beginPath();c.moveTo(-5,0);c.lineTo(5,0);c.lineTo(0,16);c.closePath();c.fill();c.restore()}
+  if(S.species==='MONKEY'){[-1,1].forEach(d=>{c.fillStyle=col.body;c.beginPath();c.arc(d*38,-56,12,0,7);c.fill();c.fillStyle=col.belly;c.beginPath();c.arc(d*38,-56,6,0,7);c.fill()})}
+  if(S.species==='LION'){[-1,1].forEach(d=>{c.fillStyle=col.body;c.beginPath();c.arc(d*24,-84,9,0,7);c.fill()})}
+  c.fillStyle=col.body;c.beginPath();c.ellipse(0,-42,36,42,0,0,7);c.fill();
+  c.fillStyle=col.belly;c.beginPath();c.ellipse(0,-24,26,22,0,0,7);c.fill();
+  c.fillStyle=S.pressure>300?'#7CCB7A':'#A8D86E';c.beginPath();c.ellipse(0,-83,12,4,0,0,7);c.fill();
+  S.aL+=(S.armL-S.aL)*.35;S.aR+=(S.armR-S.aR)*.35;
+  [-1,1].forEach(d=>{const a=(d<0?S.aL:S.aR)*Math.PI/180;c.save();c.translate(d*31,-50);c.rotate(-d*a*.95);c.fillStyle=S.species==='LION'?'#E8A23A':col.body;c.beginPath();
+    if(S.species==='PENGUIN')c.ellipse(d*2,14,7,19,-d*.18,0,7);else{rr(c,-5,0,10,28,5)}c.fill();
+    if(S.species!=='PENGUIN'){c.fillStyle=S.species==='MONKEY'?col.belly:col.belly;c.beginPath();c.arc(0,28,6.5,0,7);c.fill()}c.restore()});
+  c.fillStyle='#1F2A2E';rr(c,-27,-66,54,36,15);c.fill();
+  c.save();c.translate(0,-49);drawFace(c,S.face,t);c.restore();
+  if(performance.now()<S.eatUntil){c.font='bold 13px "Noto Sans KR",sans-serif';c.textAlign='center';const tx='냠냠 '+FOOD_KO[S.food],tw=c.measureText(tx).width+16;c.fillStyle='rgba(255,254,248,.95)';rr(c,-tw/2-46,-112,tw,24,12);c.fill();c.fillStyle='#23402A';c.fillText(tx,-46,-95)}
+  c.restore();
+  if(performance.now()<S.cardUntil){c.save();c.translate(S.x+82,S.y-150);c.rotate(.12);c.fillStyle='#FFFEF8';c.strokeStyle='#A8D86E';c.lineWidth=3;rr(c,-26,-32,52,64,8);c.fill();c.stroke();
+    c.fillStyle='#23402A';c.fillRect(-18,-24,36,36);c.fillStyle='#F7FBEF';c.fillRect(-13,-19,26,26);c.fillStyle='#23402A';c.fillRect(-8,-14,16,16);
+    c.font='bold 12px "JetBrains Mono",monospace';c.textAlign='center';c.fillText(S.cardId,0,26);c.restore()}
+  if(B.lid){c.font='bold 13px "Noto Sans KR",sans-serif';c.textAlign='center';const t='카드 모드',tw=c.measureText(t).width+16;c.fillStyle='rgba(35,64,42,.85)';rr(c,S.x-tw/2,S.y+50,tw,22,11);c.fill();c.fillStyle='#E4F4CC';c.fillText(t,S.x,S.y+66)}
+  if(S.name){c.font='bold 15px "Noto Sans KR",sans-serif';c.textAlign='center';const w=c.measureText(S.name).width+18;c.fillStyle='rgba(255,254,248,.92)';rr(c,S.x-w/2,S.y+20,w,24,12);c.fill();c.fillStyle='#23402A';c.fillText(S.name,S.x,S.y+37)}
+}
+function fit(){const b=cv.getBoundingClientRect(),d=devicePixelRatio||1;cv.width=b.width*d;cv.height=b.height*d;scale=Math.min(b.width/W,b.height/H);offX=(b.width-W*scale)/2;offY=(b.height-H*scale)/2}
+const roA=new ResizeObserver(fit);roA.observe($('arenaFig'));
+
+/* ---------- 센서 기록과 그래프 ---------- */
+const hist=[];let lastSample=0;
+const probe=document.createElement('i');probe.style.display='none';document.body.appendChild(probe);
+function css(v){probe.style.color=`var(${v})`;return getComputedStyle(probe).color}
+function drawChart(canvas,series,lo,hi,unit,hover){
+  const b=canvas.getBoundingClientRect(),d=devicePixelRatio||1;if(!b.width)return;
+  if(canvas.width!==Math.round(b.width*d)){canvas.width=b.width*d;canvas.height=b.height*d}
+  const c=canvas.getContext('2d');c.setTransform(d,0,0,d,0,0);c.clearRect(0,0,b.width,b.height);
+  const L=46,R=b.width<420?44:70,T=8,Bm=22,w=b.width-L-R,h=b.height-T-Bm;
+  const muted=css('--muted'),line=css('--line'),ink=css('--ink');
+  c.font='12px "Noto Sans KR",sans-serif';c.fillStyle=muted;c.strokeStyle=line;c.lineWidth=1;c.textAlign='right';
+  const ticks=[lo,Math.round((lo+hi)/2),hi];ticks.forEach(v=>{const y=T+h-(v-lo)/(hi-lo)*h;c.beginPath();c.moveTo(L,y);c.lineTo(L+w,y);c.stroke();c.fillText(v+unit,L-6,y+4)});
+  c.textAlign='left';c.fillText('10초 전',L,b.height-4);c.textAlign='right';c.fillText('지금',L+w,b.height-4);
+  const n=hist.length;if(n<2)return;const now=hist[n-1].t;
+  const X=t=>L+w-(now-t)/10000*w,Y=v=>T+h-(clamp(v,lo,hi)-lo)/(hi-lo)*h;
+  series.forEach(s=>{c.strokeStyle=css(s.c);c.lineWidth=2;c.lineJoin='round';c.beginPath();hist.forEach((p,i)=>{const x=X(p.t),y=Y(p[s.k]);i?c.lineTo(x,y):c.moveTo(x,y)});c.stroke();
+    const yl=Y(hist[n-1][s.k]);c.fillStyle=css(s.c);c.beginPath();c.arc(L+w,yl,4,0,7);c.fill();c.fillStyle=ink;c.textAlign='left';c.fillText(s.short,L+w+8,yl+4+(s.dy||0))});
+  if(hover!=null&&hover>=L&&hover<=L+w){const tt=now-(L+w-hover)/w*10000;let best=hist[0];for(const p of hist)if(Math.abs(p.t-tt)<Math.abs(best.t-tt))best=p;
+    const x=X(best.t);c.strokeStyle=muted;c.setLineDash([3,3]);c.beginPath();c.moveTo(x,T);c.lineTo(x,T+h);c.stroke();c.setLineDash([]);
+    const txt=series.map(s=>`${s.short} ${Math.round(best[s.k])}${unit}`).join('  ')+`  (${((now-best.t)/1000).toFixed(1)}초 전)`;
+    c.font='12px "JetBrains Mono",monospace';const tw=c.measureText(txt).width+14,bx=clamp(x-tw/2,L,L+w-tw);
+    c.fillStyle=css('--panel');c.strokeStyle=line;rr(c,bx,T+2,tw,22,6);c.fill();c.stroke();c.fillStyle=ink;c.textAlign='left';c.fillText(txt,bx+7,T+17);
+    series.forEach(s=>{c.fillStyle=css(s.c);c.strokeStyle=css('--panel');c.lineWidth=2;c.beginPath();c.arc(x,Y(best[s.k]),4,0,7);c.fill();c.stroke()})}
+}
+const hov={chTilt:null,chPress:null};
+['chTilt','chPress'].forEach(id=>{const el=$(id);el.addEventListener('pointermove',e=>{hov[id]=e.clientX-el.getBoundingClientRect().left});el.addEventListener('pointerleave',()=>hov[id]=null)});
+
+/* ---------- 메인 루프 ---------- */
+let prev=performance.now(),statT=0,decay=0;
+function frame(now){
+  const dt=Math.min(.05,(now-prev)/1000);prev=now;
+  if(!B.twin){S.pressure=patting?clamp(S.pressure+dt*9000,0,2600+Math.random()*200):Math.max(0,S.pressure-dt*9000)}
+    const v=(S.vl+S.vr)/2*150,om=(S.vl-S.vr)*2.2;S.hd+=om*dt;S.turnAcc+=Math.abs(om)*dt;
+  S.x=clamp(S.x+Math.sin(S.hd)*v*dt,50,W-50);S.y=clamp(S.y-Math.cos(S.hd)*v*dt,150,H-80);
+  if(running){decay+=dt;if(decay>1){decay=0;S.hunger=clamp(S.hunger+.6,0,100);if(S.hunger>80)S.mood=clamp(S.mood-.6,0,100)}}
+  if(S.pressure>300&&S.pressure<3000)S.mood=clamp(S.mood+dt*3,0,100);
+  if(now-lastSample>50){lastSample=now;hist.push({t:now,p:B.pitch,r:B.roll,f:S.pressure});while(hist.length&&now-hist[0].t>10000)hist.shift()}
+  const d=devicePixelRatio||1;cx.setTransform(d,0,0,d,0,0);cx.fillStyle='#CDE9A3';cx.fillRect(0,0,cv.width,cv.height);
+  cx.setTransform(d*scale,0,0,d*scale,d*offX,d*offY);cx.drawImage(bg,0,0);drawPet(cx,now);
+  if(now-statT>120){statT=now;updStatus();
+    if($('pGraph').classList.contains('on')){
+      drawChart($('chTilt'),[{k:'p',c:'--s1',short:'pitch'},{k:'r',c:'--s2',short:'roll',dy:14}],-60,60,'°',hov.chTilt);
+      drawChart($('chPress'),[{k:'f',c:'--leaf',short:'압력'}],0,4095,'',hov.chPress);
+      $('liveTilt').textContent=`pitch ${Math.round(B.pitch)}° · roll ${Math.round(B.roll)}°`;$('livePress').textContent=`현재 ${Math.round(S.pressure)}`}}
+  requestAnimationFrame(frame);
+}
+
+/* ---------- 시작 ---------- */
+renderCards();renderMaker();setLid(false);
+setCode(store.get('pet-draft-v3')||EX['밴드로 운전하고 카드에 반응하기']);
+log('펫 공작소예요. SIM으로 가상 펫에서 먼저 확인하고, REAL로 바꿔 실제 펫에 업로드해요.','mu');
+log('가상 밴드: 오른쪽 패드를 끌거나 방향키 · 카드 버튼 · 머리 쓰다듬기','mu');
+fit();requestAnimationFrame(frame);
+}
+</script>
+</body>
+</html>

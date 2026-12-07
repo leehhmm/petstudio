@@ -1,0 +1,152 @@
+// DoroPet: 아기 정령을 부탁해! 펫 로봇 라이브러리 (DORO 보드 / ESP32)
+// 학생 코드는 Pet 객체를 만들고 함수만 부릅니다.
+//   Pet pet(LION, REAL);
+//   void loop() { pet.drive(band.pitch(), band.roll()); if (pet.card() == CARD_HAPPY) pet.face("happy"); }
+#pragma once
+#include <Arduino.h>
+
+// ---- 핀 배치 (DORO 보드 v1.3 회로도 기준, 보드가 바뀌면 여기만 고칩니다) ----
+// 보드에 이미 연결된 핀
+#define PET_PIN_M1A 26   // 왼쪽 바퀴 (DRV8833 M1, 보드 안에서 연결)
+#define PET_PIN_M1B 27
+#define PET_PIN_M2A 4    // 오른쪽 바퀴 (DRV8833 M2, 보드 안에서 연결)
+#define PET_PIN_M2B 18
+#define PET_PIN_SDA 21   // OLED 핀 헤더 SDA (2.42" OLED SSD1309)
+#define PET_PIN_SCL 22   // OLED 핀 헤더 SCL
+#define PET_PIN_HL_RX 16 // 보드 아래 UART2 패드 RX2 <- HuskyLens T(초록)
+#define PET_PIN_HL_TX 17 // 보드 아래 UART2 패드 TX2 -> HuskyLens R(파랑)
+// 오른쪽 DIGITAL/ANALOG 핀 헤더에 꽂는 부품
+#define PET_PIN_ARM_L 19 // SG90 왼팔
+#define PET_PIN_ARM_R 23 // SG90 오른팔
+#define PET_PIN_TAIL 25  // SG90 꼬리
+#define PET_PIN_FSR 36   // 머리 압력센서 (입력 전용 핀, 무선 사용 중에도 읽힘)
+#define PET_PIN_SERVO PET_PIN_TAIL  // 예전 이름 호환
+// 서보를 반대 방향으로 달았으면 1로 바꿔요 (오른팔은 보통 거울처럼 달아서 1)
+#define PET_ARM_L_REVERSE 0
+#define PET_ARM_R_REVERSE 1
+
+enum PetSpecies { PENGUIN = 0, MONKEY = 1, LION = 2 };
+enum PetMode { SIM = 0, REAL = 1 };
+
+enum PetCard {
+  CARD_REGISTER = 1,
+  CARD_HAPPY = 2, CARD_SAD = 3, CARD_SURPRISED = 4, CARD_SLEEPY = 5,
+  CARD_SPIN = 6, CARD_HELLO = 7, CARD_DANCE = 8, CARD_SIT = 9,
+  CARD_FISH = 10, CARD_BANANA = 11, CARD_MEAT = 12, CARD_SNACK = 13
+};
+
+enum PetFace { FACE_NORMAL, FACE_HAPPY, FACE_SAD, FACE_SURPRISED, FACE_SLEEPY, FACE_LOVE, FACE_ANGRY };
+
+// ESP-NOW 패킷 (밴드 <-> 펫), 두 펌웨어가 같은 구조를 씁니다
+struct __attribute__((packed)) DoroPacket {
+  uint8_t magic;    // 'D'
+  uint8_t type;     // 1: 밴드->펫, 2: 펫->밴드
+  uint8_t kit;      // 키트 번호 (같은 번호끼리만 통신)
+  int8_t pitch;     // 밴드 앞뒤 기울기
+  int8_t roll;      // 밴드 좌우 기울기
+  uint8_t lid;      // 카드함 뚜껑 열림
+  uint8_t card;     // 펫이 본 카드 번호
+  uint16_t pressure;// 머리 압력
+  uint8_t mood;
+  uint8_t hunger;
+  uint8_t face;
+  uint8_t flags;    // bit0: 펫이 이름을 기다리는 중
+};
+
+// 웹페이지 -> 밴드 -> 펫 이름 전달
+struct __attribute__((packed)) DoroName {
+  uint8_t magic;    // 'D'
+  uint8_t type;     // 3
+  uint8_t kit;
+  char name[24];    // UTF-8 (한글 7자까지)
+};
+
+class Band {
+ public:
+  int pitch();
+  int roll();
+  bool lidOpen();
+  bool connected();  // 최근 0.5초 안에 밴드 신호를 받았는지
+};
+extern Band band;
+
+class Pet {
+ public:
+  Pet(PetSpecies species = LION, PetMode mode = REAL, uint8_t kit = 1);
+
+  // 기본
+  void name(const char* n);
+  void begin();  // 처음 함수를 부를 때 자동으로 실행됩니다
+
+  // 움직이기
+  void move(int left, int right);  // -255 ~ 255
+  void drive(int pitch, int roll);
+  void stop();
+  void forward(int ms = 1000);
+  void backward(int ms = 1000);
+  void left(int ms = 500);
+  void right(int ms = 500);
+  void spin(int n = 1);
+
+  // 표현하기
+  void face(const char* f);
+  void wag(int n = 3);
+  void hello();
+  void dance();
+  void sit();
+  // 팔 (0 = 내림, 180 = 번쩍 올림)
+  void leftArm(int angle);
+  void rightArm(int angle);
+  void arms(int left, int right);
+  void raise();          // 만세
+  void flap(int n = 3);  // 양팔 파닥파닥
+  void wave(int n = 2);  // 한 팔로 인사
+  void hug();            // 두 팔로 안기
+  void adopt();  // 펫 입양(등록): 웹페이지에서 이름을 받아 펫이 기억해요
+  const char* getName() { return _name; }
+
+  // 감지하기
+  int card();
+  bool touched();
+  int pressure();
+
+  // 돌보기
+  void eat(const char* food);
+  int mood();
+  int hunger();
+  void addMood(int n);
+  void feed(int n);
+
+  // 라이브러리 내부용
+  static Pet* instance;
+  void ensure();
+  void serviceTask();
+  void onPacket(const DoroPacket& p);
+  volatile int8_t bandPitch = 0, bandRoll = 0;
+  volatile bool bandLid = false;
+  volatile uint32_t bandSeen = 0;
+  void onName(const DoroName& n);
+  volatile bool waitingName = false;
+
+ private:
+  PetSpecies _species;
+  PetMode _mode;
+  uint8_t _kit;
+  bool _started = false;
+  char _name[24] = "";
+  uint32_t _nameUntil = 0;
+  volatile PetFace _face = FACE_NORMAL;
+  volatile uint32_t _wagUntil = 0;
+  volatile bool _sitting = false;
+  volatile float _mood = 60, _hunger = 40;
+  volatile int _pressure = 0;
+  volatile uint8_t _seenCard = 0, _freshCard = 0;
+  uint32_t _lastCardMs = 0;
+  void motor(int a, int b, int v);
+  void setWheels(int l, int r);
+  void servoDeg(int pin, int deg);
+  volatile int _armL = 0, _armR = 0;
+  void drawFace(uint32_t now);
+  void sendStatus();
+  void log(const char* what);
+};

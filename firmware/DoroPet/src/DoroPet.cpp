@@ -1,0 +1,285 @@
+#include "DoroPet.h"
+#include <Wire.h>
+#include <WiFi.h>
+#include <esp_now.h>
+#include <U8g2lib.h>
+#include <HUSKYLENS.h>
+#include <Preferences.h>
+
+Pet* Pet::instance = nullptr;
+Band band;
+
+static U8G2_SSD1309_128X64_NONAME0_F_HW_I2C oled(U8G2_R0, U8X8_PIN_NONE);
+static HUSKYLENS husky;
+static bool huskyOk = false;
+static const uint8_t BCAST[6] = {0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF};
+static SemaphoreHandle_t lock;
+
+static const char* FAV[] = {"fish", "banana", "meat"};
+static const char* SPECIES_KO[] = {"PENGUIN", "MONKEY", "LION"};
+
+// ---------- Band ----------
+int Band::pitch() { if (Pet::instance) { Pet::instance->ensure(); return Pet::instance->bandPitch; } return 0; }
+int Band::roll() { if (Pet::instance) { Pet::instance->ensure(); return Pet::instance->bandRoll; } return 0; }
+bool Band::lidOpen() { if (Pet::instance) { Pet::instance->ensure(); return Pet::instance->bandLid; } return false; }
+bool Band::connected() { return Pet::instance && millis() - Pet::instance->bandSeen < 500; }
+
+// ---------- ESP-NOW ----------
+static void onRecv(const esp_now_recv_info_t* info, const uint8_t* data, int len) {
+  if (!Pet::instance || len < 3 || data[0] != 'D') return;
+  if (data[1] == 1 && len == sizeof(DoroPacket)) { DoroPacket p; memcpy(&p, data, sizeof(p)); Pet::instance->onPacket(p); }
+  else if (data[1] == 3 && len == sizeof(DoroName)) { DoroName n; memcpy(&n, data, sizeof(n)); Pet::instance->onName(n); }
+}
+
+static void serviceThunk(void* arg) { ((Pet*)arg)->serviceTask(); }
+
+// ---------- Pet ----------
+Pet::Pet(PetSpecies species, PetMode mode, uint8_t kit) : _species(species), _mode(mode), _kit(kit) { instance = this; }
+
+void Pet::ensure() { if (!_started) begin(); }
+
+void Pet::begin() {
+  if (_started) return;
+  _started = true;
+  Serial.begin(115200);
+  lock = xSemaphoreCreateMutex();
+  // 바퀴: 20kHz PWM
+  const int pins[4] = {PET_PIN_M1A, PET_PIN_M1B, PET_PIN_M2A, PET_PIN_M2B};
+  for (int p : pins) { ledcAttach(p, 20000, 8); ledcWrite(p, 0); }
+  const int servos[3] = {PET_PIN_TAIL, PET_PIN_ARM_L, PET_PIN_ARM_R};
+  for (int p : servos) ledcAttach(p, 50, 14);
+  servoDeg(PET_PIN_TAIL, 90);
+  arms(0, 0);
+  analogReadResolution(12);
+  // OLED
+  Wire.begin(PET_PIN_SDA, PET_PIN_SCL);
+  Wire.setClock(400000);
+  oled.begin();
+  // HuskyLens: 태그 인식 모드
+  Serial2.begin(9600, SERIAL_8N1, PET_PIN_HL_RX, PET_PIN_HL_TX);
+  for (int i = 0; i < 5 && !huskyOk; i++) { huskyOk = husky.begin(Serial2); if (!huskyOk) delay(100); }
+  if (huskyOk) husky.writeAlgorithm(ALGORITHM_TAG_RECOGNITION);
+  else Serial.println("[펫] HuskyLens를 찾지 못했어요. T선은 RX2 패드, R선은 TX2 패드에 연결됐는지, HuskyLens 설정이 UART 9600인지 확인하세요.");
+  // ESP-NOW
+  WiFi.mode(WIFI_STA);
+  if (esp_now_init() == ESP_OK) {
+    esp_now_register_recv_cb(onRecv);
+    esp_now_peer_info_t peer = {};
+    memcpy(peer.peer_addr, BCAST, 6);
+    peer.channel = 0;
+    peer.encrypt = false;
+    esp_now_add_peer(&peer);
+  } else {
+    Serial.println("[펫] ESP-NOW 시작 실패");
+  }
+  { Preferences pr; pr.begin("doropet", true); String nm = pr.getString("name", ""); pr.end(); if (nm.length()) { strncpy(_name, nm.c_str(), sizeof(_name) - 1); _nameUntil = millis() + 2500; } }
+  Serial.printf("[펫] %s 펫 준비 완료 · %s 모드 · 키트 %d\n", SPECIES_KO[_species], _mode == REAL ? "REAL" : "SIM", _kit);
+  if (_mode == SIM) Serial.println("[펫] SIM 모드: 보드에서는 바퀴와 서보가 움직이지 않아요. 실물로 움직이려면 REAL로 바꾸세요.");
+  xTaskCreatePinnedToCore(serviceThunk, "pet", 6144, this, 1, nullptr, 0);
+}
+
+void Pet::onPacket(const DoroPacket& p) {
+  if (p.kit != _kit) return;
+  bandPitch = p.pitch;
+  bandRoll = p.roll;
+  bandLid = p.lid;
+  bandSeen = millis();
+}
+
+void Pet::log(const char* what) {
+  if (_mode == SIM) Serial.printf("[SIM] %s\n", what);
+}
+
+// ---------- 출력 ----------
+void Pet::motor(int a, int b, int v) {
+  v = constrain(v, -255, 255);
+  if (_mode == SIM) v = 0;
+  if (v >= 0) { ledcWrite(a, v); ledcWrite(b, 0); }
+  else { ledcWrite(a, 0); ledcWrite(b, -v); }
+}
+void Pet::setWheels(int l, int r) { ensure(); motor(PET_PIN_M1A, PET_PIN_M1B, l); motor(PET_PIN_M2A, PET_PIN_M2B, r); }
+void Pet::servoDeg(int pin, int deg) {
+  if (_mode == SIM) return;
+  int us = map(constrain(deg, 0, 180), 0, 180, 500, 2400);
+  ledcWrite(pin, (uint32_t)us * 16383 / 20000);
+}
+
+// ---------- 움직이기 ----------
+void Pet::move(int l, int r) { setWheels(l, r); }
+void Pet::stop() { setWheels(0, 0); }
+void Pet::drive(int pitch, int roll) {
+  ensure();
+  float f = abs(pitch) < 10 ? 0 : constrain(pitch / 45.0f, -1.0f, 1.0f);
+  float t = abs(roll) < 10 ? 0 : constrain(roll / 45.0f, -1.0f, 1.0f);
+  setWheels((int)(constrain(f + t * 0.7f, -1.0f, 1.0f) * 230), (int)(constrain(f - t * 0.7f, -1.0f, 1.0f) * 230));
+}
+void Pet::forward(int ms) { log("forward"); setWheels(200, 200); delay(ms); stop(); }
+void Pet::backward(int ms) { log("backward"); setWheels(-180, -180); delay(ms); stop(); }
+void Pet::left(int ms) { log("left"); setWheels(-160, 160); delay(ms); stop(); }
+void Pet::right(int ms) { log("right"); setWheels(160, -160); delay(ms); stop(); }
+void Pet::spin(int n) { log("spin"); setWheels(220, -220); delay(1400 * n); stop(); }
+
+// ---------- 표현하기 ----------
+void Pet::onName(const DoroName& n) {
+  if (n.kit != _kit) return;
+  char buf[25]; memcpy(buf, n.name, 24); buf[24] = 0;
+  if (!buf[0]) return;
+  name(buf);
+  Preferences pr; pr.begin("doropet", false); pr.putString("name", _name); pr.end();
+  waitingName = false;
+}
+
+void Pet::adopt() {
+  ensure();
+  Serial.println("[펫] 펫 등록: 웹페이지(밴드 연결)에서 이름을 지어 주세요.");
+  waitingName = true;
+  _face = FACE_SURPRISED;
+  uint32_t t0 = millis();
+  while (waitingName && millis() - t0 < 60000) delay(50);  // 최대 1분 기다림
+  if (waitingName) { waitingName = false; Serial.println("[펫] 이름을 받지 못했어요."); return; }
+  _face = FACE_HAPPY;
+}
+
+void Pet::name(const char* n) {
+  ensure();
+  strncpy(_name, n, sizeof(_name) - 1);
+  _nameUntil = millis() + 2500;
+  Serial.printf("[펫] 이름: %s\n", _name);
+}
+void Pet::face(const char* f) {
+  ensure();
+  static const char* names[] = {"normal", "happy", "sad", "surprised", "sleepy", "love", "angry"};
+  for (int i = 0; i < 7; i++) if (!strcmp(f, names[i])) { _face = (PetFace)i; return; }
+  Serial.printf("[펫] '%s' 표정은 없어요. normal, happy, sad, surprised, sleepy, love, angry 중에서 골라요.\n", f);
+}
+void Pet::wag(int n) { ensure(); log("wag"); _wagUntil = millis() + n * 320; delay(n * 320); }
+void Pet::hello() { _face = FACE_HAPPY; wave(2); wag(2); }
+void Pet::dance() { _face = FACE_HAPPY; for (int i = 0; i < 2; i++) { arms(150, 30); left(220); arms(30, 150); right(220); } arms(0, 0); spin(1); flap(2); wag(3); }
+
+// ---------- 팔 ----------
+void Pet::leftArm(int a) {
+  ensure();
+  _armL = constrain(a, 0, 180);
+  servoDeg(PET_PIN_ARM_L, PET_ARM_L_REVERSE ? 180 - _armL : _armL);
+}
+void Pet::rightArm(int a) {
+  ensure();
+  _armR = constrain(a, 0, 180);
+  servoDeg(PET_PIN_ARM_R, PET_ARM_R_REVERSE ? 180 - _armR : _armR);
+}
+void Pet::arms(int l, int r) { leftArm(l); rightArm(r); }
+void Pet::raise() { log("raise"); _face = FACE_HAPPY; arms(170, 170); delay(900); arms(0, 0); delay(200); }
+void Pet::flap(int n) { log("flap"); for (int i = 0; i < n; i++) { arms(110, 110); delay(180); arms(20, 20); delay(180); } arms(0, 0); }
+void Pet::wave(int n) { log("wave"); for (int i = 0; i < n; i++) { rightArm(170); delay(220); rightArm(110); delay(220); } rightArm(0); delay(150); }
+void Pet::hug() { log("hug"); _face = FACE_LOVE; arms(90, 90); delay(1200); arms(0, 0); }
+void Pet::sit() { ensure(); stop(); arms(0, 0); _sitting = true; delay(1400); _sitting = false; }
+
+// ---------- 감지하기 ----------
+int Pet::card() { ensure(); uint8_t c = _freshCard; _freshCard = 0; return c; }
+bool Pet::touched() { ensure(); return _pressure > 300; }
+int Pet::pressure() { ensure(); return _pressure; }
+
+// ---------- 돌보기 ----------
+void Pet::eat(const char* food) {
+  ensure();
+  if (strcmp(food, "fish") && strcmp(food, "banana") && strcmp(food, "meat") && strcmp(food, "snack")) {
+    Serial.printf("[펫] '%s' 먹이는 없어요. fish, banana, meat, snack 중에서 골라요.\n", food);
+    return;
+  }
+  if (!strcmp(food, FAV[_species])) { feed(40); addMood(15); hug(); wag(3); }
+  else if (!strcmp(food, "snack")) { feed(15); addMood(5); _face = FACE_HAPPY; wag(1); }
+  else { feed(3); _face = FACE_SAD; left(150); right(300); left(150); }
+}
+int Pet::mood() { return (int)_mood; }
+int Pet::hunger() { return (int)_hunger; }
+void Pet::addMood(int n) { _mood = constrain(_mood + n, 0.0f, 100.0f); }
+void Pet::feed(int n) { _hunger = constrain(_hunger - n, 0.0f, 100.0f); }
+
+// ---------- 백그라운드 작업 (20ms마다) ----------
+void Pet::serviceTask() {
+  uint32_t lastHusky = 0, lastDraw = 0, lastSend = 0, lastStat = millis();
+  for (;;) {
+    uint32_t now = millis();
+    _pressure = analogRead(PET_PIN_FSR);
+    // 꼬리
+    if (now < _wagUntil) servoDeg(PET_PIN_TAIL, 90 + (int)(40 * sin(now / 55.0)));
+    else servoDeg(PET_PIN_TAIL, _sitting ? 60 : 90);
+    // 카드: 새로 보인 카드만 한 번 알려 줌
+    if (huskyOk && now - lastHusky > 100) {
+      lastHusky = now;
+      uint8_t id = 0;
+      if (husky.request() && husky.available()) { HUSKYLENSResult r = husky.read(); if (r.ID > 0 && r.ID < 255) id = r.ID; }
+      if (id) {
+        if (id != _seenCard || now - _lastCardMs > 800) _freshCard = id;
+        _seenCard = id;
+        _lastCardMs = now;
+      } else if (now - _lastCardMs > 800) {
+        _seenCard = 0;
+      }
+    }
+    // 기분과 배고픔
+    if (now - lastStat >= 1000) {
+      lastStat = now;
+      _hunger = min(100.0f, _hunger + 0.6f);
+      if (_hunger > 80) _mood = max(0.0f, _mood - 0.6f);
+    }
+    if (_pressure > 300 && _pressure < 3000) _mood = min(100.0f, _mood + 0.06f);
+    if (now - lastDraw > 80) { lastDraw = now; drawFace(now); }
+    if (now - lastSend > 50) { lastSend = now; sendStatus(); }
+    vTaskDelay(pdMS_TO_TICKS(20));
+  }
+}
+
+void Pet::sendStatus() {
+  DoroPacket p = {};
+  p.magic = 'D'; p.type = 2; p.kit = _kit;
+  p.card = _seenCard;
+  p.pressure = _pressure;
+  p.mood = (uint8_t)_mood;
+  p.hunger = (uint8_t)_hunger;
+  p.face = _face;
+  p.flags = waitingName ? 1 : 0;
+  esp_now_send(BCAST, (uint8_t*)&p, sizeof(p));
+}
+
+// ---------- OLED 얼굴 ----------
+static void heart(int x, int y) { oled.drawDisc(x - 4, y - 2, 4); oled.drawDisc(x + 4, y - 2, 4); oled.drawTriangle(x - 8, y, x + 8, y, x, y + 9); }
+
+void Pet::drawFace(uint32_t now) {
+  oled.clearBuffer();
+  if (now < _nameUntil) {
+    oled.setFont(u8g2_font_unifont_t_korean2);  // 한글 이름 표시
+    int w = oled.getUTF8Width(_name);
+    oled.drawUTF8((128 - w) / 2, 40, _name);
+    oled.sendBuffer();
+    return;
+  }
+  const int ex[2] = {38, 90};
+  const int ey = 26 + (_sitting ? 4 : 0);
+  bool blink = (_face == FACE_NORMAL || _face == FACE_HAPPY) && (now % 3600) < 140;
+  for (int i = 0; i < 2; i++) {
+    int x = ex[i], s = i ? 1 : -1;
+    if (blink) { oled.drawBox(x - 10, ey, 20, 3); continue; }
+    switch (_face) {
+      case FACE_HAPPY: oled.drawCircle(x, ey + 6, 10, U8G2_DRAW_UPPER_LEFT | U8G2_DRAW_UPPER_RIGHT); oled.drawCircle(x, ey + 6, 9, U8G2_DRAW_UPPER_LEFT | U8G2_DRAW_UPPER_RIGHT); break;
+      case FACE_SAD: oled.drawLine(x - 10, ey - 8 + (s > 0 ? 4 : 0), x + 10, ey - 8 + (s > 0 ? 0 : 4)); oled.drawRBox(x - 5, ey - 2, 10, 14, 4); break;
+      case FACE_SURPRISED: oled.drawCircle(x, ey + 2, 11); oled.drawCircle(x, ey + 2, 10); break;
+      case FACE_SLEEPY: oled.drawBox(x - 10, ey + 2, 20, 3); break;
+      case FACE_LOVE: heart(x, ey); break;
+      case FACE_ANGRY: oled.drawLine(x - 10 * s, ey - 10, x + 6 * s, ey - 4); oled.drawLine(x - 10 * s, ey - 9, x + 6 * s, ey - 3); oled.drawRBox(x - 5, ey - 1, 10, 13, 4); break;
+      default: oled.drawRBox(x - 7, ey - 9, 14, 22, 6);
+    }
+  }
+  // 종마다 다른 코와 입
+  int my = 52;
+  if (_species == PENGUIN) oled.drawTriangle(58, my - 6, 70, my - 6, 64, my);
+  else if (_species == MONKEY) { oled.drawDisc(60, my - 5, 1); oled.drawDisc(68, my - 5, 1); }
+  else { oled.drawTriangle(59, my - 7, 69, my - 7, 64, my - 2); oled.drawLine(44, my - 4, 30, my - 6); oled.drawLine(84, my - 4, 98, my - 6); }
+  if (_face == FACE_HAPPY || _face == FACE_LOVE) oled.drawCircle(64, my + 1, 6, U8G2_DRAW_LOWER_LEFT | U8G2_DRAW_LOWER_RIGHT);
+  else if (_face == FACE_SAD || _face == FACE_ANGRY) oled.drawCircle(64, my + 9, 6, U8G2_DRAW_UPPER_LEFT | U8G2_DRAW_UPPER_RIGHT);
+  else if (_face == FACE_SURPRISED) oled.drawCircle(64, my + 4, 3);
+  else oled.drawHLine(60, my + 3, 9);
+  if (_face == FACE_SLEEPY) { oled.setFont(u8g2_font_6x10_tr); oled.drawStr(104, 16 - (now / 300) % 6, "z"); }
+  if (_face == FACE_SAD) oled.drawDisc(102, 40 + (now / 90) % 10, 2);
+  if (xSemaphoreTake(lock, pdMS_TO_TICKS(30))) { oled.sendBuffer(); xSemaphoreGive(lock); }
+}

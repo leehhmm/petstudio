@@ -1,0 +1,9 @@
+{
+  "name": "petstudio-server",
+  "version": "1.0.0",
+  "description": "펫 공작소: 웹페이지와 ESP32 아두이노 컴파일 서버",
+  "main": "server.js",
+  "scripts": { "start": "node server.js" },
+  "license": "MIT",
+  "private": true
+}

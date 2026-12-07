@@ -1,0 +1,132 @@
+// 트레이너 밴드 펌웨어 (DORO 보드 + MPU6050 + 보관함 리드 스위치)
+// - 손목 기울기를 ESP-NOW로 펫에게 보냅니다 (초당 30번)
+// - 펫이 보낸 상태(카드, 압력, 기분, 배고픔)를 받아
+//   BLE(Nordic UART)로 웹페이지 펫 공작소에 전달합니다
+// 학생이 고치는 코드가 아니라, 수업 전에 밴드에 한 번 올려 두는 펌웨어입니다.
+#include <Wire.h>
+#include <WiFi.h>
+#include <esp_now.h>
+#include <BLEDevice.h>
+#include <BLEServer.h>
+#include <BLE2902.h>
+#include <DoroPet.h>  // DoroPacket 구조
+
+#define KIT_ID 1            // 펫과 같은 번호 (Pet pet(LION, REAL, 1);)
+#define PIN_LID 13          // 문양 보관함 리드 스위치 (뚜껑 안쪽 자석)
+#define LID_OPEN_LEVEL HIGH // 뚜껑이 닫히면 자석이 붙어 스위치가 닫히고 LOW
+#define PITCH_SIGN 1        // 밴드를 차는 방향에 따라 -1로 바꿔요
+#define ROLL_SIGN 1
+
+static const uint8_t BCAST[6] = {0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF};
+#define NUS_SERVICE "6e400001-b5a3-f393-e0a9-e50e24dcca9e"
+#define NUS_TX "6e400003-b5a3-f393-e0a9-e50e24dcca9e"
+#define NUS_RX "6e400002-b5a3-f393-e0a9-e50e24dcca9e"
+
+BLECharacteristic* tx;
+volatile bool bleOn = false;
+volatile DoroPacket petStatus = {};
+float pitchF = 0, rollF = 0, pitch0 = 0, roll0 = 0;
+
+// 웹페이지가 보낸 "NAME:보리" 를 펫에게 전달
+class RxCb : public BLECharacteristicCallbacks {
+  void onWrite(BLECharacteristic* c) override {
+    String v = c->getValue();
+    v.trim();
+    if (!v.startsWith("NAME:")) return;
+    DoroName n = {};
+    n.magic = 'D'; n.type = 3; n.kit = KIT_ID;
+    strncpy(n.name, v.substring(5).c_str(), sizeof(n.name) - 1);
+    for (int i = 0; i < 3; i++) { esp_now_send(BCAST, (uint8_t*)&n, sizeof(n)); delay(20); }
+    Serial.printf("[밴드] 펫 이름 전달: %s\n", n.name);
+  }
+};
+
+class ServerCb : public BLEServerCallbacks {
+  void onConnect(BLEServer*) override { bleOn = true; }
+  void onDisconnect(BLEServer* s) override { bleOn = false; s->getAdvertising()->start(); }
+};
+
+void onRecv(const esp_now_recv_info_t* info, const uint8_t* data, int len) {
+  if (len != sizeof(DoroPacket)) return;
+  DoroPacket p;
+  memcpy(&p, data, sizeof(p));
+  if (p.magic == 'D' && p.type == 2 && p.kit == KIT_ID) memcpy((void*)&petStatus, &p, sizeof(p));
+}
+
+void mpuRead(float& pitch, float& roll) {
+  Wire.beginTransmission(0x68);
+  Wire.write(0x3B);
+  Wire.endTransmission(false);
+  Wire.requestFrom(0x68, 6);
+  int16_t ax = (Wire.read() << 8) | Wire.read();
+  int16_t ay = (Wire.read() << 8) | Wire.read();
+  int16_t az = (Wire.read() << 8) | Wire.read();
+  pitch = atan2((float)ax, sqrt((float)ay * ay + (float)az * az)) * 57.2958f;
+  roll = atan2((float)ay, (float)az) * 57.2958f;
+}
+
+void setup() {
+  Serial.begin(115200);
+  pinMode(PIN_LID, INPUT_PULLUP);
+  Wire.begin(21, 22);
+  Wire.beginTransmission(0x68);
+  Wire.write(0x6B);
+  Wire.write(0);  // MPU6050 깨우기
+  if (Wire.endTransmission() != 0) Serial.println("[밴드] MPU6050을 찾지 못했어요. SDA 21, SCL 22 연결을 확인하세요.");
+  // 처음 1초 동안의 자세를 0도로 맞춤 (손목을 편하게 둔 상태)
+  for (int i = 0; i < 50; i++) { float p, r; mpuRead(p, r); pitch0 += p / 50; roll0 += r / 50; delay(20); }
+
+  WiFi.mode(WIFI_STA);
+  esp_now_init();
+  esp_now_register_recv_cb(onRecv);
+  esp_now_peer_info_t peer = {};
+  memcpy(peer.peer_addr, BCAST, 6);
+  esp_now_add_peer(&peer);
+
+  char name[20];
+  snprintf(name, sizeof(name), "DORO-BAND-%d", KIT_ID);
+  BLEDevice::init(name);
+  BLEServer* server = BLEDevice::createServer();
+  server->setCallbacks(new ServerCb());
+  BLEService* svc = server->createService(NUS_SERVICE);
+  tx = svc->createCharacteristic(NUS_TX, BLECharacteristic::PROPERTY_NOTIFY);
+  tx->addDescriptor(new BLE2902());
+  BLECharacteristic* rx = svc->createCharacteristic(NUS_RX, BLECharacteristic::PROPERTY_WRITE);
+  rx->setCallbacks(new RxCb());
+  svc->start();
+  BLEAdvertising* adv = BLEDevice::getAdvertising();
+  adv->addServiceUUID(NUS_SERVICE);
+  adv->start();
+  Serial.printf("[밴드] 준비 완료 · %s\n", name);
+}
+
+uint32_t lastSend = 0, lastBle = 0;
+
+void loop() {
+  float p, r;
+  mpuRead(p, r);
+  pitchF += ((p - pitch0) * PITCH_SIGN - pitchF) * 0.25f;  // 흔들림 줄이기
+  rollF += ((r - roll0) * ROLL_SIGN - rollF) * 0.25f;
+  bool lid = digitalRead(PIN_LID) == LID_OPEN_LEVEL;
+
+  uint32_t now = millis();
+  if (now - lastSend >= 33) {
+    lastSend = now;
+    DoroPacket pk = {};
+    pk.magic = 'D'; pk.type = 1; pk.kit = KIT_ID;
+    pk.pitch = constrain((int)pitchF, -90, 90);
+    pk.roll = constrain((int)rollF, -90, 90);
+    pk.lid = lid;
+    esp_now_send(BCAST, (uint8_t*)&pk, sizeof(pk));
+  }
+  if (bleOn && now - lastBle >= 50) {
+    lastBle = now;
+    char line[64];
+    // pitch,roll,뚜껑,카드,압력,기분,배고픔,표정,이름대기
+    snprintf(line, sizeof(line), "%d,%d,%d,%d,%d,%d,%d,%d,%d\n", (int)pitchF, (int)rollF, lid, petStatus.card,
+             petStatus.pressure, petStatus.mood, petStatus.hunger, petStatus.face, petStatus.flags);
+    tx->setValue((uint8_t*)line, strlen(line));
+    tx->notify();
+  }
+  delay(5);
+}
