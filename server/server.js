@@ -14,7 +14,7 @@ const FQBN = process.env.FQBN || 'esp32:esp32:esp32:PartitionScheme=huge_app';
 const PUBLIC = path.join(__dirname, 'public');
 const BAND_SRC = process.env.BAND_SRC || path.join(__dirname, '..', 'firmware', 'DoroPet', 'examples', 'TrainerBand', 'TrainerBand.ino');
 const MAX_CODE = 64 * 1024;
-const TIMEOUT_MS = 240 * 1000;
+const TIMEOUT_MS = (+process.env.COMPILE_TIMEOUT_S || 900) * 1000; // 윈도우 첫 빌드는 5~10분 걸릴 수 있어요
 const MAX_QUEUE = 30;
 // 다른 주소(예: GitHub Pages의 펫 공작소)에서 이 서버로 컴파일을 요청할 수 있게 허용합니다.
 // 특정 주소만 허용하려면 ALLOW_ORIGINS="https://아이디.github.io" 처럼 쉼표로 적어요. 기본은 모두 허용.
