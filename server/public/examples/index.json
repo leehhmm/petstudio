@@ -1,0 +1,39 @@
+[
+  {
+    "title": "밴드로 운전하고 카드에 반응하기",
+    "file": "band-drive-cards.ino",
+    "default": true
+  },
+  {
+    "title": "1주 · 펫 입양식",
+    "file": "week01-adopt.ino"
+  },
+  {
+    "title": "2주 · 팔 기울기를 숫자로",
+    "file": "week02-tilt-numbers.ino"
+  },
+  {
+    "title": "3주 · 가상 펫 운전",
+    "file": "week03-virtual-drive.ino"
+  },
+  {
+    "title": "8주 · 쓰다듬기",
+    "file": "week08-touch.ino"
+  },
+  {
+    "title": "10주 · 카드로 돌보기",
+    "file": "week10-card-care.ino"
+  },
+  {
+    "title": "11주 · 나만의 카드",
+    "file": "week11-my-card.ino"
+  },
+  {
+    "title": "센서 테스트: 머리 압력센서",
+    "file": "test-pressure.ino"
+  },
+  {
+    "title": "센서 테스트: 밴드 기울기",
+    "file": "test-tilt.ino"
+  }
+]
