@@ -1,4 +1,4 @@
-# main 브랜치에 올리면 펫 공작소 웹페이지(server/public)를 GitHub Pages로 배포합니다.
+# main 브랜치에 올리면 펫 공작소 웹페이지(server/public)를 GitHub Pages로 배포합니다. (Settings → Pages → Source: GitHub Actions)
 name: 펫 공작소 페이지 배포
 on:
   push:
