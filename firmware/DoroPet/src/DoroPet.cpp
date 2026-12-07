@@ -7,6 +7,19 @@
 #include <Preferences.h>
 
 Pet* Pet::instance = nullptr;
+
+// ---------- 그린 표정 목록 ----------
+static const char* gFaceName[PET_MAX_FACES];
+static const uint8_t* gFaceBits[PET_MAX_FACES];
+static int gFaceCount = 0;
+bool Pet::addFace(const char* name, const uint8_t* bits) {
+  if (gFaceCount >= PET_MAX_FACES) return false;
+  gFaceName[gFaceCount] = name;
+  gFaceBits[gFaceCount] = bits;
+  gFaceCount++;
+  return true;
+}
+PetFaceReg::PetFaceReg(const char* name, const uint8_t* bits) { Pet::addFace(name, bits); }
 Band band;
 
 static U8G2_SSD1309_128X64_NONAME0_F_HW_I2C oled(U8G2_R0, U8X8_PIN_NONE);
@@ -151,8 +164,9 @@ void Pet::name(const char* n) {
 void Pet::face(const char* f) {
   ensure();
   static const char* names[] = {"normal", "happy", "sad", "surprised", "sleepy", "love", "angry"};
-  for (int i = 0; i < 7; i++) if (!strcmp(f, names[i])) { _face = (PetFace)i; return; }
-  Serial.printf("[펫] '%s' 표정은 없어요. normal, happy, sad, surprised, sleepy, love, angry 중에서 골라요.\n", f);
+  for (int i = 0; i < 7; i++) if (!strcmp(f, names[i])) { _face = (PetFace)i; _customFace = -1; return; }
+  for (int i = 0; i < gFaceCount; i++) if (!strcmp(f, gFaceName[i])) { _customFace = i; _face = FACE_CUSTOM; return; }
+  Serial.printf("[펫] '%s' 표정은 없어요. 기본 표정(normal, happy, sad, surprised, sleepy, love, angry)이나 펫 공작소에서 그린 표정 이름을 써요.\n", f);
 }
 void Pet::wag(int n) { ensure(); log("wag"); _wagUntil = millis() + n * 320; delay(n * 320); }
 void Pet::hello() { _face = FACE_HAPPY; wave(2); wag(2); }
@@ -254,6 +268,11 @@ void Pet::drawFace(uint32_t now) {
     int w = oled.getUTF8Width(_name);
     oled.drawUTF8((128 - w) / 2, 40, _name);
     oled.sendBuffer();
+    return;
+  }
+  if (_face == FACE_CUSTOM && _customFace >= 0 && _customFace < gFaceCount) {
+    oled.drawXBMP(0, 0, 128, 64, gFaceBits[_customFace]);
+    if (xSemaphoreTake(lock, pdMS_TO_TICKS(30))) { oled.sendBuffer(); xSemaphoreGive(lock); }
     return;
   }
   const int ex[2] = {38, 90};

@@ -14,6 +14,9 @@ const FQBN = process.env.FQBN || 'esp32:esp32:esp32:PartitionScheme=huge_app';
 const PUBLIC = path.join(__dirname, 'public');
 const BAND_SRC = process.env.BAND_SRC || path.join(__dirname, '..', 'firmware', 'DoroPet', 'examples', 'TrainerBand', 'TrainerBand.ino');
 const MAX_CODE = 64 * 1024;
+const MAX_BODY = 512 * 1024; // 그린 표정까지 함께 받을 수 있게
+// 펫 라이브러리: 이 저장소의 firmware/DoroPet을 바로 써요 (문서 폴더에 복사해 둔 예전 버전보다 먼저)
+const PET_LIB = process.env.PET_LIB || path.join(__dirname, '..', 'firmware', 'DoroPet');
 const TIMEOUT_MS = (+process.env.COMPILE_TIMEOUT_S || 900) * 1000; // 윈도우 첫 빌드는 5~10분 걸릴 수 있어요
 const MAX_QUEUE = 30;
 // 다른 주소(예: GitHub Pages의 펫 공작소)에서 이 서버로 컴파일을 요청할 수 있게 허용합니다.
@@ -61,6 +64,26 @@ function prepare(code) {
 }
 
 // 컴파일 에러를 아이들이 읽을 수 있는 말로
+// '표정 만들기'에서 그린 표정 중 코드에서 쓰는 것만 C 배열로 붙여요 (스케치 맨 끝에 붙여서 줄 번호는 그대로)
+const BUILTIN_FACES = ['normal', 'happy', 'sad', 'surprised', 'sleepy', 'love', 'angry'];
+const FACE_NAME = /^[a-z0-9_가-힣]{1,16}$/;
+function facesCode(code, faces) {
+  if (!Array.isArray(faces)) return '';
+  const used = [];
+  for (const f of faces.slice(0, 64)) {
+    if (!f || typeof f.name !== 'string' || typeof f.bits !== 'string') continue;
+    if (!FACE_NAME.test(f.name) || BUILTIN_FACES.includes(f.name)) continue;
+    if (!code.includes(`"${f.name}"`) || used.some((u) => u.name === f.name)) continue;
+    const bits = Buffer.from(f.bits, 'base64');
+    if (bits.length !== 1024) continue;
+    used.push({ name: f.name, bits });
+    if (used.length >= 32) break;
+  }
+  if (!used.length) return '';
+  return '\n// ---- 펫 공작소에서 그린 표정 (자동으로 붙임) ----\n' + used.map((f, i) =>
+    `static const uint8_t PETFACE_${i}[1024] = {${Array.from(f.bits).join(',')}};\nstatic PetFaceReg _petface_${i}("${f.name}", PETFACE_${i});`).join('\n') + '\n';
+}
+
 function hint(msg) {
   let m;
   if ((m = msg.match(/'([^']+)' was not declared in this scope/))) return `'${m[1]}'을(를) 찾을 수 없어요. 철자가 맞는지, 먼저 만들었는지 확인해요.`;
@@ -105,7 +128,8 @@ async function compile(source, { offset = 0, name = 'sketch' } = {}) {
   await fsp.rm(outDir, { recursive: true, force: true });
   await fsp.writeFile(path.join(sk, name + '.ino'), source);
   const t0 = Date.now();
-  const r = await run(CLI, ['compile', '--fqbn', FQBN, '--build-path', buildDir, '--output-dir', outDir, '--no-color', sk], TIMEOUT_MS);
+  const libArgs = fs.existsSync(path.join(PET_LIB, 'library.properties')) ? ['--library', PET_LIB] : [];
+  const r = await run(CLI, ['compile', '--fqbn', FQBN, '--build-path', buildDir, '--output-dir', outDir, '--no-color', ...libArgs, sk], TIMEOUT_MS);
   const ms = Date.now() - t0;
   const clean = r.out.split(base).join('');
   if (r.code !== 0) return { ok: false, ms, errors: parseErrors(r.out, offset, name), log: clean.slice(-6000) };
@@ -122,7 +146,7 @@ function send(res, status, body, type = 'application/json; charset=utf-8') {
 function readBody(req) {
   return new Promise((resolve, reject) => {
     let size = 0; const chunks = [];
-    req.on('data', (c) => { size += c.length; if (size > MAX_CODE * 2) { reject(new Error('코드가 너무 길어요.')); req.destroy(); } else chunks.push(c); });
+    req.on('data', (c) => { size += c.length; if (size > MAX_BODY) { reject(new Error('코드가 너무 길어요.')); req.destroy(); } else chunks.push(c); });
     req.on('end', () => resolve(Buffer.concat(chunks).toString('utf8')));
     req.on('error', reject);
   });
@@ -152,11 +176,12 @@ const server = http.createServer(async (req, res) => {
       return send(res, 200, { ok: v.code === 0, cli: v.out.trim(), fqbn: FQBN, queue: queue.length, busy });
     }
     if (req.method === 'POST' && url.pathname === '/api/compile') {
-      const { code } = JSON.parse((await readBody(req)) || '{}');
+      const { code, faces } = JSON.parse((await readBody(req)) || '{}');
       if (typeof code !== 'string' || !code.trim()) return send(res, 400, { ok: false, error: '코드가 비어 있어요.' });
       if (code.length > MAX_CODE) return send(res, 400, { ok: false, error: '코드가 너무 길어요.' });
       const p = prepare(code);
-      const result = await enqueue(() => compile(p.code, { offset: p.offset }));
+      const fc = facesCode(code, faces);
+      const result = await enqueue(() => compile(p.code + fc, { offset: p.offset }));
       return send(res, 200, result);
     }
     if (req.method === 'POST' && url.pathname === '/api/band') {

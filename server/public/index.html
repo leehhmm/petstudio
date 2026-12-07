@@ -138,6 +138,24 @@ button.pill{cursor:pointer;font-family:inherit;color:inherit}
 @media(max-width:1000px){.app{height:auto}.main{grid-template-columns:minmax(0,1fr)}.left{grid-template-rows:460px 200px}.right .card{min-height:640px}}
 @media(max-width:600px){.band{grid-template-columns:minmax(0,1fr)}.brand{font-size:20px}.stats{grid-template-columns:minmax(0,1fr)}}
 @media(prefers-reduced-motion:reduce){.fillg{transition:none}}
+.fe{display:grid;gap:10px}
+.fe-tools{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.fe-tools .seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.fe-tools .seg button{height:34px;border:0;border-right:1px solid var(--line);background:var(--panel);padding:0 10px;font-size:13px;font-family:inherit;color:inherit;cursor:pointer}
+.fe-tools .seg button:last-child{border-right:0}
+.fe-tools .seg button.on{background:var(--leaf);color:var(--leaf-ink);font-weight:700}
+.fe-chk{display:inline-flex;align-items:center;gap:6px;font-size:13px}
+.fe-chk select{height:32px}
+.fe-cv{width:100%;max-width:640px;aspect-ratio:2/1;border-radius:12px;background:#1F2A2E;touch-action:none;cursor:crosshair;image-rendering:pixelated}
+.fchips{display:flex;gap:6px;flex-wrap:wrap}
+.fchips button{height:32px;border:1px solid var(--line);border-radius:999px;background:var(--panel);padding:0 12px;font:13px/1 "JetBrains Mono",monospace;color:inherit;cursor:pointer}
+.fgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.fcard{border:1px solid var(--line);border-radius:14px;padding:8px;background:var(--panel);display:grid;gap:6px}
+.fcard canvas{width:100%;aspect-ratio:2/1;border-radius:8px;background:#1F2A2E;image-rendering:pixelated}
+.fcard .nm{font-weight:700;font-size:14px;word-break:break-all}
+.fcard .acts{display:flex;gap:4px;flex-wrap:wrap}
+.fcard .acts button{height:28px;font-size:12px;padding:0 8px}
+.fempty{font-size:13px;color:var(--muted)}
 </style>
 </head>
 <body>
@@ -176,7 +194,7 @@ button.pill{cursor:pointer;font-family:inherit;color:inherit}
 
     <section class="col right">
       <div class="card">
-        <div class="tabs"><button class="tab on" data-pane="pPet">가상 펫</button><button class="tab" data-pane="pGraph">센서 그래프</button><button class="tab" data-pane="pCards">카드</button><button class="tab" data-pane="pHelp">함수 도움말</button></div>
+        <div class="tabs"><button class="tab on" data-pane="pPet">가상 펫</button><button class="tab" data-pane="pGraph">센서 그래프</button><button class="tab" data-pane="pCards">카드</button><button class="tab" data-pane="pFace">표정 만들기</button><button class="tab" data-pane="pHelp">함수 도움말</button></div>
 
         <div class="pane on" id="pPet">
           <div class="stats">
@@ -216,6 +234,32 @@ button.pill{cursor:pointer;font-family:inherit;color:inherit}
             <div class="row"><button class="btn primary" id="mkSave">카드 저장</button><button class="btn" id="mkInsert">loop()에 코드 넣기</button><button class="btn" id="mkCopy">코드 복사</button></div>
             <p class="note">저장한 카드는 가상 밴드의 카드 버튼에 추가돼요. 실제 수업에서 쓸 인쇄용 문양은 HuskyLens 태그 모드가 읽는 공식 태그 이미지로 출력해요. 여기 그림은 카드 구분용 미리보기예요.</p>
           </div>
+        </div>
+
+        <div class="pane" id="pFace">
+          <div class="sec" style="margin-top:0">표정 그리기</div>
+          <div class="fe">
+            <div class="fe-tools">
+              <span class="seg" id="feTools"><button data-t="pen" class="on">✏ 펜</button><button data-t="erase">지우개</button><button data-t="line">선</button><button data-t="ring">동그라미</button><button data-t="disc">채운 동그라미</button></span>
+              <label class="fe-chk">굵기 <select id="feSize"><option>1</option><option selected>2</option><option>3</option><option>4</option></select></label>
+              <label class="fe-chk"><input type="checkbox" id="feMirror" checked> 좌우 대칭</label>
+              <span class="grow"></span>
+              <button class="mini" id="feUndo">되돌리기</button><button class="mini" id="feClear">전체 지우기</button>
+            </div>
+            <canvas id="feCv" class="fe-cv" width="640" height="320" aria-label="128×64 표정 그림판"></canvas>
+            <div class="row" style="gap:10px;align-items:flex-end;flex-wrap:wrap">
+              <label style="flex:1;min-width:180px">표정 이름<input id="feName" maxlength="16" placeholder="예: wink 또는 윙크"></label>
+              <button class="btn primary" id="feSave">내 표정으로 저장</button><button class="btn" id="feTry">가상 펫에 보기</button>
+            </div>
+            <p class="note" id="feMsg">실제 OLED와 같은 128×64 픽셀이에요. 이름은 영어 소문자 · 숫자 · _ · 한글로 16자까지, 다른 표정과 이름이 겹치면 안 돼요.</p>
+          </div>
+          <div class="sec">기본 표정 <span class="note">펫 라이브러리에 들어 있어요</span></div>
+          <div class="fchips" id="feBase"></div>
+          <div class="sec">팀 표정 <span class="note">저장소 faces 폴더에서 불러와요</span></div>
+          <div class="fgrid" id="feTeam"></div>
+          <div class="sec">내 표정 <span class="note">이 브라우저에 저장돼요</span></div>
+          <div class="fgrid" id="feMine"></div>
+          <p class="note" style="margin-top:12px">코드에서 <code>pet.face("이름");</code>으로 써요. 가상 펫과 실물 OLED에 같은 그림이 나와요. 실물에 올릴 때는 코드에서 쓴 표정만 함께 보내요.<br>팀 표정으로 만들려면 '파일로 받기'로 받은 .txt를 저장소 <code>server/public/faces/</code>에 올리고 <code>faces/index.json</code>에 한 줄 추가해요.</p>
         </div>
 
         <div class="pane" id="pHelp"><div id="helpList"></div></div>
@@ -375,7 +419,8 @@ function wheels(l,r){S.vl=clamp(l,-1,1);S.vr=clamp(r,-1,1)}
 const pet={
   name(n){S.name=String(n);store.set('pet-name-'+S.species,S.name);updStatus()},
   adopt(){return askName(false)},
-  face(f){f=String(f).toLowerCase();if(!FACES.includes(f)){serWrite(`[펫] '${f}' 표정은 없어요. ${FACES.join(', ')} 중에서 골라요.`,1);return}S.face=f},
+  face(f){f=String(f);if(FACES.includes(f.toLowerCase())){S.face=f.toLowerCase();return}if(FACE_LIB.has(f)){S.face=f;return}
+    serWrite(`[펫] '${f}' 표정은 없어요. 기본 표정(${FACES.join(', ')})이나 '표정 만들기'에서 저장한 이름을 써요.`,1)},
   move(l,r){wheels((+l||0)/255,(+r||0)/255)},
   drive(p,r){p=+p||0;r=+r||0;const f=Math.abs(p)<10?0:clamp(p/45,-1,1),t=Math.abs(r)<10?0:clamp(r/45,-1,1);
     if(Math.abs(f)>=Math.abs(t))wheels(f,f);else wheels(t*.8,-t*.8)},  // 앞뒤 기울기=직진·후진, 좌우 기울기=제자리 회전 (더 많이 기울인 쪽 하나만)
@@ -529,7 +574,7 @@ async function openSerial(){
   (async()=>{try{for(;;){const {value,done}=await rd.read();if(done)break;const s=dec.decode(value,{stream:true});lb+=s;let li;while((li=lb.indexOf('\n'))>=0){readSerialSensor(lb.slice(0,li));lb=lb.slice(li+1)}if(lb.length>500)lb='';const parts=s.split('\n');parts.forEach((x,i)=>serWrite(x.replace('\r',''),i<parts.length-1))}}catch(e){}finally{try{rd.releaseLock()}catch(_){}if(serialReader===rd){serialReader=null;$('serBtn').textContent='USB 시리얼 연결'}}})();
 }
 $('serBtn').onclick=async()=>{if(serialReader){await closeSerial();serWrite('— 시리얼 끊김 —',1)}else{if(!port||!(await navigator.serial.getPorts()).includes(port)){port=null}openSerial()}};
-$('compileBtn').onclick=async()=>{const c=compile(false);if(!c)return;if(busyUp)return;busyUp=true;$('compileBtn').disabled=true;await serverCompile('/api/compile',{code:ta.value});busyUp=false;$('compileBtn').disabled=false};
+$('compileBtn').onclick=async()=>{const c=compile(false);if(!c)return;if(busyUp)return;busyUp=true;$('compileBtn').disabled=true;await serverCompile('/api/compile',{code:ta.value,faces:facesPayload()});busyUp=false;$('compileBtn').disabled=false};
 $('uploadBtn').onclick=async()=>{
   const c=compile(false);if(!c||busyUp)return;
   if(c.mode==='SIM'){log('지금은 SIM 모드예요. 실물 펫에 올리려면 툴바에서 REAL을 눌러 Pet 선언을 바꿔 주세요.','er');return}
@@ -537,7 +582,7 @@ $('uploadBtn').onclick=async()=>{
   log('업로드할 보드의 USB 포트를 골라 주세요.','mu');
   const p=await pickPort();if(!p)return;
   busyUp=true;$('uploadBtn').disabled=true;
-  try{const j=await serverCompile('/api/compile',{code:ta.value});if(j&&await flash(j.bin,'펫 로봇',p))setTimeout(openSerial,1200)}
+  try{const j=await serverCompile('/api/compile',{code:ta.value,faces:facesPayload()});if(j&&await flash(j.bin,'펫 로봇',p))setTimeout(openSerial,1200)}
   finally{busyUp=false;$('uploadBtn').disabled=false}
 };
 $('tBand').onclick=()=>{$('dlg').hidden=false;$('kitIn').focus()};
@@ -624,10 +669,91 @@ $('mkInsert').onclick=()=>{
 };
 function renderCards(){$('cardGrid').innerHTML=allCards().map(c=>`<div class="tcard${c.mine?' mine':''}">${tagSVG(c.id)}<span class="id">${c.id}번 · ${c.g}</span><span class="nm">${c.name}</span>${c.k?`<span class="gp">${c.k}</span>`:''}</div>`).join('');renderQuick()}
 
+/* ---------- 표정 만들기 ----------
+   표정 = 128x64 흑백 그림 (실제 OLED와 같은 크기).
+   기본 표정 7가지는 라이브러리 코드로 그리고, 팀 표정(faces/ 폴더)과 내 표정(브라우저 저장)은 그림으로 저장해요.
+   실물 업로드 때는 코드에서 "이름"으로 쓴 그림만 서버로 함께 보내 펌웨어에 넣어요. */
+const FW=128,FH=64,FACE_RE=/^[a-z0-9_가-힣]{1,16}$/;
+const FACE_LIB=new Map();               // 이름 -> {px, src:'team'|'mine', img}
+function faceImg(px){const c=document.createElement('canvas');c.width=FW;c.height=FH;const g=c.getContext('2d');const d=g.createImageData(FW,FH);
+  for(let i=0;i<FW*FH;i++)if(px[i]){d.data[i*4]=0xCF;d.data[i*4+1]=0xFF;d.data[i*4+2]=0xE9;d.data[i*4+3]=255}g.putImageData(d,0,0);return c}
+function pxToXbm(px){const b=new Uint8Array(1024);for(let y=0;y<FH;y++)for(let x=0;x<FW;x++)if(px[y*FW+x])b[y*16+(x>>3)]|=1<<(x&7);return b}
+function xbmToPx(b){const px=new Uint8Array(FW*FH);for(let y=0;y<FH;y++)for(let x=0;x<FW;x++)px[y*FW+x]=(b[y*16+(x>>3)]>>(x&7))&1;return px}
+const b64e=u=>btoa(String.fromCharCode(...u)),b64d=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+function pxToText(px){const L=[];for(let y=0;y<FH;y++){let r='';for(let x=0;x<FW;x++)r+=px[y*FW+x]?'#':'.';L.push(r)}return L.join('\n')+'\n'}
+function textToPx(t){const px=new Uint8Array(FW*FH);t.replace(/\r/g,'').split('\n').filter(l=>l.trim().length).slice(0,FH).forEach((l,y)=>{for(let x=0;x<Math.min(FW,l.length);x++)px[y*FW+x]=l[x]==='#'||l[x]==='1'?1:0});return px}
+function setFace(name,px,src){FACE_LIB.set(name,{px,src,img:faceImg(px)})}
+function facesPayload(){return [...FACE_LIB].map(([name,f])=>({name,bits:b64e(pxToXbm(f.px))}))}
+function faceNameProblem(n,editing){
+  if(!n)return '표정 이름을 적어 주세요.';
+  if(!FACE_RE.test(n))return '이름은 영어 소문자 · 숫자 · _ · 한글로 16자까지만 돼요 (띄어쓰기 안 돼요).';
+  if(FACES.includes(n))return `'${n}'은(는) 기본 표정 이름이라 쓸 수 없어요.`;
+  const f=FACE_LIB.get(n);if(f&&f.src==='team')return `'${n}'은(는) 팀 표정 이름이에요. 다른 이름을 써 주세요.`;
+  if(f&&f.src==='mine'&&n!==editing)return `'${n}'은(는) 이미 저장한 내 표정이에요. 다른 이름을 쓰거나, 목록에서 '고치기'로 불러와 고쳐요.`;
+  return '';
+}
+function saveMine(){const o={};for(const [n,f] of FACE_LIB)if(f.src==='mine')o[n]=b64e(pxToXbm(f.px));store.set('my-faces',o)}
+function loadMine(){const o=store.get('my-faces')||{};for(const [n,b] of Object.entries(o)){try{if(!FACE_LIB.has(n))setFace(n,xbmToPx(b64d(b)),'mine')}catch(e){}}}
+async function loadTeamFaces(){
+  try{const list=await (await fetch('faces/index.json',{cache:'no-cache'})).json();
+    for(const f of list){try{const t=await (await fetch('faces/'+f.file,{cache:'no-cache'})).text();
+      if(!FACE_RE.test(f.name)||FACES.includes(f.name)){log(`팀 표정 이름을 쓸 수 없어요: ${f.name}`,'er');continue}
+      setFace(f.name,textToPx(t),'team')}catch(e){log(`팀 표정 파일을 찾지 못했어요: faces/${f.file}`,'er')}}
+  }catch(e){}
+  loadMine();renderFaceLists();
+}
+/* 그림판 */
+const feCv=$('feCv'),feG=feCv.getContext('2d'),SC=5;
+let fePx=new Uint8Array(FW*FH),feTool='pen',feUndo=[],feEditing='',feDrag=null,fePrev=null;
+function feRender(px=fePx){feG.fillStyle='#1F2A2E';feG.fillRect(0,0,FW*SC,FH*SC);
+  feG.fillStyle='rgba(255,255,255,.05)';for(let x=0;x<=FW;x+=8)feG.fillRect(x*SC,0,1,FH*SC);for(let y=0;y<=FH;y+=8)feG.fillRect(0,y*SC,FW*SC,1);
+  feG.fillStyle='rgba(168,216,110,.35)';feG.fillRect(64*SC-1,0,2,FH*SC);
+  feG.fillStyle='#CFFFE9';for(let y=0;y<FH;y++)for(let x=0;x<FW;x++)if(px[y*FW+x])feG.fillRect(x*SC,y*SC,SC,SC)}
+function plot(px,x,y,v){const sz=+$('feSize').value,o=Math.floor((sz-1)/2);const mir=$('feMirror').checked;
+  for(let dy=0;dy<sz;dy++)for(let dx=0;dx<sz;dx++){const X=x-o+dx,Y=y-o+dy;if(X<0||Y<0||X>=FW||Y>=FH)continue;px[Y*FW+X]=v;if(mir)px[Y*FW+(FW-1-X)]=v}}
+function lineTo(px,x0,y0,x1,y1,v){const dx=Math.abs(x1-x0),dy=-Math.abs(y1-y0),sx=x0<x1?1:-1,sy=y0<y1?1:-1;let e=dx+dy;for(;;){plot(px,x0,y0,v);if(x0===x1&&y0===y1)break;const e2=2*e;if(e2>=dy){e+=dy;x0+=sx}if(e2<=dx){e+=dx;y0+=sy}}}
+function ellipse(px,a,b,fill){const x0=Math.min(a.x,b.x),x1=Math.max(a.x,b.x),y0=Math.min(a.y,b.y),y1=Math.max(a.y,b.y);const cx=(x0+x1)/2,cy=(y0+y1)/2,rx=Math.max(.5,(x1-x0)/2),ry=Math.max(.5,(y1-y0)/2);
+  if(fill){for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){const k=((x-cx)/(rx+.5))**2+((y-cy)/(ry+.5))**2;if(k<=1)plot(px,x,y,1)}return}
+  const n=Math.max(24,Math.round((rx+ry)*4));let last=null;for(let i=0;i<=n;i++){const t=i/n*Math.PI*2,p={x:Math.round(cx+rx*Math.cos(t)),y:Math.round(cy+ry*Math.sin(t))};if(last)lineTo(px,last.x,last.y,p.x,p.y,1);last=p}}
+function fePos(e){const r=feCv.getBoundingClientRect();return {x:Math.max(0,Math.min(FW-1,Math.floor((e.clientX-r.left)/r.width*FW))),y:Math.max(0,Math.min(FH-1,Math.floor((e.clientY-r.top)/r.height*FH)))}}
+feCv.addEventListener('pointerdown',e=>{feCv.setPointerCapture(e.pointerId);feUndo.push(fePx.slice());if(feUndo.length>40)feUndo.shift();const p=fePos(e);feDrag=p;fePrev=p;
+  if(feTool==='pen'||feTool==='erase'){plot(fePx,p.x,p.y,feTool==='pen'?1:0);feRender()}});
+feCv.addEventListener('pointermove',e=>{if(!feDrag)return;const p=fePos(e);
+  if(feTool==='pen'||feTool==='erase'){lineTo(fePx,fePrev.x,fePrev.y,p.x,p.y,feTool==='pen'?1:0);fePrev=p;feRender();return}
+  const tmp=fePx.slice();if(feTool==='line')lineTo(tmp,feDrag.x,feDrag.y,p.x,p.y,1);else ellipse(tmp,feDrag,p,feTool==='disc');feRender(tmp);fePrev=p});
+feCv.addEventListener('pointerup',e=>{if(!feDrag)return;const p=fePos(e);
+  if(feTool==='line')lineTo(fePx,feDrag.x,feDrag.y,p.x,p.y,1);else if(feTool==='ring'||feTool==='disc')ellipse(fePx,feDrag,p,feTool==='disc');feDrag=null;feRender()});
+$('feTools').onclick=e=>{const t=e.target.dataset.t;if(!t)return;feTool=t;[...$('feTools').children].forEach(b=>b.classList.toggle('on',b.dataset.t===t))};
+$('feUndo').onclick=()=>{if(feUndo.length){fePx=feUndo.pop();feRender()}};
+$('feClear').onclick=()=>{feUndo.push(fePx.slice());fePx=new Uint8Array(FW*FH);feEditing='';$('feName').value='';feRender()};
+function feMsg(m,bad){$('feMsg').textContent=m;$('feMsg').style.color=bad?'var(--err)':''}
+$('feSave').onclick=()=>{const n=$('feName').value.trim();const pr=faceNameProblem(n,feEditing);if(pr){feMsg(pr,true);return}
+  if(!fePx.some(v=>v)){feMsg('아직 아무것도 안 그렸어요.',true);return}
+  setFace(n,fePx.slice(),'mine');feEditing=n;saveMine();renderFaceLists();feMsg(`'${n}' 표정을 저장했어요. 코드에서 pet.face("${n}"); 로 써요.`);toast('표정을 저장했어요')};
+$('feTry').onclick=()=>{const n='__preview';FACE_LIB.set(n,{px:fePx.slice(),src:'tmp',img:faceImg(fePx)});S.face=n;
+  document.querySelector('[data-pane="pPet"]').click();toast('가상 펫 얼굴에 보여 줘요')};
+function feLoad(name,copy){const f=FACE_LIB.get(name);if(!f)return;fePx=f.px.slice();feUndo=[];feEditing=copy?'':name;$('feName').value=copy?'':name;feRender();
+  feMsg(copy?`'${name}'을(를) 복사해 왔어요. 새 이름을 붙여 저장해요.`:`'${name}'을(를) 고치는 중이에요. 같은 이름으로 저장하면 덮어써요.`);feCv.scrollIntoView({block:'nearest'})}
+function fcard(n,f){const d=document.createElement('div');d.className='fcard';const c=document.createElement('canvas');c.width=FW;c.height=FH;c.getContext('2d').drawImage(f.img,0,0);
+  const nm=document.createElement('div');nm.className='nm';nm.textContent=n;const a=document.createElement('div');a.className='acts';
+  const B=(t,fn)=>{const b=document.createElement('button');b.className='mini';b.textContent=t;b.onclick=fn;a.appendChild(b)};
+  B('보기',()=>{S.face=n;document.querySelector('[data-pane="pPet"]').click()});B('코드에 넣기',()=>{insertAtCursor(`pet.face("${n}");`);toast('코드에 넣었어요')});
+  if(f.src==='mine'){B('고치기',()=>feLoad(n,false));B('파일로 받기',()=>{const u=URL.createObjectURL(new Blob([pxToText(f.px)],{type:'text/plain'}));const l=document.createElement('a');l.href=u;l.download=n+'.txt';l.click();setTimeout(()=>URL.revokeObjectURL(u),1000)});
+    B('지우기',()=>{if(!confirm(`'${n}' 표정을 지울까요?`))return;FACE_LIB.delete(n);saveMine();renderFaceLists()})}
+  else B('복사해서 고치기',()=>feLoad(n,true));
+  d.append(c,nm,a);return d}
+function renderFaceLists(){
+  $('feBase').innerHTML='';FACES.forEach(n=>{const b=document.createElement('button');b.textContent=n;b.title='눌러서 코드에 넣기';b.onclick=()=>{insertAtCursor(`pet.face("${n}");`);toast('코드에 넣었어요')};$('feBase').appendChild(b)});
+  for(const [id,src,empty] of [['feTeam','team','아직 팀 표정이 없어요.'],['feMine','mine','아직 저장한 표정이 없어요. 위 그림판에서 그려 보세요.']]){
+    const el=$(id);el.innerHTML='';const list=[...FACE_LIB].filter(([,f])=>f.src===src);
+    if(!list.length){el.innerHTML=`<p class="fempty">${empty}</p>`;continue}list.forEach(([n,f])=>el.appendChild(fcard(n,f)))}
+}
+feRender();loadTeamFaces();
+
 /* ---------- 도움말 ---------- */
 const HELP=[['펫 만들기',[['Pet pet(LION, SIM);','펫 객체를 만들어요. 종류는 PENGUIN · MONKEY · LION, 모드는 SIM(가상) · REAL(실물)'],['pet.adopt();','펫 입양: 이름을 지어 주는 창이 떠요. 지은 이름은 펫이 기억해요 (1번 등록 카드와 함께 써요)'],['pet.name("보리");','코드에서 바로 이름을 정해요']]],
  ['움직이기',[['pet.drive(band.pitch(), band.roll());','밴드로 운전해요. 앞뒤로 기울이면 직진·후진, 좌우로 기울이면 그 방향으로 제자리 회전 (10° 이하는 무시)'],['pet.move(180, 180);','왼쪽 · 오른쪽 바퀴 속도를 정해요 (-255~255)'],['pet.forward(1000);','1초 동안 앞으로 가요. backward, left, right도 있어요'],['pet.stop();','멈춰요'],['pet.spin();','제자리에서 한 바퀴 돌아요. spin(2)는 두 바퀴']]],
- ['표현하기',[['pet.face("happy");','OLED 표정: normal · happy · sad · surprised · sleepy · love · angry'],['pet.wag(3);','꼬리 서보로 꼬리를 3번 흔들어요'],['pet.hello();','한 팔을 흔들며 인사해요'],['pet.dance();','춤을 춰요'],['pet.sit();','멈춰서 얌전히 앉아 있어요']]],
+ ['표현하기',[['pet.face("happy");','OLED 표정: 기본 표정 normal · happy · sad · surprised · sleepy · love · angry, 또는 \'표정 만들기\' 탭에서 그린 표정 이름'],['pet.wag(3);','꼬리 서보로 꼬리를 3번 흔들어요'],['pet.hello();','한 팔을 흔들며 인사해요'],['pet.dance();','춤을 춰요'],['pet.sit();','멈춰서 얌전히 앉아 있어요']]],
  ['팔 움직이기',[['pet.leftArm(90);','왼팔 각도: 0은 내림, 90은 앞으로, 180은 번쩍 올림. rightArm도 있어요'],['pet.arms(180, 0);','두 팔을 한 번에: (왼팔, 오른팔)'],['pet.raise();','만세! 두 팔을 번쩍 들었다 내려요'],['pet.flap(3);','양팔을 3번 파닥파닥'],['pet.wave(2);','오른팔로 2번 손 흔들기'],['pet.hug();','두 팔로 안아요']]],
  ['감지하기',[['int id = pet.card();','HuskyLens가 새로 본 카드 번호 (없으면 0). 카드 한 장을 보여 주면 한 번만 알려 줘요'],['pet.touched()','머리를 쓰다듬고 있으면 true'],['pet.pressure()','머리 압력센서 값 0~4095'],['band.pitch()','밴드 앞뒤 기울기 (앞이 +)'],['band.roll()','밴드 좌우 기울기 (오른쪽이 +)'],['band.lidOpen()','문양 보관함(카드함) 뚜껑이 열려 있으면 true. 스위치 입력으로 운전 모드와 카드 모드를 나눠요']]],
  ['돌보기',[['pet.eat("fish");','먹이 주기: fish · banana · meat · snack. 좋아하는 먹이면 배고픔이 크게 줄어요'],['pet.mood()','기분 0~100'],['pet.hunger()','배고픔 0~100 (시간이 지나면 올라가요)'],['pet.addMood(10);','기분을 직접 올리거나 내려요']]],
@@ -670,6 +796,7 @@ const bg=document.createElement('canvas');bg.width=W;bg.height=H;
 const COL={PENGUIN:{body:'#34466E',belly:'#FBFBF7',acc:'#F2A33A'},MONKEY:{body:'#8A5A3C',belly:'#F3C9A0',acc:'#6B4430'},LION:{body:'#F2B544',belly:'#FFF1D0',acc:'#E8962E'}};
 function rr(c,x,y,w,h,r){c.beginPath();c.roundRect?c.roundRect(x,y,w,h,r):c.rect(x,y,w,h)}
 function drawFace(c,face,t){
+  const cf=FACE_LIB.get(face);if(cf){c.save();c.imageSmoothingEnabled=false;c.drawImage(cf.img,-25,-12.5,50,25);c.restore();return}
   const M='#CFFFE9';c.fillStyle=M;c.strokeStyle=M;c.lineWidth=3.2;c.lineCap='round';
   const blink=(face==='normal'||face==='happy')&&(t%3600)<130;
   const eye=(x)=>{

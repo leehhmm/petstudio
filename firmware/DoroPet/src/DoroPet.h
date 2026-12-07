@@ -35,7 +35,14 @@ enum PetCard {
   CARD_FISH = 10, CARD_BANANA = 11, CARD_MEAT = 12, CARD_SNACK = 13
 };
 
-enum PetFace { FACE_NORMAL, FACE_HAPPY, FACE_SAD, FACE_SURPRISED, FACE_SLEEPY, FACE_LOVE, FACE_ANGRY };
+enum PetFace { FACE_NORMAL, FACE_HAPPY, FACE_SAD, FACE_SURPRISED, FACE_SLEEPY, FACE_LOVE, FACE_ANGRY, FACE_CUSTOM };
+
+// 펫 공작소 '표정 만들기'에서 그린 표정 (128x64 흑백 그림, XBM 형식 1024바이트)
+// 펫 공작소가 컴파일할 때 아래처럼 자동으로 붙여 줘요. 직접 쓸 필요는 없어요.
+//   static const uint8_t PETFACE_0[1024] = {...};
+//   static PetFaceReg _petface_0("윙크", PETFACE_0);
+#define PET_MAX_FACES 32
+struct PetFaceReg { PetFaceReg(const char* name, const uint8_t* bits); };
 
 // ESP-NOW 패킷 (밴드 <-> 펫), 두 펌웨어가 같은 구조를 씁니다
 struct __attribute__((packed)) DoroPacket {
@@ -119,6 +126,7 @@ class Pet {
 
   // 라이브러리 내부용
   static Pet* instance;
+  static bool addFace(const char* name, const uint8_t* bits);
   void ensure();
   void serviceTask();
   void onPacket(const DoroPacket& p);
@@ -136,6 +144,7 @@ class Pet {
   char _name[24] = "";
   uint32_t _nameUntil = 0;
   volatile PetFace _face = FACE_NORMAL;
+  volatile int _customFace = -1;
   volatile uint32_t _wagUntil = 0;
   volatile bool _sitting = false;
   volatile float _mood = 60, _hunger = 40;
