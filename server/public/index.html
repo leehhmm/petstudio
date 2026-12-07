@@ -201,7 +201,7 @@ button.pill{cursor:pointer;font-family:inherit;color:inherit}
             <div class="chart"><canvas id="chTilt"></canvas></div></div>
           <div class="ch"><div class="legend"><h3>머리 압력센서 (FSR)</h3><span class="live" id="livePress"></span></div>
             <div class="chart"><canvas id="chPress"></canvas></div></div>
-          <p class="note">최근 10초 값이에요. 가상 밴드나 연결된 실제 밴드 값을 0.05초마다 기록해요. 그래프 위에 마우스를 올리면 그 순간의 값이 보여요.</p>
+          <p class="note">최근 10초 값이에요. 가상 밴드나 연결된 실제 밴드 값을 0.05초마다 기록해요. 압력은 USB 시리얼에 "압력: 숫자" 줄이 들어오면 그 값을 그려요(센서 테스트 예제). 그래프 위에 마우스를 올리면 그 순간의 값이 보여요.</p>
         </div>
 
         <div class="pane" id="pCards">
@@ -513,14 +513,20 @@ async function flash(b64,label,p){
   }
   return false;
 }
+/* USB 시리얼로 들어온 "압력: 1234" 같은 줄을 센서 그래프에도 그려요 (보드 한 개로 센서 테스트할 때) */
+const serSensor={pressure:0,until:0};
+function readSerialSensor(line){
+  const m=line.match(/(?:압력|pressure|fsr)\s*[:=：]\s*(-?\d+)/i);
+  if(m){serSensor.pressure=clamp(+m[1],0,4095);serSensor.until=performance.now()+1500}
+}
 async function openSerial(){
   if(!port){const p=await pickPort();if(!p)return}
   try{await port.open({baudRate:115200})}catch(e){if(!/already open/i.test(e.message)){log('시리얼을 열지 못했어요: '+e.message,'er');return}}
   try{await port.setSignals({dataTerminalReady:false,requestToSend:false})}catch(e){}
   if(!port.readable||port.readable.locked){log('시리얼이 이미 다른 곳에서 쓰이고 있어요. 페이지를 새로 고침해 주세요.','er');return}
   $('serBtn').textContent='시리얼 끊기';showCon('cSer');serWrite('— 보드 시리얼 연결 (115200) · 보드의 RST 버튼을 누르면 처음부터 볼 수 있어요 —',1);
-  const dec=new TextDecoder();const rd=port.readable.getReader();serialReader=rd;
-  (async()=>{try{for(;;){const {value,done}=await rd.read();if(done)break;const s=dec.decode(value,{stream:true});const parts=s.split('\n');parts.forEach((x,i)=>serWrite(x.replace('\r',''),i<parts.length-1))}}catch(e){}finally{try{rd.releaseLock()}catch(_){}if(serialReader===rd){serialReader=null;$('serBtn').textContent='USB 시리얼 연결'}}})();
+  const dec=new TextDecoder();const rd=port.readable.getReader();serialReader=rd;let lb='';
+  (async()=>{try{for(;;){const {value,done}=await rd.read();if(done)break;const s=dec.decode(value,{stream:true});lb+=s;let li;while((li=lb.indexOf('\n'))>=0){readSerialSensor(lb.slice(0,li));lb=lb.slice(li+1)}if(lb.length>500)lb='';const parts=s.split('\n');parts.forEach((x,i)=>serWrite(x.replace('\r',''),i<parts.length-1))}}catch(e){}finally{try{rd.releaseLock()}catch(_){}if(serialReader===rd){serialReader=null;$('serBtn').textContent='USB 시리얼 연결'}}})();
 }
 $('serBtn').onclick=async()=>{if(serialReader){await closeSerial();serWrite('— 시리얼 끊김 —',1)}else{if(!port||!(await navigator.serial.getPorts()).includes(port)){port=null}openSerial()}};
 $('compileBtn').onclick=async()=>{const c=compile(false);if(!c)return;if(busyUp)return;busyUp=true;$('compileBtn').disabled=true;await serverCompile('/api/compile',{code:ta.value});busyUp=false;$('compileBtn').disabled=false};
@@ -755,7 +761,8 @@ const hov={chTilt:null,chPress:null};
 let prev=performance.now(),statT=0,decay=0;
 function frame(now){
   const dt=Math.min(.05,(now-prev)/1000);prev=now;
-  if(!B.twin){S.pressure=patting?clamp(S.pressure+dt*9000,0,2600+Math.random()*200):Math.max(0,S.pressure-dt*9000)}
+  if(performance.now()<serSensor.until){S.pressure=serSensor.pressure}
+  else if(!B.twin){S.pressure=patting?clamp(S.pressure+dt*9000,0,2600+Math.random()*200):Math.max(0,S.pressure-dt*9000)}
     const v=(S.vl+S.vr)/2*150,om=(S.vl-S.vr)*2.2;S.hd+=om*dt;S.turnAcc+=Math.abs(om)*dt;
   S.x=clamp(S.x+Math.sin(S.hd)*v*dt,50,W-50);S.y=clamp(S.y-Math.cos(S.hd)*v*dt,150,H-80);
   if(running){decay+=dt;if(decay>1){decay=0;S.hunger=clamp(S.hunger+.6,0,100);if(S.hunger>80)S.mood=clamp(S.mood-.6,0,100)}}
@@ -767,7 +774,7 @@ function frame(now){
     if($('pGraph').classList.contains('on')){
       drawChart($('chTilt'),[{k:'p',c:'--s1',short:'pitch'},{k:'r',c:'--s2',short:'roll',dy:14}],-60,60,'°',hov.chTilt);
       drawChart($('chPress'),[{k:'f',c:'--leaf',short:'압력'}],0,4095,'',hov.chPress);
-      $('liveTilt').textContent=`pitch ${Math.round(B.pitch)}° · roll ${Math.round(B.roll)}°`;$('livePress').textContent=`현재 ${Math.round(S.pressure)}`}}
+      $('liveTilt').textContent=`pitch ${Math.round(B.pitch)}° · roll ${Math.round(B.roll)}°`;$('livePress').textContent=`현재 ${Math.round(S.pressure)}`+(performance.now()<serSensor.until?' · USB 시리얼':B.twin?' · 실물 펫':'')}}
   requestAnimationFrame(frame);
 }
 
