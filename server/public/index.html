@@ -253,8 +253,8 @@ button.pill{cursor:pointer;font-family:inherit;color:inherit}
             </div>
             <p class="note" id="feMsg">실제 OLED와 같은 128×64 픽셀이에요. 이름은 영어 소문자 · 숫자 · _ · 한글로 16자까지, 다른 표정과 이름이 겹치면 안 돼요.</p>
           </div>
-          <div class="sec">기본 표정 <span class="note">펫 라이브러리에 들어 있어요</span></div>
-          <div class="fchips" id="feBase"></div>
+          <div class="sec">기본 표정 <span class="note">펫 라이브러리에 들어 있어요 · 실물 OLED에서는 동물마다 코와 입이 조금 달라요</span></div>
+          <div class="fgrid" id="feBase"></div>
           <div class="sec">팀 표정 <span class="note">저장소 faces 폴더에서 불러와요</span></div>
           <div class="fgrid" id="feTeam"></div>
           <div class="sec">내 표정 <span class="note">이 브라우저에 저장돼요</span></div>
@@ -732,7 +732,13 @@ $('feSave').onclick=()=>{const n=$('feName').value.trim();const pr=faceNameProbl
   setFace(n,fePx.slice(),'mine');feEditing=n;saveMine();renderFaceLists();feMsg(`'${n}' 표정을 저장했어요. 코드에서 pet.face("${n}"); 로 써요.`);toast('표정을 저장했어요')};
 $('feTry').onclick=()=>{const n='__preview';FACE_LIB.set(n,{px:fePx.slice(),src:'tmp',img:faceImg(fePx)});S.face=n;
   document.querySelector('[data-pane="pPet"]').click();toast('가상 펫 얼굴에 보여 줘요')};
-function feLoad(name,copy){const f=FACE_LIB.get(name);if(!f)return;fePx=f.px.slice();feUndo=[];feEditing=copy?'':name;$('feName').value=copy?'':name;feRender();
+/* 기본 표정 7가지를 128x64 그림으로 그려 두기 (목록 미리보기와 '복사해서 고치기'용) */
+const BASE_FACE={};
+function baseFace(n){if(BASE_FACE[n])return BASE_FACE[n];const c=document.createElement('canvas');c.width=FW;c.height=FH;const g=c.getContext('2d');
+  g.save();g.translate(64,25);g.scale(1.9,1.9);drawFace(g,n,1000);g.restore();
+  const d=g.getImageData(0,0,FW,FH).data,px=new Uint8Array(FW*FH);for(let i=0;i<FW*FH;i++)px[i]=d[i*4+3]>110?1:0;
+  return BASE_FACE[n]={px,src:'base',img:c}}
+function feLoad(name,copy){const f=FACE_LIB.get(name)||(FACES.includes(name)?baseFace(name):null);if(!f)return;fePx=f.px.slice();feUndo=[];feEditing=copy?'':name;$('feName').value=copy?'':name;feRender();
   feMsg(copy?`'${name}'을(를) 복사해 왔어요. 새 이름을 붙여 저장해요.`:`'${name}'을(를) 고치는 중이에요. 같은 이름으로 저장하면 덮어써요.`);feCv.scrollIntoView({block:'nearest'})}
 function fcard(n,f){const d=document.createElement('div');d.className='fcard';const c=document.createElement('canvas');c.width=FW;c.height=FH;c.getContext('2d').drawImage(f.img,0,0);
   const nm=document.createElement('div');nm.className='nm';nm.textContent=n;const a=document.createElement('div');a.className='acts';
@@ -743,7 +749,7 @@ function fcard(n,f){const d=document.createElement('div');d.className='fcard';co
   else B('복사해서 고치기',()=>feLoad(n,true));
   d.append(c,nm,a);return d}
 function renderFaceLists(){
-  $('feBase').innerHTML='';FACES.forEach(n=>{const b=document.createElement('button');b.textContent=n;b.title='눌러서 코드에 넣기';b.onclick=()=>{insertAtCursor(`pet.face("${n}");`);toast('코드에 넣었어요')};$('feBase').appendChild(b)});
+  $('feBase').innerHTML='';FACES.forEach(n=>$('feBase').appendChild(fcard(n,baseFace(n))));
   for(const [id,src,empty] of [['feTeam','team','아직 팀 표정이 없어요.'],['feMine','mine','아직 저장한 표정이 없어요. 위 그림판에서 그려 보세요.']]){
     const el=$(id);el.innerHTML='';const list=[...FACE_LIB].filter(([,f])=>f.src===src);
     if(!list.length){el.innerHTML=`<p class="fempty">${empty}</p>`;continue}list.forEach(([n,f])=>el.appendChild(fcard(n,f)))}
