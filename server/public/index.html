@@ -574,9 +574,10 @@ async function openSerial(){
   (async()=>{try{for(;;){const {value,done}=await rd.read();if(done)break;const s=dec.decode(value,{stream:true});lb+=s;let li;while((li=lb.indexOf('\n'))>=0){readSerialSensor(lb.slice(0,li));lb=lb.slice(li+1)}if(lb.length>500)lb='';const parts=s.split('\n');parts.forEach((x,i)=>serWrite(x.replace('\r',''),i<parts.length-1))}}catch(e){}finally{try{rd.releaseLock()}catch(_){}if(serialReader===rd){serialReader=null;$('serBtn').textContent='USB 시리얼 연결'}}})();
 }
 $('serBtn').onclick=async()=>{if(serialReader){await closeSerial();serWrite('— 시리얼 끊김 —',1)}else{if(!port||!(await navigator.serial.getPorts()).includes(port)){port=null}openSerial()}};
-$('compileBtn').onclick=async()=>{const c=compile(false);if(!c)return;if(busyUp)return;busyUp=true;$('compileBtn').disabled=true;await serverCompile('/api/compile',{code:ta.value,faces:facesPayload()});busyUp=false;$('compileBtn').disabled=false};
+$('compileBtn').onclick=async()=>{const c=compile(false);if(!c)return;if(busyUp){log('다른 업로드(컴파일)가 아직 진행 중이에요. 그게 끝난 뒤에 다시 눌러 주세요.','er');return}busyUp=true;$('compileBtn').disabled=true;await serverCompile('/api/compile',{code:ta.value,faces:facesPayload()});busyUp=false;$('compileBtn').disabled=false};
 $('uploadBtn').onclick=async()=>{
-  const c=compile(false);if(!c||busyUp)return;
+  if(busyUp){log('다른 업로드(컴파일)가 아직 진행 중이에요. 그게 끝난 뒤에 다시 눌러 주세요.','er');return}
+  const c=compile(false);if(!c)return;
   if(c.mode==='SIM'){log('지금은 SIM 모드예요. 실물 펫에 올리려면 툴바에서 REAL을 눌러 Pet 선언을 바꿔 주세요.','er');return}
   // 크롬은 버튼을 누른 직후에만 포트 고르기 창을 띄울 수 있어서, 컴파일 전에 먼저 보드를 골라요
   log('업로드할 보드의 USB 포트를 골라 주세요.','mu');
@@ -587,7 +588,7 @@ $('uploadBtn').onclick=async()=>{
 };
 $('tBand').onclick=()=>{$('dlg').hidden=false;$('kitIn').focus()};
 $('dlgCancel').onclick=()=>$('dlg').hidden=true;
-$('dlgOk').onclick=async()=>{const kit=Math.max(1,Math.min(99,+$('kitIn').value||1));$('dlg').hidden=true;if(busyUp)return;
+$('dlgOk').onclick=async()=>{const kit=Math.max(1,Math.min(99,+$('kitIn').value||1));$('dlg').hidden=true;if(busyUp){log('다른 업로드(컴파일)가 아직 진행 중이에요. 그게 끝난 뒤에 다시 눌러 주세요.','er');return}
   log('밴드 보드의 USB 포트를 골라 주세요.','mu');const p=await pickPort();if(!p)return;busyUp=true;
   try{log(`트레이너 밴드 펌웨어 · 키트 ${kit}번`,'mu');const j=await serverCompile('/api/band?kit='+kit);if(j)await flash(j.bin,`밴드(DORO-BAND-${kit})`,p)}finally{busyUp=false}};
 $('tLib').onclick=()=>{showCon('cOut');log('보드 핀 배치 (DoroPet 라이브러리)','mu');['바퀴: 왼쪽 IO26/27, 오른쪽 IO4/18 (DRV8833)','꼬리 서보: IO25 · 머리 압력센서: IO36','OLED: I2C SDA 21 / SCL 22 · HuskyLens: UART RX 16 / TX 17','밴드: MPU6050 I2C 21/22 · 카드함 스위치 IO13'].forEach(x=>log('  '+x))};
