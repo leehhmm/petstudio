@@ -13,6 +13,9 @@
 #define PET_PIN_M2B 18
 #define PET_PIN_SDA 21   // OLED 핀 헤더 SDA (2.42" OLED SSD1309)
 #define PET_PIN_SCL 22   // OLED 핀 헤더 SCL
+#ifndef PET_PIN_OLED_RST
+#define PET_PIN_OLED_RST -1  // OLED RES 핀을 연결한 GPIO 번호 (-1 = 연결 안 함)
+#endif
 #define PET_PIN_HL_RX 16 // 보드 아래 UART2 패드 RX2 <- HuskyLens T(초록)
 #define PET_PIN_HL_TX 17 // 보드 아래 UART2 패드 TX2 -> HuskyLens R(파랑)
 // 오른쪽 DIGITAL/ANALOG 핀 헤더에 꽂는 부품

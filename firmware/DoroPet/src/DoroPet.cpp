@@ -32,7 +32,7 @@ int Pet::findFace(const char* name) {
 }
 Band band;
 
-static U8G2_SSD1309_128X64_NONAME0_F_HW_I2C oled(U8G2_R0, U8X8_PIN_NONE);
+static U8G2_SSD1309_128X64_NONAME0_F_HW_I2C oled(U8G2_R0, PET_PIN_OLED_RST >= 0 ? PET_PIN_OLED_RST : U8X8_PIN_NONE);
 static HUSKYLENS husky;
 static bool huskyOk = false;
 static const uint8_t BCAST[6] = {0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF};
