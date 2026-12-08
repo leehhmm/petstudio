@@ -19,8 +19,8 @@
 #define PET_PIN_HL_RX 16 // 보드 아래 UART2 패드 RX2 <- HuskyLens T(초록)
 #define PET_PIN_HL_TX 17 // 보드 아래 UART2 패드 TX2 -> HuskyLens R(파랑)
 // 오른쪽 DIGITAL/ANALOG 핀 헤더에 꽂는 부품
-#define PET_PIN_ARM_L 19 // SG90 왼팔
-#define PET_PIN_ARM_R 23 // SG90 오른팔
+#define PET_PIN_ARM_L 5  // SG90 왼팔
+#define PET_PIN_ARM_R 15 // SG90 오른팔
 #define PET_PIN_TAIL 33  // SG90 꼬리 (25번은 OLED RES)
 #define PET_PIN_FSR 36   // 머리 압력센서 (입력 전용 핀, 무선 사용 중에도 읽힘)
 #define PET_PIN_SERVO PET_PIN_TAIL  // 예전 이름 호환

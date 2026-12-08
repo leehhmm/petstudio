@@ -124,8 +124,8 @@ HuskyLens 태그 인식 모드는 **학습한 순서대로 번호(ID)**를 붙�
 | 2.42" OLED SSD1309 | SDA 21 / SCL 22 | OLED PIN 헤더 |
 | OLED RES (리셋) | IO25 | DIGITAL 헤더 25 |
 | HuskyLens (UART 9600) | RX2 = IO16 ← T(초록) / TX2 = IO17 → R(파랑) | 보드 아래 UART2 패드 |
-| 왼팔 서보 SG90 | IO19 | DIGITAL 헤더 19 |
-| 오른팔 서보 SG90 | IO23 | DIGITAL 헤더 23 |
+| 왼팔 서보 SG90 | IO5 | IO5 |
+| 오른팔 서보 SG90 | IO15 | IO15 |
 | 꼬리 서보 SG90 | IO33 | DIGITAL 헤더 33 |
 | 머리 압력센서 FSR (+10kΩ) | IO36 | ANALOG 헤더 36 (입력 전용) |
 | 밴드 MPU6050 | SDA 21 / SCL 22 | 밴드 보드 OLED PIN 헤더 |
