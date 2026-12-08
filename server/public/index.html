@@ -744,11 +744,12 @@ function feMsg(m,bad){$('feMsg').textContent=m;$('feMsg').style.color=bad?'var(-
 function nameProblem(n,sp){
   if(!n)return '표정 이름을 적어 주세요.';
   if(!FACE_RE.test(n))return '이름은 영어 소문자 · 숫자 · _ · 한글로 16자까지만 돼요 (띄어쓰기 안 돼요).';
-  const k=fkey('mine',sp,n);if(FACE_LIB.has(k)&&k!==feEditKey)return `${spKo(sp)}의 '${n}' 표정은 이미 내 표정에 있어요. 아래에서 그 칸을 눌러 불러와 고쳐요.`;
   return '';
 }
 $('feSave').onclick=()=>{const n=$('feName').value.trim(),sp=$('feSp').value;const pr=nameProblem(n,sp);if(pr){feMsg(pr,true);return}
   if(!fePx.some(v=>v)){feMsg('아직 아무것도 안 그렸어요.',true);return}
+  const mk=fkey('mine',sp,n),had=FACE_LIB.has(mk)?'내 표정':FACE_LIB.has(fkey('team',sp,n))?'팀 표정':'';
+  if(had&&mk!==feEditKey&&!confirm(`${spKo(sp)}의 '${n}' 표정이 이미 ${had}에 있어요.\n지금 그린 그림으로 바꿀까요?`)){feMsg('저장하지 않았어요. 이름을 바꾸면 새 표정으로 저장돼요.');return}
   const over=FACE_LIB.has(fkey('team',sp,n));setFace('mine',sp,n,fePx.slice());feEditKey=fkey('mine',sp,n);saveMine();renderFaceLists();
   feMsg(`${spKo(sp)}의 '${n}' 표정을 저장했어요.`+(over?' 팀 표정 대신 이 그림이 쓰여요.':'')+(FACES.includes(n)?' 이 동물이 '+n+' 표정일 때 이 그림이 나와요.':` 코드에서 pet.face("${n}"); 로 써요.`));toast('표정을 저장했어요')};
 $('feTry').onclick=()=>{FACE_LIB.set(fkey('tmp','','__preview'),{name:'__preview',sp:'',src:'tmp',px:fePx.slice(),img:faceImg(fePx)});
