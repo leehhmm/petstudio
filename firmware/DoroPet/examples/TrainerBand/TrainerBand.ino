@@ -1,4 +1,5 @@
-// 트레이너 밴드 펌웨어 (DORO 보드 + MPU6050 + 보관함 리드 스위치)
+// 트레이너 밴드 펌웨어 (DORO 보드 + MPU6050 + 보관함 리드 스위치 + 작은 OLED)
+// - 기울이는 방향(펫이 움직일 방향)을 밴드 OLED에 화살표로 보여 줍니다
 // - 손목 기울기를 ESP-NOW로 펫에게 보냅니다 (초당 30번)
 // - 펫이 보낸 상태(카드, 압력, 기분, 배고픔)를 받아
 //   BLE(Nordic UART)로 웹페이지 펫 공작소에 전달합니다
@@ -11,14 +12,25 @@
 #include <BLEServer.h>
 #include <BLE2902.h>
 #include <DoroPet.h>  // DoroPacket 구조
+#include <U8g2lib.h>
 
 #define KIT_ID 1            // 펫과 같은 번호 (Pet pet(LION, REAL, 1);)
-#define PIN_SDA 21          // MPU6050 SDA 핀 (다른 핀에 꽂았으면 여기만 바꿔요)
-#define PIN_SCL 22          // MPU6050 SCL 핀
+#define PIN_SDA 19          // MPU6050 SDA 핀 (다른 핀에 꽂았으면 여기만 바꿔요)
+#define PIN_SCL 23          // MPU6050 SCL 핀
+#define OLED_SDA 21         // 밴드 OLED SDA 핀 (OLED PIN 헤더). MPU와 같은 핀에 같이 꽂아도 돼요
+#define OLED_SCL 22         // 밴드 OLED SCL 핀
+#define DEAD_ZONE 10        // 이 각도보다 덜 기울이면 '멈춤' (펫 라이브러리 drive()와 같은 값)
 #define PIN_LID 13          // 문양 보관함 리드 스위치 (뚜껑 안쪽 자석)
 #define LID_OPEN_LEVEL HIGH // 뚜껑이 닫히면 자석이 붙어 스위치가 닫히고 LOW
 #define PITCH_SIGN 1        // 밴드를 차는 방향에 따라 -1로 바꿔요
 #define ROLL_SIGN 1
+
+// 밴드 OLED: 0.96인치 SSD1306 128x64 (I2C, 4핀) 기준.
+// 1.3인치(SH1106)면 아래 줄을 U8G2_SH1106_128X64_NONAME_F_HW_I2C 로 바꿔요
+U8G2_SSD1306_128X64_NONAME_F_HW_I2C oled(U8G2_R0, U8X8_PIN_NONE, OLED_SCL, OLED_SDA);
+// OLED와 MPU를 같은 핀에 꽂았으면 같은 I2C(Wire)를, 다른 핀이면 MPU는 두 번째 I2C(Wire1)를 써요
+TwoWire& mpuBus = (PIN_SDA == OLED_SDA && PIN_SCL == OLED_SCL) ? Wire : Wire1;
+bool oledOk = false;
 
 static const uint8_t BCAST[6] = {0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF};
 #define NUS_SERVICE "6e400001-b5a3-f393-e0a9-e50e24dcca9e"
@@ -61,25 +73,81 @@ void onRecv(const esp_now_recv_info_t* info, const uint8_t* data, int len) {
 }
 
 void mpuRead(float& pitch, float& roll) {
-  Wire.beginTransmission(0x68);
-  Wire.write(0x3B);
-  Wire.endTransmission(false);
-  Wire.requestFrom(0x68, 6);
-  int16_t ax = (Wire.read() << 8) | Wire.read();
-  int16_t ay = (Wire.read() << 8) | Wire.read();
-  int16_t az = (Wire.read() << 8) | Wire.read();
+  mpuBus.beginTransmission(0x68);
+  mpuBus.write(0x3B);
+  mpuBus.endTransmission(false);
+  mpuBus.requestFrom(0x68, 6);
+  int16_t ax = (mpuBus.read() << 8) | mpuBus.read();
+  int16_t ay = (mpuBus.read() << 8) | mpuBus.read();
+  int16_t az = (mpuBus.read() << 8) | mpuBus.read();
   pitch = atan2((float)ax, sqrt((float)ay * ay + (float)az * az)) * 57.2958f;
   roll = atan2((float)ay, (float)az) * 57.2958f;
+}
+
+// ---------- 밴드 OLED: 펫이 움직일 방향 화살표 ----------
+// 펫 라이브러리 drive()와 똑같이 판단해요: 앞뒤 기울기 = 직진·후진, 좌우 기울기 = 제자리 회전 (더 많이 기울인 쪽 하나만)
+enum Dir { STOP, FWD, BACK, TURN_L, TURN_R };
+Dir dirOf(float pitch, float roll, float& power) {
+  float f = fabsf(pitch) < DEAD_ZONE ? 0 : constrain(pitch / 45.0f, -1.0f, 1.0f);
+  float t = fabsf(roll) < DEAD_ZONE ? 0 : constrain(roll / 45.0f, -1.0f, 1.0f);
+  if (f == 0 && t == 0) { power = 0; return STOP; }
+  if (fabsf(f) >= fabsf(t)) { power = fabsf(f); return f > 0 ? FWD : BACK; }
+  power = fabsf(t);
+  return t > 0 ? TURN_R : TURN_L;
+}
+
+void drawTurn(bool right) {  // 빙글 도는 굵은 화살표
+  uint8_t q = right ? (U8G2_DRAW_UPPER_LEFT | U8G2_DRAW_LOWER_LEFT | U8G2_DRAW_LOWER_RIGHT)
+                    : (U8G2_DRAW_UPPER_RIGHT | U8G2_DRAW_LOWER_RIGHT | U8G2_DRAW_LOWER_LEFT);
+  for (int r = 14; r <= 19; r++) oled.drawCircle(32, 35, r, q);
+  if (right) oled.drawTriangle(31, 7, 31, 29, 45, 18);
+  else oled.drawTriangle(33, 7, 33, 29, 19, 18);
+}
+
+void drawBand(Dir d, float power, bool petOn) {
+  oled.clearBuffer();
+  switch (d) {
+    case FWD:  oled.drawTriangle(32, 2, 10, 28, 54, 28); oled.drawBox(24, 28, 17, 32); break;
+    case BACK: oled.drawTriangle(32, 62, 10, 36, 54, 36); oled.drawBox(24, 4, 17, 32); break;
+    case TURN_L: drawTurn(false); break;
+    case TURN_R: drawTurn(true); break;
+    default: oled.drawRBox(18, 18, 28, 28, 5); break;  // 멈춤
+  }
+  const char* l1 = "멈춤"; const char* l2 = "";
+  if (d == FWD) l1 = "앞으로";
+  else if (d == BACK) l1 = "뒤로";
+  else if (d == TURN_L) { l1 = "왼쪽"; l2 = "돌기"; }
+  else if (d == TURN_R) { l1 = "오른쪽"; l2 = "돌기"; }
+  oled.setFont(u8g2_font_unifont_t_korean2);
+  oled.drawUTF8(66, 22, l1);
+  oled.drawUTF8(66, 40, l2);
+  // 얼마나 세게 기울였는지 (펫 속도)
+  oled.drawFrame(66, 50, 58, 10);
+  oled.drawBox(68, 52, (int)(54 * power), 6);
+  // 오른쪽 위 점: 펫 신호를 받는 중이면 채운 점, 아니면 빈 점
+  if (petOn) oled.drawDisc(122, 4, 3); else oled.drawCircle(122, 4, 3);
+  oled.sendBuffer();
 }
 
 void setup() {
   Serial.begin(115200);
   pinMode(PIN_LID, INPUT_PULLUP);
-  Wire.begin(PIN_SDA, PIN_SCL);
-  Wire.beginTransmission(0x68);
-  Wire.write(0x6B);
-  Wire.write(0);  // MPU6050 깨우기
-  if (Wire.endTransmission() != 0) Serial.printf("[밴드] MPU6050을 찾지 못했어요. SDA %d, SCL %d 연결을 확인하세요 (핀은 파일 맨 위 PIN_SDA, PIN_SCL).\n", PIN_SDA, PIN_SCL);
+  mpuBus.begin(PIN_SDA, PIN_SCL);
+  mpuBus.beginTransmission(0x68);
+  mpuBus.write(0x6B);
+  mpuBus.write(0);  // MPU6050 깨우기
+  if (mpuBus.endTransmission() != 0) Serial.printf("[밴드] MPU6050을 찾지 못했어요. SDA %d, SCL %d 연결을 확인하세요 (핀은 파일 맨 위 PIN_SDA, PIN_SCL).\n", PIN_SDA, PIN_SCL);
+  // 밴드 OLED (없어도 밴드는 그대로 동작해요)
+  Wire.begin(OLED_SDA, OLED_SCL);
+  uint8_t oledAddr = 0;
+  for (uint8_t a : {0x3C, 0x3D}) { Wire.beginTransmission(a); if (Wire.endTransmission() == 0) { oledAddr = a; break; } }
+  oledOk = oledAddr != 0;
+  if (oledOk) {
+    oled.setI2CAddress(oledAddr * 2);
+    oled.begin();
+    oled.setBusClock(400000);
+    oled.clearBuffer(); oled.setFont(u8g2_font_unifont_t_korean2); oled.drawUTF8(8, 38, "밴드 준비 중"); oled.sendBuffer();
+  } else Serial.printf("[밴드] OLED를 찾지 못했어요 (SDA %d, SCL %d). 화살표 없이 계속해요.\n", OLED_SDA, OLED_SCL);
   // 처음 1초 동안의 자세를 0도로 맞춤 (손목을 편하게 둔 상태)
   for (int i = 0; i < 50; i++) { float p, r; mpuRead(p, r); pitch0 += p / 50; roll0 += r / 50; delay(20); }
 
@@ -117,7 +185,7 @@ void setup() {
   Serial.printf("[밴드] 준비 완료 · %s · 키트 %d · 무선 채널 %d\n", name, KIT_ID, PET_RADIO_CHANNEL);
 }
 
-uint32_t lastSend = 0, lastBle = 0, lastDiag = 0, sendFail = 0;
+uint32_t lastSend = 0, lastBle = 0, lastDiag = 0, sendFail = 0, lastOled = 0;
 
 void loop() {
   float p, r;
@@ -152,6 +220,13 @@ void loop() {
       tx->setValue((uint8_t*)line + i, len);
       tx->notify();
     }
+  }
+  // 밴드 OLED 화살표 (초당 10번)
+  if (oledOk && now - lastOled >= 100) {
+    lastOled = now;
+    float power;
+    Dir d = dirOf(pitchF, rollF, power);
+    drawBand(d, power, millis() - petSeen < 1000);
   }
   // 5초마다 밴드 상태를 시리얼에 알려 줘요
   if (now - lastDiag > 5000) {
