@@ -80,9 +80,13 @@ void Pet::begin() {
   arms(0, 0);
   analogReadResolution(12);
   // OLED
+  // 전원을 막 켰을 때 OLED가 ESP32보다 늦게 깨어나는 경우가 있어서 잠깐 기다렸다가 켜요
+  delay(250);
   Wire.begin(PET_PIN_SDA, PET_PIN_SCL);
   Wire.setClock(400000);
   oled.begin();
+  delay(50);
+  oled.begin();   // 한 번 더 초기화 (콜드 부팅 때 첫 초기화를 놓치는 모듈 대비)
   // HuskyLens: 태그 인식 모드
   Serial2.begin(9600, SERIAL_8N1, PET_PIN_HL_RX, PET_PIN_HL_TX);
   for (int i = 0; i < 5 && !huskyOk; i++) { huskyOk = husky.begin(Serial2); if (!huskyOk) delay(100); }
