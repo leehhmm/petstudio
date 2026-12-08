@@ -3,7 +3,7 @@
 // 아무것도 못 알아보면(ID0) 다시 90도로 돌아와요.
 //
 // 연결 (핀은 아래 HL_RX_PIN, HL_TX_PIN에서 바꿀 수 있어요. ESP32는 UART를 아무 핀에나 연결할 수 있어요)
-//   HuskyLens  T(초록) -> RX2 패드(IO16)  R(파랑) -> TX2 패드(IO17)  -(검정) -> GND  +(빨강) -> 5V
+//   HuskyLens  T(초록) -> IO13  R(파랑) -> IO14  -(검정) -> GND  +(빨강) -> 5V
 //   서보 SG90  주황(신호) -> IO33  빨강 -> 5V          갈색 -> GND
 // HuskyLens 설정: General Settings > Protocol Type = UART 9600
 
@@ -14,8 +14,8 @@
 // #define MODE ALGORITHM_TAG_RECOGNITION      // 태그(문양 카드)
 
 // ---- 2. 핀 ----
-const int HL_RX_PIN = 16;  // UART2 패드 RX2 <- HuskyLens T (19번 헤더 핀을 써도 돼요)
-const int HL_TX_PIN = 17;  // UART2 패드 TX2 -> HuskyLens R (23번 헤더 핀을 써도 돼요)
+const int HL_RX_PIN = 13;  // <- HuskyLens T(초록)
+const int HL_TX_PIN = 14;  // -> HuskyLens R(파랑)
 
 // ---- 3. 서보 각도 ----
 const int SERVO_PIN = 33;

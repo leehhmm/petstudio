@@ -16,8 +16,8 @@
 #ifndef PET_PIN_OLED_RST
 #define PET_PIN_OLED_RST 25  // OLED RES 핀 (켤 때마다 리셋 신호를 줘요, -1 = 연결 안 함)
 #endif
-#define PET_PIN_HL_RX 16 // 보드 아래 UART2 패드 RX2 <- HuskyLens T(초록)
-#define PET_PIN_HL_TX 17 // 보드 아래 UART2 패드 TX2 -> HuskyLens R(파랑)
+#define PET_PIN_HL_RX 13 // ESP32가 받는 핀 <- HuskyLens T(초록)
+#define PET_PIN_HL_TX 14 // ESP32가 보내는 핀 -> HuskyLens R(파랑)
 // 오른쪽 DIGITAL/ANALOG 핀 헤더에 꽂는 부품
 #define PET_PIN_ARM_L 5  // SG90 왼팔
 #define PET_PIN_ARM_R 15 // SG90 오른팔
