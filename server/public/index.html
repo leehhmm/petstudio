@@ -156,6 +156,15 @@ button.pill{cursor:pointer;font-family:inherit;color:inherit}
 .fcard .acts{display:flex;gap:4px;flex-wrap:wrap}
 .fcard .acts button{height:28px;font-size:12px;padding:0 8px}
 .fempty{font-size:13px;color:var(--muted)}
+.ftable{display:grid;grid-template-columns:84px repeat(3,1fr);gap:6px;align-items:center}
+.fth{font-weight:700;font-size:13px;text-align:center}
+.ftn{font:600 12px/1.2 "JetBrains Mono",monospace;word-break:break-all}
+.ftc{border:1px solid var(--line);border-radius:10px;background:var(--panel);padding:4px;display:grid;gap:3px;cursor:pointer;font:inherit;color:inherit}
+.ftc canvas{width:100%;aspect-ratio:2/1;border-radius:6px;background:#1F2A2E;image-rendering:pixelated}
+.ftc span{font-size:11px;color:var(--muted)}
+.ftc.empty{border-style:dashed}
+.ftc:hover{border-color:var(--leaf)}
+.ftag{font-size:12px;color:var(--muted)}
 </style>
 </head>
 <body>
@@ -244,22 +253,24 @@ button.pill{cursor:pointer;font-family:inherit;color:inherit}
               <label class="fe-chk">굵기 <select id="feSize"><option>1</option><option selected>2</option><option>3</option><option>4</option></select></label>
               <label class="fe-chk"><input type="checkbox" id="feMirror" checked> 좌우 대칭</label>
               <span class="grow"></span>
-              <button class="mini" id="feUndo">되돌리기</button><button class="mini" id="feClear">전체 지우기</button>
+              <button class="mini" id="feUndo">되돌리기</button><button class="mini" id="feClear">전체 지우기</button><button class="mini" id="feNew">새로 그리기</button>
             </div>
             <canvas id="feCv" class="fe-cv" width="640" height="320" aria-label="128×64 표정 그림판"></canvas>
             <div class="row" style="gap:10px;align-items:flex-end;flex-wrap:wrap">
-              <label style="flex:1;min-width:180px">표정 이름<input id="feName" maxlength="16" placeholder="예: wink 또는 윙크"></label>
-              <button class="btn primary" id="feSave">내 표정으로 저장</button><button class="btn" id="feTry">가상 펫에 보기</button>
+              <label>동물<select id="feSp"><option value="">모든 동물</option><option value="PENGUIN">펭귄</option><option value="MONKEY">원숭이</option><option value="LION">사자</option></select></label>
+              <label style="flex:1;min-width:160px">표정 이름<input id="feName" maxlength="16" placeholder="happy, sad … 또는 새 이름"></label>
+              <button class="btn primary" id="feSave">저장</button><button class="btn" id="feTry">가상 펫에 보기</button>
             </div>
-            <p class="note" id="feMsg">실제 OLED와 같은 128×64 픽셀이에요. 이름은 영어 소문자 · 숫자 · _ · 한글로 16자까지, 다른 표정과 이름이 겹치면 안 돼요.</p>
+            <p class="note" id="feMsg">아래 표에서 칸을 누르면 그 동물의 그 표정을 그리기 시작해요. 실제 OLED와 같은 128×64 픽셀이에요.</p>
           </div>
-          <div class="sec">기본 표정 <span class="note">펫 라이브러리에 들어 있어요 · 실물 OLED에서는 동물마다 코와 입이 조금 달라요</span></div>
-          <div class="fgrid" id="feBase"></div>
-          <div class="sec">팀 표정 <span class="note">저장소 faces 폴더에서 불러와요</span></div>
-          <div class="fgrid" id="feTeam"></div>
-          <div class="sec">내 표정 <span class="note">이 브라우저에 저장돼요</span></div>
-          <div class="fgrid" id="feMine"></div>
-          <p class="note" style="margin-top:12px">코드에서 <code>pet.face("이름");</code>으로 써요. 가상 펫과 실물 OLED에 같은 그림이 나와요. 실물에 올릴 때는 코드에서 쓴 표정만 함께 보내요.<br>팀 표정으로 만들려면 '파일로 받기'로 받은 .txt를 저장소 <code>server/public/faces/</code>에 올리고 <code>faces/index.json</code>에 한 줄 추가해요.</p>
+          <div class="sec">동물별 기본 표정 <span class="note" id="feProgress"></span></div>
+          <p class="note" style="margin:0 0 8px">흐린 칸은 아직 안 그린 표정이에요 (그동안은 눈만 있는 임시 얼굴이 나와요). 칸을 눌러 그려요. 펫이 먹이를 먹을 때처럼 라이브러리가 알아서 바꾸는 표정도 이 그림으로 나와요.</p>
+          <div class="ftable" id="feTable"></div>
+          <div class="sec">더 만든 표정 <span class="note">새 이름으로 그린 표정 · 코드에서 pet.face("이름");</span></div>
+          <div class="fgrid" id="feExtra"></div>
+          <div class="sec">팀 표정으로 올리기</div>
+          <p class="note" style="margin:0 0 8px">내 표정은 이 브라우저에만 저장돼요. 모든 학생에게 보이게 하려면 파일로 받아 GitHub 저장소의 <code>server/public/faces/faces.json</code>을 바꿔 올려요. 지금 팀 표정과 내 표정이 합쳐진 파일이 만들어져요.</p>
+          <button class="btn" id="feExport">팀 표정 파일(faces.json) 받기</button>
         </div>
 
         <div class="pane" id="pHelp"><div id="helpList"></div></div>
@@ -419,7 +430,7 @@ function wheels(l,r){S.vl=clamp(l,-1,1);S.vr=clamp(r,-1,1)}
 const pet={
   name(n){S.name=String(n);store.set('pet-name-'+S.species,S.name);updStatus()},
   adopt(){return askName(false)},
-  face(f){f=String(f);if(FACES.includes(f.toLowerCase())){S.face=f.toLowerCase();return}if(FACE_LIB.has(f)){S.face=f;return}
+  face(f){f=String(f);if(FACES.includes(f.toLowerCase())){S.face=f.toLowerCase();return}if(findFace(f,S.species)){S.face=f;return}
     serWrite(`[펫] '${f}' 표정은 없어요. 기본 표정(${FACES.join(', ')})이나 '표정 만들기'에서 저장한 이름을 써요.`,1)},
   move(l,r){wheels((+l||0)/255,(+r||0)/255)},
   drive(p,r){p=+p||0;r=+r||0;const f=Math.abs(p)<10?0:clamp(p/45,-1,1),t=Math.abs(r)<10?0:clamp(r/45,-1,1);
@@ -673,40 +684,40 @@ function renderCards(){$('cardGrid').innerHTML=allCards().map(c=>`<div class="tc
 
 /* ---------- 표정 만들기 ----------
    표정 = 128x64 흑백 그림 (실제 OLED와 같은 크기).
-   기본 표정 7가지는 라이브러리 코드로 그리고, 팀 표정(faces/ 폴더)과 내 표정(브라우저 저장)은 그림으로 저장해요.
-   실물 업로드 때는 코드에서 "이름"으로 쓴 그림만 서버로 함께 보내 펌웨어에 넣어요. */
-const FW=128,FH=64,FACE_RE=/^[a-z0-9_가-힣]{1,16}$/;
-const FACE_LIB=new Map();               // 이름 -> {px, src:'team'|'mine', img}
+   - 기본 표정 7가지(normal 등)도 동물마다 직접 그려요. 아직 안 그린 표정은 눈만 있는 임시 얼굴이에요.
+   - 동물을 고르면 그 동물 전용, '모든 동물'이면 공통 표정이에요. 펫은 자기 동물 전용 그림을 먼저 써요.
+   - 팀 표정: server/public/faces/faces.json (모든 학생에게 보임) · 내 표정: 이 브라우저에 저장
+   - 실물 업로드 때는 코드의 동물에 맞는 그림을 서버로 함께 보내 펌웨어에 넣어요. */
+const FW=128,FH=64,FACE_RE=/^[a-z0-9_가-힣]{1,16}$/,SPS=['PENGUIN','MONKEY','LION'];
+const FACE_LIB=new Map();               // `${src}|${sp}|${name}` -> {name, sp, src, px, img}
+const spKo=sp=>sp?SPEC_KO[sp]:'모든 동물';
 function faceImg(px){const c=document.createElement('canvas');c.width=FW;c.height=FH;const g=c.getContext('2d');const d=g.createImageData(FW,FH);
   for(let i=0;i<FW*FH;i++)if(px[i]){d.data[i*4]=0xCF;d.data[i*4+1]=0xFF;d.data[i*4+2]=0xE9;d.data[i*4+3]=255}g.putImageData(d,0,0);return c}
 function pxToXbm(px){const b=new Uint8Array(1024);for(let y=0;y<FH;y++)for(let x=0;x<FW;x++)if(px[y*FW+x])b[y*16+(x>>3)]|=1<<(x&7);return b}
 function xbmToPx(b){const px=new Uint8Array(FW*FH);for(let y=0;y<FH;y++)for(let x=0;x<FW;x++)px[y*FW+x]=(b[y*16+(x>>3)]>>(x&7))&1;return px}
 const b64e=u=>btoa(String.fromCharCode(...u)),b64d=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
-function pxToText(px){const L=[];for(let y=0;y<FH;y++){let r='';for(let x=0;x<FW;x++)r+=px[y*FW+x]?'#':'.';L.push(r)}return L.join('\n')+'\n'}
-function textToPx(t){const px=new Uint8Array(FW*FH);t.replace(/\r/g,'').split('\n').filter(l=>l.trim().length).slice(0,FH).forEach((l,y)=>{for(let x=0;x<Math.min(FW,l.length);x++)px[y*FW+x]=l[x]==='#'||l[x]==='1'?1:0});return px}
-function setFace(name,px,src){FACE_LIB.set(name,{px,src,img:faceImg(px)})}
-function facesPayload(){return [...FACE_LIB].map(([name,f])=>({name,bits:b64e(pxToXbm(f.px))}))}
-function faceNameProblem(n,editing){
-  if(!n)return '표정 이름을 적어 주세요.';
-  if(!FACE_RE.test(n))return '이름은 영어 소문자 · 숫자 · _ · 한글로 16자까지만 돼요 (띄어쓰기 안 돼요).';
-  if(FACES.includes(n))return `'${n}'은(는) 기본 표정 이름이라 쓸 수 없어요.`;
-  const f=FACE_LIB.get(n);if(f&&f.src==='team')return `'${n}'은(는) 팀 표정 이름이에요. 다른 이름을 써 주세요.`;
-  if(f&&f.src==='mine'&&n!==editing)return `'${n}'은(는) 이미 저장한 내 표정이에요. 다른 이름을 쓰거나, 목록에서 '고치기'로 불러와 고쳐요.`;
-  return '';
-}
-function saveMine(){const o={};for(const [n,f] of FACE_LIB)if(f.src==='mine')o[n]=b64e(pxToXbm(f.px));store.set('my-faces',o)}
-function loadMine(){const o=store.get('my-faces')||{};for(const [n,b] of Object.entries(o)){try{if(!FACE_LIB.has(n))setFace(n,xbmToPx(b64d(b)),'mine')}catch(e){}}}
+const pxToRows=px=>Array.from({length:FH},(_,y)=>{let r='';for(let x=0;x<FW;x++)r+=px[y*FW+x]?'#':'.';return r});
+function rowsToPx(rows){const px=new Uint8Array(FW*FH);(rows||[]).slice(0,FH).forEach((l,y)=>{for(let x=0;x<Math.min(FW,l.length);x++)px[y*FW+x]=l[x]==='#'?1:0});return px}
+const fkey=(src,sp,name)=>`${src}|${sp||''}|${name}`;
+function setFace(src,sp,name,px){FACE_LIB.set(fkey(src,sp,name),{name,sp:sp||'',src,px,img:faceImg(px)})}
+// 이 동물 전용 → 모든 동물 공통 순서로, 내 그림이 팀 그림보다 먼저
+function findFace(name,sp){if(name==='__preview')return FACE_LIB.get(fkey('tmp','','__preview'));
+  for(const s of [sp,'']){for(const src of ['mine','team']){const f=FACE_LIB.get(fkey(src,s,name));if(f)return f}}return null}
+function facesPayload(){const m=new Map();for(const f of FACE_LIB.values()){if(f.src==='tmp')continue;const k=f.sp+'|'+f.name;if(!m.has(k)||f.src==='mine')m.set(k,f)}
+  return [...m.values()].map(f=>({name:f.name,species:f.sp,bits:b64e(pxToXbm(f.px))}))}
+function saveMine(){const o=[];for(const f of FACE_LIB.values())if(f.src==='mine')o.push({name:f.name,species:f.sp,bits:b64e(pxToXbm(f.px))});store.set('my-faces-v2',o)}
+function loadMine(){let o=store.get('my-faces-v2');
+  if(!o){const old=store.get('my-faces')||{};o=Object.entries(old).map(([name,bits])=>({name,species:'',bits}))}
+  for(const f of o||[]){try{if(FACE_RE.test(f.name))setFace('mine',SPS.includes(f.species)?f.species:'',f.name,xbmToPx(b64d(f.bits)))}catch(e){}}}
 async function loadTeamFaces(){
-  try{const list=await (await fetch('faces/index.json',{cache:'no-cache'})).json();
-    for(const f of list){try{const t=await (await fetch('faces/'+f.file,{cache:'no-cache'})).text();
-      if(!FACE_RE.test(f.name)||FACES.includes(f.name)){log(`팀 표정 이름을 쓸 수 없어요: ${f.name}`,'er');continue}
-      setFace(f.name,textToPx(t),'team')}catch(e){log(`팀 표정 파일을 찾지 못했어요: faces/${f.file}`,'er')}}
-  }catch(e){}
+  try{const r=await fetch('faces/faces.json',{cache:'no-cache'});if(r.ok){const list=await r.json();
+    for(const f of list){if(!f||!FACE_RE.test(f.name)){log(`팀 표정 이름을 쓸 수 없어요: ${f&&f.name}`,'er');continue}
+      setFace('team',SPS.includes(f.species)?f.species:'',f.name,rowsToPx(f.rows))}}}catch(e){log('팀 표정(faces/faces.json)을 불러오지 못했어요: '+(e.message||e),'er')}
   loadMine();renderFaceLists();
 }
 /* 그림판 */
 const feCv=$('feCv'),feG=feCv.getContext('2d'),SC=5;
-let fePx=new Uint8Array(FW*FH),feTool='pen',feUndo=[],feEditing='',feDrag=null,fePrev=null;
+let fePx=new Uint8Array(FW*FH),feTool='pen',feUndo=[],feEditKey='',feDrag=null,fePrev=null;
 function feRender(px=fePx){feG.fillStyle='#1F2A2E';feG.fillRect(0,0,FW*SC,FH*SC);
   feG.fillStyle='rgba(255,255,255,.05)';for(let x=0;x<=FW;x+=8)feG.fillRect(x*SC,0,1,FH*SC);for(let y=0;y<=FH;y+=8)feG.fillRect(0,y*SC,FW*SC,1);
   feG.fillStyle='rgba(168,216,110,.35)';feG.fillRect(64*SC-1,0,2,FH*SC);
@@ -727,35 +738,62 @@ feCv.addEventListener('pointerup',e=>{if(!feDrag)return;const p=fePos(e);
   if(feTool==='line')lineTo(fePx,feDrag.x,feDrag.y,p.x,p.y,1);else if(feTool==='ring'||feTool==='disc')ellipse(fePx,feDrag,p,feTool==='disc');feDrag=null;feRender()});
 $('feTools').onclick=e=>{const t=e.target.dataset.t;if(!t)return;feTool=t;[...$('feTools').children].forEach(b=>b.classList.toggle('on',b.dataset.t===t))};
 $('feUndo').onclick=()=>{if(feUndo.length){fePx=feUndo.pop();feRender()}};
-$('feClear').onclick=()=>{feUndo.push(fePx.slice());fePx=new Uint8Array(FW*FH);feEditing='';$('feName').value='';feRender()};
+$('feClear').onclick=()=>{feUndo.push(fePx.slice());fePx=new Uint8Array(FW*FH);feRender()};
+$('feNew').onclick=()=>{feUndo.push(fePx.slice());fePx=new Uint8Array(FW*FH);feEditKey='';$('feName').value='';feRender();feMsg('새 표정을 그려요. 동물과 이름을 정하고 저장해요.')};
 function feMsg(m,bad){$('feMsg').textContent=m;$('feMsg').style.color=bad?'var(--err)':''}
-$('feSave').onclick=()=>{const n=$('feName').value.trim();const pr=faceNameProblem(n,feEditing);if(pr){feMsg(pr,true);return}
+function nameProblem(n,sp){
+  if(!n)return '표정 이름을 적어 주세요.';
+  if(!FACE_RE.test(n))return '이름은 영어 소문자 · 숫자 · _ · 한글로 16자까지만 돼요 (띄어쓰기 안 돼요).';
+  const k=fkey('mine',sp,n);if(FACE_LIB.has(k)&&k!==feEditKey)return `${spKo(sp)}의 '${n}' 표정은 이미 내 표정에 있어요. 아래에서 그 칸을 눌러 불러와 고쳐요.`;
+  return '';
+}
+$('feSave').onclick=()=>{const n=$('feName').value.trim(),sp=$('feSp').value;const pr=nameProblem(n,sp);if(pr){feMsg(pr,true);return}
   if(!fePx.some(v=>v)){feMsg('아직 아무것도 안 그렸어요.',true);return}
-  setFace(n,fePx.slice(),'mine');feEditing=n;saveMine();renderFaceLists();feMsg(`'${n}' 표정을 저장했어요. 코드에서 pet.face("${n}"); 로 써요.`);toast('표정을 저장했어요')};
-$('feTry').onclick=()=>{const n='__preview';FACE_LIB.set(n,{px:fePx.slice(),src:'tmp',img:faceImg(fePx)});S.face=n;
-  document.querySelector('[data-pane="pPet"]').click();toast('가상 펫 얼굴에 보여 줘요')};
-/* 기본 표정 7가지를 128x64 그림으로 그려 두기 (목록 미리보기와 '복사해서 고치기'용) */
+  const over=FACE_LIB.has(fkey('team',sp,n));setFace('mine',sp,n,fePx.slice());feEditKey=fkey('mine',sp,n);saveMine();renderFaceLists();
+  feMsg(`${spKo(sp)}의 '${n}' 표정을 저장했어요.`+(over?' 팀 표정 대신 이 그림이 쓰여요.':'')+(FACES.includes(n)?' 이 동물이 '+n+' 표정일 때 이 그림이 나와요.':` 코드에서 pet.face("${n}"); 로 써요.`));toast('표정을 저장했어요')};
+$('feTry').onclick=()=>{FACE_LIB.set(fkey('tmp','','__preview'),{name:'__preview',sp:'',src:'tmp',px:fePx.slice(),img:faceImg(fePx)});
+  const sp=$('feSp').value;if(sp)S.species=sp;S.face='__preview';document.querySelector('[data-pane="pPet"]').click();toast('가상 펫 얼굴에 보여 줘요')};
+function feLoad(name,sp){const f=FACE_LIB.get(fkey('mine',sp,name))||FACE_LIB.get(fkey('team',sp,name));
+  fePx=f?f.px.slice():new Uint8Array(FW*FH);feUndo=[];feEditKey=f&&f.src==='mine'?fkey('mine',sp,name):'';$('feName').value=name;$('feSp').value=sp;feRender();
+  feMsg(f?(f.src==='mine'?`${spKo(sp)}의 '${name}'을(를) 고치는 중이에요. 저장하면 덮어써요.`:`팀이 그린 ${spKo(sp)}의 '${name}'을(를) 불러왔어요. 고쳐서 저장하면 내 표정으로 저장돼요.`)
+    :`${spKo(sp)}의 '${name}' 표정을 새로 그려요. 다 그리면 저장을 눌러요.`);feCv.scrollIntoView({block:'nearest'})}
+/* 기본 표정 임시 얼굴 (그림이 없을 때) */
 const BASE_FACE={};
 function baseFace(n){if(BASE_FACE[n])return BASE_FACE[n];const c=document.createElement('canvas');c.width=FW;c.height=FH;const g=c.getContext('2d');
-  g.save();g.translate(64,25);g.scale(1.9,1.9);drawFace(g,n,1000);g.restore();
-  const d=g.getImageData(0,0,FW,FH).data,px=new Uint8Array(FW*FH);for(let i=0;i<FW*FH;i++)px[i]=d[i*4+3]>110?1:0;
-  return BASE_FACE[n]={px,src:'base',img:c}}
-function feLoad(name,copy){const f=FACE_LIB.get(name)||(FACES.includes(name)?baseFace(name):null);if(!f)return;fePx=f.px.slice();feUndo=[];feEditing=copy?'':name;$('feName').value=copy?'':name;feRender();
-  feMsg(copy?`'${name}'을(를) 복사해 왔어요. 새 이름을 붙여 저장해요.`:`'${name}'을(를) 고치는 중이에요. 같은 이름으로 저장하면 덮어써요.`);feCv.scrollIntoView({block:'nearest'})}
-function fcard(n,f){const d=document.createElement('div');d.className='fcard';const c=document.createElement('canvas');c.width=FW;c.height=FH;c.getContext('2d').drawImage(f.img,0,0);
-  const nm=document.createElement('div');nm.className='nm';nm.textContent=n;const a=document.createElement('div');a.className='acts';
-  const B=(t,fn)=>{const b=document.createElement('button');b.className='mini';b.textContent=t;b.onclick=fn;a.appendChild(b)};
-  B('보기',()=>{S.face=n;document.querySelector('[data-pane="pPet"]').click()});B('코드에 넣기',()=>{insertAtCursor(`pet.face("${n}");`);toast('코드에 넣었어요')});
-  if(f.src==='mine'){B('고치기',()=>feLoad(n,false));B('파일로 받기',()=>{const u=URL.createObjectURL(new Blob([pxToText(f.px)],{type:'text/plain'}));const l=document.createElement('a');l.href=u;l.download=n+'.txt';l.click();setTimeout(()=>URL.revokeObjectURL(u),1000)});
-    B('지우기',()=>{if(!confirm(`'${n}' 표정을 지울까요?`))return;FACE_LIB.delete(n);saveMine();renderFaceLists()})}
-  else B('복사해서 고치기',()=>feLoad(n,true));
-  d.append(c,nm,a);return d}
+  g.save();g.translate(64,32);g.scale(1.9,1.9);drawFace(g,n,1000,true);g.restore();return BASE_FACE[n]={img:c}}
+function thumb(img,dim){const c=document.createElement('canvas');c.width=FW;c.height=FH;const g=c.getContext('2d');if(dim)g.globalAlpha=.35;g.drawImage(img,0,0);return c}
 function renderFaceLists(){
-  $('feBase').innerHTML='';FACES.forEach(n=>$('feBase').appendChild(fcard(n,baseFace(n))));
-  for(const [id,src,empty] of [['feTeam','team','아직 팀 표정이 없어요.'],['feMine','mine','아직 저장한 표정이 없어요. 위 그림판에서 그려 보세요.']]){
-    const el=$(id);el.innerHTML='';const list=[...FACE_LIB].filter(([,f])=>f.src===src);
-    if(!list.length){el.innerHTML=`<p class="fempty">${empty}</p>`;continue}list.forEach(([n,f])=>el.appendChild(fcard(n,f)))}
+  // 동물 × 기본 표정 표
+  const t=$('feTable');t.innerHTML='';
+  t.appendChild(Object.assign(document.createElement('div'),{className:'fth'}));
+  SPS.forEach(sp=>t.appendChild(Object.assign(document.createElement('div'),{className:'fth',textContent:SPEC_KO[sp]})));
+  let done=0;
+  FACES.forEach(n=>{t.appendChild(Object.assign(document.createElement('div'),{className:'ftn',textContent:n}));
+    SPS.forEach(sp=>{const mine=FACE_LIB.get(fkey('mine',sp,n)),team=FACE_LIB.get(fkey('team',sp,n)),f=mine||team;if(f)done++;
+      const b=document.createElement('button');b.className='ftc'+(f?'':' empty');b.title=`${SPEC_KO[sp]} · ${n} ${f?'고치기':'그리기'}`;
+      b.appendChild(thumb(f?f.img:baseFace(n).img,!f));
+      b.appendChild(Object.assign(document.createElement('span'),{textContent:mine?'내 그림':team?'팀 그림':'아직 없음'}));
+      b.onclick=()=>feLoad(n,sp);t.appendChild(b)})});
+  $('feProgress').textContent=`${done} / ${FACES.length*SPS.length}칸 그림`;
+  // 추가 표정 (기본 표정 이름이 아닌 것) + 모든 동물 공통 기본 표정
+  const el=$('feExtra');el.innerHTML='';
+  const list=[...FACE_LIB.values()].filter(f=>f.src!=='tmp'&&(!FACES.includes(f.name)||!f.sp)).sort((a,b)=>a.name.localeCompare(b.name));
+  if(!list.length){el.innerHTML='<p class="fempty">아직 없어요. 위 그림판에서 새 이름으로 그려 보세요 (예: 윙크, 하품).</p>'}
+  list.forEach(f=>{const d=document.createElement('div');d.className='fcard';
+    const nm=document.createElement('div');nm.className='nm';nm.textContent=f.name;
+    const tag=document.createElement('div');tag.className='ftag';tag.textContent=`${spKo(f.sp)} · ${f.src==='mine'?'내 그림':'팀 그림'}`;
+    const a=document.createElement('div');a.className='acts';const B=(tx,fn)=>{const bt=document.createElement('button');bt.className='mini';bt.textContent=tx;bt.onclick=fn;a.appendChild(bt)};
+    B('보기',()=>{if(f.sp)S.species=f.sp;S.face=f.name;document.querySelector('[data-pane="pPet"]').click()});
+    B('코드에 넣기',()=>{insertAtCursor(`pet.face("${f.name}");`);toast('코드에 넣었어요')});
+    B(f.src==='mine'?'고치기':'불러와 고치기',()=>feLoad(f.name,f.sp));
+    if(f.src==='mine')B('지우기',()=>{if(!confirm(`${spKo(f.sp)}의 '${f.name}' 표정을 지울까요?`))return;FACE_LIB.delete(fkey('mine',f.sp,f.name));saveMine();renderFaceLists()});
+    d.append(thumb(f.img),nm,tag,a);el.appendChild(d)});
 }
+/* 팀 표정 파일 만들기: 지금 팀 표정 + 내 표정(같은 칸이면 내 그림) → faces.json */
+$('feExport').onclick=()=>{const m=new Map();for(const f of FACE_LIB.values()){if(f.src==='tmp')continue;const k=f.sp+'|'+f.name;if(!m.has(k)||f.src==='mine')m.set(k,f)}
+  const out=[...m.values()].sort((a,b)=>(a.sp+a.name).localeCompare(b.sp+b.name)).map(f=>({name:f.name,species:f.sp,rows:pxToRows(f.px)}));
+  const u=URL.createObjectURL(new Blob([JSON.stringify(out,null,1)+'\n'],{type:'application/json'}));const l=document.createElement('a');l.href=u;l.download='faces.json';l.click();setTimeout(()=>URL.revokeObjectURL(u),1000);
+  feMsg(`팀 표정 ${out.length}개를 faces.json으로 받았어요. GitHub 저장소의 server/public/faces/faces.json을 이 파일로 바꿔 올리면 모두에게 보여요.`)};
 feRender();loadTeamFaces();
 
 /* ---------- 도움말 ---------- */
@@ -803,8 +841,9 @@ const bg=document.createElement('canvas');bg.width=W;bg.height=H;
 })();
 const COL={PENGUIN:{body:'#34466E',belly:'#FBFBF7',acc:'#F2A33A'},MONKEY:{body:'#8A5A3C',belly:'#F3C9A0',acc:'#6B4430'},LION:{body:'#F2B544',belly:'#FFF1D0',acc:'#E8962E'}};
 function rr(c,x,y,w,h,r){c.beginPath();c.roundRect?c.roundRect(x,y,w,h,r):c.rect(x,y,w,h)}
-function drawFace(c,face,t){
-  const cf=FACE_LIB.get(face);if(cf){c.save();c.imageSmoothingEnabled=false;c.drawImage(cf.img,-25,-12.5,50,25);c.restore();return}
+function drawFace(c,face,t,raw){
+  if(!raw){const cf=findFace(face,S.species);if(cf){c.save();c.imageSmoothingEnabled=false;c.drawImage(cf.img,-25,-12.5,50,25);c.restore();return}}
+  // 그림이 없는 기본 표정: 눈만 있는 임시 얼굴 (실물 OLED와 같게, 코와 입은 '표정 만들기'에서 직접 그려요)
   const M='#CFFFE9';c.fillStyle=M;c.strokeStyle=M;c.lineWidth=3.2;c.lineCap='round';
   const blink=(face==='normal'||face==='happy')&&(t%3600)<130;
   const eye=(x)=>{
@@ -819,13 +858,6 @@ function drawFace(c,face,t){
       default:rr(c,x-4,-6,8,13,4);c.fill();
     }};
   eye(-13);eye(13);
-  c.beginPath();
-  if(face==='happy'||face==='love'){c.arc(0,9,5,0.1*Math.PI,0.9*Math.PI);c.stroke()}
-  else if(face==='sad'||face==='angry'){c.arc(0,15,4,1.15*Math.PI,1.85*Math.PI);c.stroke()}
-  else if(face==='surprised'){c.arc(0,11,3,0,7);c.stroke()}
-  else{c.moveTo(-3,11);c.lineTo(3,11);c.stroke()}
-  if(face==='sad'){c.fillStyle='#8EC9F0';c.beginPath();c.arc(17,12+(t/90%8),2.5,0,7);c.fill()}
-  if(face==='sleepy'){c.fillStyle=M;c.font='bold 10px sans-serif';c.fillText('z',20,-6-(t/300%6))}
 }
 function drawPet(c,t){
   const col=COL[S.species],moving=Math.abs(S.vl)+Math.abs(S.vr)>.05;
