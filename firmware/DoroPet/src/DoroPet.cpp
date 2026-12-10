@@ -290,7 +290,14 @@ void Pet::serviceTask() {
   uint32_t lastHusky = 0, lastDraw = 0, lastSend = 0, lastStat = millis(), lastDiag = millis();
   for (;;) {
     uint32_t now = millis();
-    _pressure = analogRead(PET_PIN_FSR);
+    {  // 압력: 5번 읽어 가운데 값을 쓰고, 부드럽게 따라가요 (튀는 잡음 값 걸러내기)
+      int v[5];
+      for (int i = 0; i < 5; i++) v[i] = analogRead(PET_PIN_FSR);
+      for (int i = 1; i < 5; i++) for (int j = i; j > 0 && v[j] < v[j - 1]; j--) { int t = v[j]; v[j] = v[j - 1]; v[j - 1] = t; }
+      static float fp = 0;
+      fp += (v[2] - fp) * 0.4f;
+      _pressure = fp < 40 ? 0 : (int)fp;
+    }
     // 바퀴 소프트 스타트
     int nl = stepToward(gCurL, gTgtL), nr = stepToward(gCurR, gTgtR);
     if (nl != gCurL) { gCurL = nl; motor(PET_PIN_M1A, PET_PIN_M1B, PET_MOTOR_L_REVERSE ? -gCurL : gCurL); }
