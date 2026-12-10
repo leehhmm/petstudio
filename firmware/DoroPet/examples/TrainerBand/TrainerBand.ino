@@ -113,8 +113,9 @@ void drawTurn(bool right) {  // 빙글 도는 굵은 화살표
 void drawBand(int d, float power, bool petOn) {
   oled.clearBuffer();
   switch (d) {
-    case FWD:  oled.drawTriangle(32, 2, 10, 28, 54, 28); oled.drawBox(24, 28, 17, 32); break;
-    case BACK: oled.drawTriangle(32, 62, 10, 36, 54, 36); oled.drawBox(24, 4, 17, 32); break;
+    // 밴드에 단 방향 때문에 화면의 위쪽이 손목 뒤쪽을 향해요: 앞으로는 아래 화살표, 뒤로는 위 화살표로 그려요
+    case FWD:  oled.drawTriangle(32, 62, 10, 36, 54, 36); oled.drawBox(24, 4, 17, 32); break;
+    case BACK: oled.drawTriangle(32, 2, 10, 28, 54, 28); oled.drawBox(24, 28, 17, 32); break;
     case TURN_L: drawTurn(false); break;
     case TURN_R: drawTurn(true); break;
     default: oled.drawRBox(18, 18, 28, 28, 5); break;  // 멈춤
