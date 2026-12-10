@@ -7,10 +7,10 @@
 
 // ---- 핀 배치 (DORO 보드 v1.3 회로도 기준, 보드가 바뀌면 여기만 고칩니다) ----
 // 보드에 이미 연결된 핀
-#define PET_PIN_M1A 26   // 왼쪽 바퀴 (DRV8833 M1, 보드 안에서 연결)
-#define PET_PIN_M1B 27
-#define PET_PIN_M2A 4    // 오른쪽 바퀴 (DRV8833 M2, 보드 안에서 연결)
-#define PET_PIN_M2B 18
+#define PET_PIN_M1A 18   // 왼쪽 바퀴 (DRV8833, 보드 안에서 연결) - 실물 키트에 맞춘 값
+#define PET_PIN_M1B 4
+#define PET_PIN_M2A 27   // 오른쪽 바퀴 (DRV8833, 보드 안에서 연결)
+#define PET_PIN_M2B 26
 #define PET_PIN_SDA 21   // OLED 핀 헤더 SDA (2.42" OLED SSD1309)
 #define PET_PIN_SCL 22   // OLED 핀 헤더 SCL
 #ifndef PET_PIN_OLED_RST
@@ -21,8 +21,8 @@
 // 오른쪽 DIGITAL/ANALOG 핀 헤더에 꽂는 부품
 #define PET_PIN_ARM_L 5  // SG90 왼팔
 #define PET_PIN_ARM_R 15 // SG90 오른팔
-#define PET_PIN_TAIL 33  // SG90 꼬리 (25번은 OLED RES)
-#define PET_PIN_FSR 36   // 머리 압력센서 (입력 전용 핀, 무선 사용 중에도 읽힘)
+#define PET_PIN_TAIL 33  // SG90 꼬리
+#define PET_PIN_FSR 19   // 머리 압력센서 (아직 정하는 중: 아날로그로 읽으려면 32~39번 중 하나여야 해요)
 #define PET_PIN_SERVO PET_PIN_TAIL  // 예전 이름 호환
 // 바퀴가 반대로 돌면 1로 바꿔요 (모터 선 두 가닥을 바꿔 꽂는 것과 같아요)
 #define PET_MOTOR_L_REVERSE 0  // 왼쪽 바퀴 (M1)
