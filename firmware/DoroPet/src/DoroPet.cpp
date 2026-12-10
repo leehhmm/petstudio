@@ -100,7 +100,7 @@ void Pet::begin() {
   const int pins[4] = {PET_PIN_M1A, PET_PIN_M1B, PET_PIN_M2A, PET_PIN_M2B};
   for (int p : pins) { ledcAttach(p, 20000, 8); ledcWrite(p, 0); }
   const int servos[3] = {PET_PIN_TAIL, PET_PIN_ARM_L, PET_PIN_ARM_R};
-  for (int p : servos) ledcAttach(p, 50, 14);
+  for (int p : servos) if (p >= 0) ledcAttach(p, 50, 14);
   servoDeg(PET_PIN_TAIL, 90);
   arms(0, 0);
   analogReadResolution(12);
@@ -185,7 +185,7 @@ static int stepToward(int cur, int tgt) {
   return cur + (tgt > cur ? PET_RAMP_STEP : -PET_RAMP_STEP);
 }
 void Pet::servoDeg(int pin, int deg) {
-  if (_mode == SIM) return;
+  if (_mode == SIM || pin < 0) return;  // 핀을 -1로 두면 그 서보는 안 써요
   int us = map(constrain(deg, 0, 180), 0, 180, 500, 2400);
   ledcWrite(pin, (uint32_t)us * 16383 / 20000);
 }
