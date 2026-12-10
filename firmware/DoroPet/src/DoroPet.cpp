@@ -16,13 +16,7 @@
 #define PET_PIN_OLED_RST -1
 #endif
 #ifndef PET_MAX_SPEED
-#define PET_MAX_SPEED 230   // 바퀴 최고 출력 (255가 최대). 보드가 꺼졌다 켜지면 낮춰요
-#endif
-#ifndef PET_MIN_DRIVE
-#define PET_MIN_DRIVE 130   // 앞뒤로 움직이기 시작하는 최소 출력 (0~255)
-#endif
-#ifndef PET_MIN_TURN
-#define PET_MIN_TURN 190    // 제자리 회전 최소 출력. 회전이 약하면 올려요
+#define PET_MAX_SPEED 200   // 바퀴 최고 출력 (255가 최대). 배터리가 약하면 낮춰요
 #endif
 #ifndef PET_RAMP_STEP
 #define PET_RAMP_STEP 12    // 20ms마다 올리는 양 (작을수록 부드럽게 출발, 0→200까지 약 0.35초)
@@ -205,17 +199,14 @@ void Pet::drive(int pitch, int roll) {
   float f = abs(pitch) < 10 ? 0 : constrain(pitch / 45.0f, -1.0f, 1.0f);
   float t = abs(roll) < 10 ? 0 : constrain(roll / 45.0f, -1.0f, 1.0f);
   // 앞뒤 기울기 = 직진·후진, 좌우 기울기 = 제자리 회전 (더 많이 기울인 쪽 하나만)
-  // 기울기 기준(10도, 45도)은 그대로. 모터는 약한 출력에서는 못 움직여서, 움직일 때는 '출발 최소 출력'부터 시작해요
-  // (제자리 회전은 바퀴가 미끄러지며 돌아야 해서 힘이 더 필요해요)
-  if (f == 0 && t == 0) setWheels(0, 0);
-  else if (fabsf(f) >= fabsf(t)) { int v = (int)(PET_MIN_DRIVE + (255 - PET_MIN_DRIVE) * fabsf(f)); if (f < 0) v = -v; setWheels(v, v); }
-  else { int v = (int)(PET_MIN_TURN + (255 - PET_MIN_TURN) * fabsf(t)); if (t < 0) v = -v; setWheels(v, -v); }
+  if (fabsf(f) >= fabsf(t)) setWheels((int)(f * 230), (int)(f * 230));
+  else setWheels((int)(t * 190), (int)(-t * 190));
 }
 void Pet::forward(int ms) { log("forward"); setWheels(200, 200); delay(ms); stop(); }
 void Pet::backward(int ms) { log("backward"); setWheels(-180, -180); delay(ms); stop(); }
-void Pet::left(int ms) { log("left"); setWheels(-220, 220); delay(ms); stop(); }
-void Pet::right(int ms) { log("right"); setWheels(220, -220); delay(ms); stop(); }
-void Pet::spin(int n) { log("spin"); setWheels(240, -240); delay(1400 * n); stop(); }
+void Pet::left(int ms) { log("left"); setWheels(-160, 160); delay(ms); stop(); }
+void Pet::right(int ms) { log("right"); setWheels(160, -160); delay(ms); stop(); }
+void Pet::spin(int n) { log("spin"); setWheels(220, -220); delay(1400 * n); stop(); }
 
 // ---------- 표현하기 ----------
 static uint8_t cmdOf(const char* s) {
