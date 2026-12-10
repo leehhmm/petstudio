@@ -128,6 +128,13 @@ void Pet::begin() {
   }
   { Preferences pr; pr.begin("doropet", true); String nm = pr.getString("name", ""); pr.end(); if (nm.length()) { strncpy(_name, nm.c_str(), sizeof(_name) - 1); _nameUntil = millis() + 2500; } }
   Serial.printf("[펫] %s 펫 준비 완료 · %s 모드 · 키트 %d · 무선 채널 %d\n", SPECIES_KO[_species], _mode == REAL ? "REAL" : "SIM", _kit, PET_RADIO_CHANNEL);
+  {  // 화면과 표정 그림 상태를 알려 줘요 (표정이 안 나올 때 원인 찾기용)
+    Wire.beginTransmission(0x3C); bool oledFound = Wire.endTransmission() == 0;
+    int mine = 0, common = 0;
+    for (int i = 0; i < gFaceCount; i++) { if (gFaceSpecies[i] == _species) mine++; else if (gFaceSpecies[i] < 0) common++; }
+    Serial.printf("[펫] OLED %s (SDA %d, SCL %d, RES %d) · 이 펫 표정 그림 %d개, 공통 그림 %d개%s\n", oledFound ? "연결됨" : "못 찾음",
+                  PET_PIN_SDA, PET_PIN_SCL, PET_PIN_OLED_RST, mine, common, mine == 0 ? " → 그림이 안 들어왔어요 (눈만 있는 기본 얼굴이 나와요)" : "");
+  }
   if (_mode == SIM) Serial.println("[펫] SIM 모드: 보드에서는 바퀴와 서보가 움직이지 않아요. 실물로 움직이려면 REAL로 바꾸세요.");
   xTaskCreatePinnedToCore(serviceThunk, "pet", 6144, this, 1, nullptr, 0);
 }
