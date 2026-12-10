@@ -710,15 +710,19 @@ const fkey=(src,sp,name)=>`${src}|${sp||''}|${name}`;
 function setFace(src,sp,name,px){FACE_LIB.set(fkey(src,sp,name),{name,sp:sp||'',src,px,img:faceImg(px)})}
 // 이 동물 전용 → 모든 동물 공통 순서로, 내 그림이 팀 그림보다 먼저
 function findFace(name,sp){if(name==='__preview')return FACE_LIB.get(fkey('tmp','','__preview'));
-  for(const s of [sp,'']){for(const src of ['mine','team']){const f=FACE_LIB.get(fkey(src,s,name));if(f)return f}}return null}
-function facesPayload(){const m=new Map();for(const f of FACE_LIB.values()){if(f.src==='tmp')continue;const k=f.sp+'|'+f.name;if(!m.has(k)||f.src==='mine')m.set(k,f)}
+  for(const s of [sp,'']){for(const src of ['team','mine']){const f=FACE_LIB.get(fkey(src,s,name));if(f)return f}}return null}
+function facesPayload(){const m=new Map();for(const f of FACE_LIB.values()){if(f.src==='tmp')continue;const k=f.sp+'|'+f.name;if(!m.has(k)||f.src==='team')m.set(k,f)}
   return [...m.values()].map(f=>({name:f.name,species:f.sp,bits:b64e(pxToXbm(f.px))}))}
 function saveMine(){const o=[];for(const f of FACE_LIB.values())if(f.src==='mine')o.push({name:f.name,species:f.sp,bits:b64e(pxToXbm(f.px))});store.set('my-faces-v2',o)}
 function loadMine(){let o=store.get('my-faces-v2');
   if(!o){const old=store.get('my-faces')||{};o=Object.entries(old).map(([name,bits])=>({name,species:'',bits}))}
-  for(const f of o||[]){try{if(FACE_RE.test(f.name))setFace('mine',SPS.includes(f.species)?f.species:'',f.name,xbmToPx(b64d(f.bits)))}catch(e){}}}
+  for(const f of o||[]){try{if(FACE_RE.test(f.name)&&!isLocked(f.name,SPS.includes(f.species)?f.species:''))setFace('mine',SPS.includes(f.species)?f.species:'',f.name,xbmToPx(b64d(f.bits)))}catch(e){}}}
+const OFFICIAL_FACES='https://leehhmm.github.io/petstudio/faces/faces.json';   // 기본 표정의 원본 (어디서 접속해도 같은 표정)
+function isLocked(name,sp){return FACES.includes(name)||FACE_LIB.has(fkey('team',sp,name))||FACE_LIB.has(fkey('team','',name))}
 async function loadTeamFaces(){
-  try{const r=await fetch('faces/faces.json',{cache:'no-cache'});if(r.ok){const list=await r.json();
+  let list=null;
+  for(const u of [OFFICIAL_FACES,'faces/faces.json']){try{const r=await fetch(u,{cache:'no-cache'});if(r.ok){list=await r.json();break}}catch(e){}}
+  try{if(!list)throw new Error('인터넷 연결을 확인해 주세요');{
     for(const f of list){if(!f||!FACE_RE.test(f.name)){log(`팀 표정 이름을 쓸 수 없어요: ${f&&f.name}`,'er');continue}
       setFace('team',SPS.includes(f.species)?f.species:'',f.name,rowsToPx(f.rows))}}}catch(e){log('팀 표정(faces/faces.json)을 불러오지 못했어요: '+(e.message||e),'er')}
   loadMine();renderFaceLists();
@@ -756,16 +760,17 @@ function nameProblem(n,sp){
 }
 $('feSave').onclick=()=>{const n=$('feName').value.trim(),sp=$('feSp').value;const pr=nameProblem(n,sp);if(pr){feMsg(pr,true);return}
   if(!fePx.some(v=>v)){feMsg('아직 아무것도 안 그렸어요.',true);return}
-  const mk=fkey('mine',sp,n),had=FACE_LIB.has(mk)?'내 표정':FACE_LIB.has(fkey('team',sp,n))?'팀 표정':'';
-  if(had&&mk!==feEditKey&&!confirm(`${spKo(sp)}의 '${n}' 표정이 이미 ${had}에 있어요.\n지금 그린 그림으로 바꿀까요?`)){feMsg('저장하지 않았어요. 이름을 바꾸면 새 표정으로 저장돼요.');return}
-  const over=FACE_LIB.has(fkey('team',sp,n));setFace('mine',sp,n,fePx.slice());feEditKey=fkey('mine',sp,n);saveMine();renderFaceLists();
-  feMsg(`${spKo(sp)}의 '${n}' 표정을 저장했어요.`+(over?' 팀 표정 대신 이 그림이 쓰여요.':'')+(FACES.includes(n)?' 이 동물이 '+n+' 표정일 때 이 그림이 나와요.':` 코드에서 pet.face("${n}"); 로 써요.`));toast('표정을 저장했어요')};
+  if(isLocked(n,sp)){feMsg(`'${n}'은(는) 기본 표정이라 바꿀 수 없어요. 다른 이름으로 저장하면 새 표정으로 추가돼요.`,true);return}
+  const mk=fkey('mine',sp,n);
+  if(FACE_LIB.has(mk)&&mk!==feEditKey&&!confirm(`${spKo(sp)}의 '${n}' 표정이 이미 내 표정에 있어요.\n지금 그린 그림으로 바꿀까요?`)){feMsg('저장하지 않았어요. 이름을 바꾸면 새 표정으로 저장돼요.');return}
+  setFace('mine',sp,n,fePx.slice());feEditKey=mk;saveMine();renderFaceLists();
+  feMsg(`${spKo(sp)}의 '${n}' 표정을 저장했어요. 코드에서 pet.face("${n}"); 로 써요.`);toast('표정을 저장했어요')};
 $('feTry').onclick=()=>{FACE_LIB.set(fkey('tmp','','__preview'),{name:'__preview',sp:'',src:'tmp',px:fePx.slice(),img:faceImg(fePx)});
   const sp=$('feSp').value;if(sp)S.species=sp;S.face='__preview';document.querySelector('[data-pane="pPet"]').click();toast('가상 펫 얼굴에 보여 줘요')};
-function feLoad(name,sp){const f=FACE_LIB.get(fkey('mine',sp,name))||FACE_LIB.get(fkey('team',sp,name));
-  fePx=f?f.px.slice():new Uint8Array(FW*FH);feUndo=[];feEditKey=f&&f.src==='mine'?fkey('mine',sp,name):'';$('feName').value=name;$('feSp').value=sp;feRender();
-  feMsg(f?(f.src==='mine'?`${spKo(sp)}의 '${name}'을(를) 고치는 중이에요. 저장하면 덮어써요.`:`팀이 그린 ${spKo(sp)}의 '${name}'을(를) 불러왔어요. 고쳐서 저장하면 내 표정으로 저장돼요.`)
-    :`${spKo(sp)}의 '${name}' 표정을 새로 그려요. 다 그리면 저장을 눌러요.`);feCv.scrollIntoView({block:'nearest'})}
+function feLoad(name,sp){const f=FACE_LIB.get(fkey('team',sp,name))||FACE_LIB.get(fkey('mine',sp,name));
+  fePx=f?f.px.slice():new Uint8Array(FW*FH);feUndo=[];feEditKey=f&&f.src==='mine'?fkey('mine',sp,name):'';$('feName').value=isLocked(name,sp)?'':name;$('feSp').value=sp;feRender();
+  feMsg(isLocked(name,sp)?`${spKo(sp)}의 '${name}'은(는) 기본 표정이라 바꿀 수 없어요. 이 그림을 바탕으로 고친 뒤 새 이름을 적어 저장하면 새 표정으로 추가돼요.`
+    :f?`${spKo(sp)}의 '${name}'을(를) 고치는 중이에요. 저장하면 덮어써요.`:`${spKo(sp)}의 '${name}' 표정을 새로 그려요. 다 그리면 저장을 눌러요.`);feCv.scrollIntoView({block:'nearest'})}
 /* 기본 표정 임시 얼굴 (그림이 없을 때) */
 const BASE_FACE={};
 function baseFace(n){if(BASE_FACE[n])return BASE_FACE[n];const c=document.createElement('canvas');c.width=FW;c.height=FH;const g=c.getContext('2d');
@@ -778,10 +783,10 @@ function renderFaceLists(){
   SPS.forEach(sp=>t.appendChild(Object.assign(document.createElement('div'),{className:'fth',textContent:SPEC_KO[sp]})));
   let done=0;
   FACES.forEach(n=>{t.appendChild(Object.assign(document.createElement('div'),{className:'ftn',textContent:n}));
-    SPS.forEach(sp=>{const mine=FACE_LIB.get(fkey('mine',sp,n)),team=FACE_LIB.get(fkey('team',sp,n)),f=mine||team;if(f)done++;
+    SPS.forEach(sp=>{const mine=FACE_LIB.get(fkey('mine',sp,n)),team=FACE_LIB.get(fkey('team',sp,n)),f=team||mine;if(f)done++;
       const b=document.createElement('button');b.className='ftc'+(f?'':' empty');b.title=`${SPEC_KO[sp]} · ${n} ${f?'고치기':'그리기'}`;
       b.appendChild(thumb(f?f.img:baseFace(n).img,!f));
-      b.appendChild(Object.assign(document.createElement('span'),{textContent:mine?'내 그림':team?'팀 그림':'아직 없음'}));
+      b.appendChild(Object.assign(document.createElement('span'),{textContent:team?'기본 (고정)':mine?'내 그림':'아직 없음'}));
       b.onclick=()=>feLoad(n,sp);t.appendChild(b)})});
   $('feProgress').textContent=`${done} / ${FACES.length*SPS.length}칸 그림`;
   // 추가 표정 (기본 표정 이름이 아닌 것) + 모든 동물 공통 기본 표정
@@ -790,16 +795,16 @@ function renderFaceLists(){
   if(!list.length){el.innerHTML='<p class="fempty">아직 없어요. 위 그림판에서 새 이름으로 그려 보세요 (예: 윙크, 하품).</p>'}
   list.forEach(f=>{const d=document.createElement('div');d.className='fcard';
     const nm=document.createElement('div');nm.className='nm';nm.textContent=f.name;
-    const tag=document.createElement('div');tag.className='ftag';tag.textContent=`${spKo(f.sp)} · ${f.src==='mine'?'내 그림':'팀 그림'}`;
+    const tag=document.createElement('div');tag.className='ftag';tag.textContent=`${spKo(f.sp)} · ${f.src==='mine'?'내 그림':'기본 (고정)'}`;
     const a=document.createElement('div');a.className='acts';const B=(tx,fn)=>{const bt=document.createElement('button');bt.className='mini';bt.textContent=tx;bt.onclick=fn;a.appendChild(bt)};
     B('보기',()=>{if(f.sp)S.species=f.sp;S.face=f.name;document.querySelector('[data-pane="pPet"]').click()});
     B('코드에 넣기',()=>{insertAtCursor(`pet.face("${f.name}");`);toast('코드에 넣었어요')});
-    B(f.src==='mine'?'고치기':'불러와 고치기',()=>feLoad(f.name,f.sp));
+    B(f.src==='mine'?'고치기':'바탕으로 새로 그리기',()=>feLoad(f.name,f.sp));
     if(f.src==='mine')B('지우기',()=>{if(!confirm(`${spKo(f.sp)}의 '${f.name}' 표정을 지울까요?`))return;FACE_LIB.delete(fkey('mine',f.sp,f.name));saveMine();renderFaceLists()});
     d.append(thumb(f.img),nm,tag,a);el.appendChild(d)});
 }
 /* 팀 표정 파일 만들기: 지금 팀 표정 + 내 표정(같은 칸이면 내 그림) → faces.json */
-$('feExport').onclick=()=>{const m=new Map();for(const f of FACE_LIB.values()){if(f.src==='tmp')continue;const k=f.sp+'|'+f.name;if(!m.has(k)||f.src==='mine')m.set(k,f)}
+$('feExport').onclick=()=>{const m=new Map();for(const f of FACE_LIB.values()){if(f.src==='tmp')continue;const k=f.sp+'|'+f.name;if(!m.has(k)||f.src==='team')m.set(k,f)}
   const out=[...m.values()].sort((a,b)=>(a.sp+a.name).localeCompare(b.sp+b.name)).map(f=>({name:f.name,species:f.sp,rows:pxToRows(f.px)}));
   const u=URL.createObjectURL(new Blob([JSON.stringify(out,null,1)+'\n'],{type:'application/json'}));const l=document.createElement('a');l.href=u;l.download='faces.json';l.click();setTimeout(()=>URL.revokeObjectURL(u),1000);
   feMsg(`팀 표정 ${out.length}개를 faces.json으로 받았어요. GitHub 저장소의 server/public/faces/faces.json을 이 파일로 바꿔 올리면 모두에게 보여요.`)};
