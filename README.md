@@ -122,12 +122,12 @@ HuskyLens 태그 인식 모드는 **학습한 순서대로 번호(ID)**를 붙�
 | 왼쪽 바퀴 (DRV8833 M1) | IO26, IO27 | 보드 안에서 연결 · M1 단자 |
 | 오른쪽 바퀴 (DRV8833 M2) | IO4, IO18 | 보드 안에서 연결 · M2 단자 |
 | 2.42" OLED SSD1309 | SDA 21 / SCL 22 | OLED PIN 헤더 |
-| OLED RES (리셋) | IO25 | DIGITAL 헤더 25 |
-| HuskyLens (UART 9600) | IO13 ← T(초록) / IO14 → R(파랑) | IO13, IO14 |
-| 왼팔 서보 SG90 | IO5 | IO5 |
-| 오른팔 서보 SG90 | IO15 | IO15 |
-| 꼬리 서보 SG90 | IO33 | DIGITAL 헤더 33 |
-| 머리 압력센서 FSR (+10kΩ) | IO36 | ANALOG 헤더 36 (입력 전용) |
+| OLED RES (리셋) | 3.3V에 바로 연결 | - |
+| HuskyLens (UART 9600) | IO5 ← T(초록) / IO15 → R(파랑) | IO5, IO15 |
+| 왼팔 서보 SG90 | IO14 | IO14 |
+| 오른팔 서보 SG90 | IO25 | IO25 |
+| 꼬리 서보 SG90 | IO13 | IO13 |
+| 머리 압력센서 FSR (+10kΩ) | IO33 | IO33 (아날로그) |
 | 밴드 MPU6050 | SDA 19 / SCL 23 | 밴드 보드 DIGITAL 헤더 19, 23 |
 | 밴드 OLED (SSD1306 128x64) | SDA 21 / SCL 22 | 밴드 보드 OLED PIN 헤더 (기울이는 방향 화살표) |
 | 밴드 문양 보관함 리드 스위치 | IO13 (INPUT_PULLUP) | 밴드 보드 DIGITAL 헤더 13 |

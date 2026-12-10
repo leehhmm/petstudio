@@ -110,7 +110,7 @@ void Pet::begin() {
   Serial2.begin(9600, SERIAL_8N1, PET_PIN_HL_RX, PET_PIN_HL_TX);
   for (int i = 0; i < 5 && !huskyOk; i++) { huskyOk = husky.begin(Serial2); if (!huskyOk) delay(100); }
   if (huskyOk) husky.writeAlgorithm(ALGORITHM_TAG_RECOGNITION);
-  else Serial.println("[펫] HuskyLens를 찾지 못했어요. T(초록)선은 13번, R(파랑)선은 14번에 연결됐는지 (안 되면 두 선을 바꿔 꽂아 보세요), HuskyLens 설정이 UART 9600인지 확인하세요.");
+  else Serial.printf("[펫] HuskyLens를 찾지 못했어요. T(초록)선은 %d번, R(파랑)선은 %d번에 연결됐는지 (안 되면 두 선을 바꿔 꽂아 보세요), HuskyLens 설정이 UART 9600인지 확인하세요.\n", PET_PIN_HL_RX, PET_PIN_HL_TX);
   // ESP-NOW
   WiFi.mode(WIFI_STA);
   WiFi.setSleep(false);  // 무선 절전을 꺼서 밴드 신호를 놓치지 않게
