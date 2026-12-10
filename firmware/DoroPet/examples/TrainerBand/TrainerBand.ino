@@ -113,9 +113,8 @@ void drawTurn(bool right) {  // 빙글 도는 굵은 화살표
 void drawBand(int d, float power, bool petOn) {
   oled.clearBuffer();
   switch (d) {
-    // 밴드에 단 방향 때문에 화면의 위쪽이 손목 뒤쪽을 향해요: 앞으로는 아래 화살표, 뒤로는 위 화살표로 그려요
-    case FWD:  oled.drawTriangle(32, 62, 10, 36, 54, 36); oled.drawBox(24, 4, 17, 32); break;
-    case BACK: oled.drawTriangle(32, 2, 10, 28, 54, 28); oled.drawBox(24, 28, 17, 32); break;
+    case FWD:  oled.drawTriangle(32, 2, 10, 28, 54, 28); oled.drawBox(24, 28, 17, 32); break;
+    case BACK: oled.drawTriangle(32, 62, 10, 36, 54, 36); oled.drawBox(24, 4, 17, 32); break;
     case TURN_L: drawTurn(false); break;
     case TURN_R: drawTurn(true); break;
     default: oled.drawRBox(18, 18, 28, 28, 5); break;  // 멈춤
@@ -236,7 +235,9 @@ void loop() {
   if (oledOk && now - lastOled >= 100) {
     lastOled = now;
     float power;
-    int d = dirOf(pitchF, rollF, power);
+    // 실물 키트는 밴드 앞뒤 기울기 부호가 반대로 나와서 (펫은 모터 배선으로 맞춰 둠) 화면에서는 뒤집어서 판단해요
+    // 앞으로 기울이면 '앞으로', 뒤로 기울이면 '뒤로'가 나와요. 반대로 나오면 -pitchF 를 pitchF 로 바꿔요
+    int d = dirOf(-pitchF, rollF, power);
     drawBand(d, power, millis() - petSeen < 1000);
   }
   // 5초마다 밴드 상태를 시리얼에 알려 줘요
