@@ -86,8 +86,13 @@ void mpuRead(float& pitch, float& roll) {
 
 // ---------- 밴드 OLED: 펫이 움직일 방향 화살표 ----------
 // 펫 라이브러리 drive()와 똑같이 판단해요: 앞뒤 기울기 = 직진·후진, 좌우 기울기 = 제자리 회전 (더 많이 기울인 쪽 하나만)
-enum Dir { STOP, FWD, BACK, TURN_L, TURN_R };
-Dir dirOf(float pitch, float roll, float& power) {
+// (방향 번호를 int로 써요: 아두이노가 함수 선언을 맨 위로 올릴 때 새 타입 이름을 못 찾는 문제를 피하려고)
+#define STOP 0
+#define FWD 1
+#define BACK 2
+#define TURN_L 3
+#define TURN_R 4
+int dirOf(float pitch, float roll, float& power) {
   float f = fabsf(pitch) < DEAD_ZONE ? 0 : constrain(pitch / 45.0f, -1.0f, 1.0f);
   float t = fabsf(roll) < DEAD_ZONE ? 0 : constrain(roll / 45.0f, -1.0f, 1.0f);
   if (f == 0 && t == 0) { power = 0; return STOP; }
@@ -104,7 +109,7 @@ void drawTurn(bool right) {  // 빙글 도는 굵은 화살표
   else oled.drawTriangle(33, 7, 33, 29, 19, 18);
 }
 
-void drawBand(Dir d, float power, bool petOn) {
+void drawBand(int d, float power, bool petOn) {
   oled.clearBuffer();
   switch (d) {
     case FWD:  oled.drawTriangle(32, 2, 10, 28, 54, 28); oled.drawBox(24, 28, 17, 32); break;
@@ -229,7 +234,7 @@ void loop() {
   if (oledOk && now - lastOled >= 100) {
     lastOled = now;
     float power;
-    Dir d = dirOf(pitchF, rollF, power);
+    int d = dirOf(pitchF, rollF, power);
     drawBand(d, power, millis() - petSeen < 1000);
   }
   // 5초마다 밴드 상태를 시리얼에 알려 줘요
