@@ -15,6 +15,12 @@
 #ifndef PET_PIN_OLED_RST
 #define PET_PIN_OLED_RST -1
 #endif
+#ifndef PET_MAX_SPEED
+#define PET_MAX_SPEED 200   // 바퀴 최고 출력 (255가 최대). 배터리가 약하면 낮춰요
+#endif
+#ifndef PET_RAMP_STEP
+#define PET_RAMP_STEP 12    // 20ms마다 올리는 양 (작을수록 부드럽게 출발, 0→200까지 약 0.35초)
+#endif
 #ifndef PET_RADIO_CHANNEL
 #define PET_RADIO_CHANNEL 1
 #endif
@@ -158,12 +164,25 @@ void Pet::motor(int a, int b, int v) {
   if (v >= 0) { ledcWrite(a, v); ledcWrite(b, 0); }
   else { ledcWrite(a, 0); ledcWrite(b, -v); }
 }
+// 바퀴는 목표 속도만 정하고, 실제 모터 출력은 백그라운드에서 조금씩 올려요 (소프트 스타트)
+// 모터가 갑자기 켜지면 전류가 확 몰려서 전압이 떨어지고 보드가 꺼졌다 켜질 수 있거든요
+static volatile int gTgtL = 0, gTgtR = 0;
+static int gCurL = 0, gCurR = 0;
 void Pet::setWheels(int l, int r) {
   ensure();
-  _wheelL = constrain(l, -255, 255) * 100 / 255;
-  _wheelR = constrain(r, -255, 255) * 100 / 255;
-  motor(PET_PIN_M1A, PET_PIN_M1B, PET_MOTOR_L_REVERSE ? -l : l);
-  motor(PET_PIN_M2A, PET_PIN_M2B, PET_MOTOR_R_REVERSE ? -r : r);
+  l = constrain(l, -255, 255) * PET_MAX_SPEED / 255;
+  r = constrain(r, -255, 255) * PET_MAX_SPEED / 255;
+  _wheelL = l * 100 / 255;
+  _wheelR = r * 100 / 255;
+  gTgtL = l; gTgtR = r;
+}
+static int stepToward(int cur, int tgt) {
+  if (tgt == 0 || (cur > 0) != (tgt > 0)) {  // 멈추거나 방향을 바꿀 때는 먼저 빠르게 줄여요
+    if (abs(cur) <= PET_RAMP_STEP * 2) return (tgt == 0) ? 0 : (tgt > 0 ? min(tgt, PET_RAMP_STEP) : max(tgt, -PET_RAMP_STEP));
+    return cur > 0 ? cur - PET_RAMP_STEP * 2 : cur + PET_RAMP_STEP * 2;
+  }
+  if (abs(tgt - cur) <= PET_RAMP_STEP) return tgt;
+  return cur + (tgt > cur ? PET_RAMP_STEP : -PET_RAMP_STEP);
 }
 void Pet::servoDeg(int pin, int deg) {
   if (_mode == SIM) return;
@@ -272,6 +291,10 @@ void Pet::serviceTask() {
   for (;;) {
     uint32_t now = millis();
     _pressure = analogRead(PET_PIN_FSR);
+    // 바퀴 소프트 스타트
+    int nl = stepToward(gCurL, gTgtL), nr = stepToward(gCurR, gTgtR);
+    if (nl != gCurL) { gCurL = nl; motor(PET_PIN_M1A, PET_PIN_M1B, PET_MOTOR_L_REVERSE ? -gCurL : gCurL); }
+    if (nr != gCurR) { gCurR = nr; motor(PET_PIN_M2A, PET_PIN_M2B, PET_MOTOR_R_REVERSE ? -gCurR : gCurR); }
     // 꼬리
     if (now < _wagUntil) servoDeg(PET_PIN_TAIL, 90 + (int)(40 * sin(now / 55.0)));
     else servoDeg(PET_PIN_TAIL, _sitting ? 60 : 90);
