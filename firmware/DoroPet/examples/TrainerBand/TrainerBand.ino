@@ -27,7 +27,7 @@
 
 // 밴드 OLED: 0.96인치 SSD1306 128x64 (I2C, 4핀) 기준.
 // 1.3인치(SH1106)면 아래 줄을 U8G2_SH1106_128X64_NONAME_F_HW_I2C 로 바꿔요
-U8G2_SSD1306_128X64_NONAME_F_HW_I2C oled(U8G2_R0, U8X8_PIN_NONE, OLED_SCL, OLED_SDA);
+U8G2_SSD1306_128X64_NONAME_F_HW_I2C oled(U8G2_R2, U8X8_PIN_NONE, OLED_SCL, OLED_SDA);  // R2 = 화면 180도 뒤집기 (밴드에 거꾸로 달려 있어서). 똑바로 보이면 R0
 // OLED와 MPU를 같은 핀에 꽂았으면 같은 I2C(Wire)를, 다른 핀이면 MPU는 두 번째 I2C(Wire1)를 써요
 TwoWire& mpuBus = (PIN_SDA == OLED_SDA && PIN_SCL == OLED_SCL) ? Wire : Wire1;
 bool oledOk = false;
