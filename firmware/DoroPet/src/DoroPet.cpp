@@ -1,4 +1,23 @@
 #include "DoroPet.h"
+// 예전 DoroPet.h(핀만 바꿔 둔 파일)를 그대로 써도 컴파일되게, 없는 설정은 기본값으로 채워요
+#ifndef PET_MOTOR_L_REVERSE
+#define PET_MOTOR_L_REVERSE 0
+#endif
+#ifndef PET_MOTOR_R_REVERSE
+#define PET_MOTOR_R_REVERSE 0
+#endif
+#ifndef PET_ARM_L_REVERSE
+#define PET_ARM_L_REVERSE 0
+#endif
+#ifndef PET_ARM_R_REVERSE
+#define PET_ARM_R_REVERSE 1
+#endif
+#ifndef PET_PIN_OLED_RST
+#define PET_PIN_OLED_RST -1
+#endif
+#ifndef PET_RADIO_CHANNEL
+#define PET_RADIO_CHANNEL 1
+#endif
 #include <Wire.h>
 #include <WiFi.h>
 #include <esp_now.h>
