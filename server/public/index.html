@@ -388,7 +388,7 @@ function compile(quiet){
   const src=ta.value;
   if(!quiet){out.innerHTML='';log('코드 검사 중...','mu')}
   const {js,petVars}=translate(src);
-  const decl=src.match(/\bPet\s+\w+\s*\(\s*(\w+)\s*(?:,\s*(\w+))?\s*\)/);
+  const decl=src.match(/\bPet\s+\w+\s*\(\s*(\w+)\s*(?:,\s*(\w+))?\s*(?:,\s*\w+)?\s*\)/);
   if(!petVars.length||!decl){
     // 펫 없이 일반 아두이노 코드 (부품 테스트 등): 가상 실행은 못 하고 실물 업로드만 해요
     if(!/\bvoid\s+setup\s*\(/.test(src)&&!/\bvoid\s+loop\s*\(/.test(src)){log("오류: 펫 객체가 없어요. 맨 위에 Pet pet(LION, SIM); 처럼 만들어 주세요.",'er');return null}
@@ -557,13 +557,13 @@ async function flash(b64,label,p){
   if(!p)return false;
   const {ESPLoader,Transport}=await import('./vendor/esptool.js');
   const bin=atob(b64);const term={clean(){},writeLine(s){if(/Chip is|Uploading|Hash of data|Leaving|Hard resetting|Connected/.test(s))log('  '+s,'mu')},write(){}};
-  // 빠른 속도(460800)로 먼저 해 보고, 보드·케이블이 못 따라오면 기본 속도(115200)로 다시 올려요
-  for(const baud of [460800,115200]){
+  // 기본 속도(115200)로 올려요 (빠른 속도는 이 보드에서 늘 끊겨서 뺐어요)
+  for(const baud of [115200]){
     const transport=new Transport(p,false);
     try{
-      log(baud===460800?`${label} 업로드 시작 · 보드와 연결 중... (안 되면 BOOT 버튼을 누른 채로 다시 시도)`:`  느린 속도(115200)로 다시 올려 볼게요. 1~2분 걸려요...`,'mu');
+      log(`${label} 업로드 시작 · 보드와 연결 중... 1~2분 걸려요 (안 되면 BOOT 버튼을 누른 채로 다시 시도)`,'mu');
       const loader=new ESPLoader({transport,baudrate:baud,romBaudrate:115200,terminal:term});
-      const chip=await loader.main();if(baud===460800)log('  보드 확인: '+chip,'mu');
+      const chip=await loader.main();log('  보드 확인: '+chip,'mu');
       let lastPct=-10;
       await loader.writeFlash({fileArray:[{data:bin,address:0}],flashSize:'keep',flashMode:'keep',flashFreq:'keep',eraseAll:false,compress:true,
         reportProgress:(i,w,t)=>{const pct=Math.floor(w/t*100);if(pct>=lastPct+20){lastPct=pct;log(`  기록 ${pct}%`,'mu')}}});
@@ -571,7 +571,6 @@ async function flash(b64,label,p){
       log(`${label} 업로드 완료! 보드가 다시 시작해요.`,'ok');return true;
     }catch(e){
       try{await transport.disconnect()}catch(_){}
-      if(baud===460800){log('  빠른 속도 업로드가 끊겼어요: '+(e.message||e),'mu');await new Promise(r=>setTimeout(r,800));continue}
       log('업로드 실패: '+(e.message||e),'er');log('  USB 케이블을 다른 것(데이터용)으로 바꾸거나, 보드의 BOOT 버튼을 누른 채로 다시 업로드해 보세요.','mu');return false;
     }
   }
