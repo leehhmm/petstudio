@@ -58,7 +58,7 @@ function run(cmd, args, timeout) {
 function prepare(code) {
   let offset = 0;
   // 펫(Pet)이나 밴드(band)를 쓰는 코드에만 라이브러리를 붙여요. 부품 테스트 같은 일반 아두이노 코드는 그대로 컴파일해요
-  const usesPet = /\bPet\s+\w+\s*\(/.test(code) || /\bband\s*\./.test(code) || /\bPetFaceReg\b/.test(code);
+  const usesPet = /\bPet\s+\w+\s*\(/.test(code.replace(/\/\/[^\n]*/g, '').replace(/\/\*[\s\S]*?\*\//g, '')) || /\bband\s*\./.test(code) || /\bPetFaceReg\b/.test(code);
   if (usesPet && !/#include\s*[<"]DoroPet\.h[>"]/.test(code)) { code = '#include <DoroPet.h>\n' + code; offset = 1; }
   if (!/\bvoid\s+setup\s*\(\s*\)/.test(code)) code += '\nvoid setup() {}\n';
   if (!/\bvoid\s+loop\s*\(\s*\)/.test(code)) code += '\nvoid loop() {}\n';
@@ -72,7 +72,10 @@ function prepare(code) {
 const BUILTIN_FACES = ['normal', 'happy', 'sad', 'surprised', 'sleepy', 'love', 'angry'];
 const SPECIES = ['PENGUIN', 'MONKEY', 'LION'];
 const FACE_NAME = /^[a-z0-9_가-힣]{1,16}$/;
+// 주석을 빈칸으로 (주석 속 'Pet pet(LION...)'을 진짜 선언으로 착각하지 않게)
+const noCmt = (c) => c.replace(/\/\*[\s\S]*?\*\//g, (m) => m.replace(/[^\n]/g, ' ')).replace(/\/\/[^\n]*/g, (m) => ' '.repeat(m.length));
 function facesCode(code, faces) {
+  code = noCmt(code);
   if (!Array.isArray(faces) || !/\bPet\s+\w+\s*\(/.test(code)) return '';
   const m = code.match(/\bPet\s+\w+\s*\(\s*(PENGUIN|MONKEY|LION)/);
   const species = m ? m[1] : 'LION';

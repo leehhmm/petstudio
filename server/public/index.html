@@ -364,6 +364,12 @@ $('conClear').onclick=()=>{(out.hidden?ser:out).innerHTML='';serLine=null};
 
 /* ---------- 번역(아두이노 → 가상 실행) ---------- */
 const T='(?:(?:unsigned|signed|const|static)\\s+)*(?:void|int|float|double|long|short|bool|boolean|String|char|byte|word|size_t|u?int(?:8|16|32)_t)';
+// 주석과 글자("...")를 같은 길이의 빈칸으로 바꿔요 (주석 속 'Pet pet(LION...)'을 진짜 코드로 착각하지 않게)
+function noCmt(src){return src.replace(/\/\*[\s\S]*?\*\//g,m=>m.replace(/[^\n]/g,' ')).replace(/\/\/[^\n]*/g,m=>' '.repeat(m.length))}
+const PET_DECL=/\bPet\s+(\w+)\s*\(\s*(\w+)\s*(?:,\s*(\w+))?\s*(?:,\s*(\w+))?\s*\)/;
+function petDecl(src){const m=PET_DECL.exec(noCmt(src));return m?{i:m.index,n:m[0].length,v:m[1],sp:m[2],mode:m[3],kit:m[4]}:null}
+function setPetDecl(ch){const d=petDecl(ta.value);if(!d)return false;const sp=ch.sp||d.sp,mo=ch.mode||d.mode;
+  const t=`Pet ${d.v}(${sp}${mo?', '+mo:''}${d.kit?', '+d.kit:''})`;setCode(ta.value.slice(0,d.i)+t+ta.value.slice(d.i+d.n));return true}
 function translate(src){
   let s=src;const petVars=[],fns=[];
   s=s.replace(/^[ \t]*#include[^\n]*$/gm,'');
@@ -388,7 +394,7 @@ function compile(quiet){
   const src=ta.value;
   if(!quiet){out.innerHTML='';log('코드 검사 중...','mu')}
   const {js,petVars}=translate(src);
-  const decl=src.match(/\bPet\s+\w+\s*\(\s*(\w+)\s*(?:,\s*(\w+))?\s*(?:,\s*\w+)?\s*\)/);
+  const decl=noCmt(src).match(/\bPet\s+\w+\s*\(\s*(\w+)\s*(?:,\s*(\w+))?\s*(?:,\s*\w+)?\s*\)/);
   if(!petVars.length||!decl){
     // 펫 없이 일반 아두이노 코드 (부품 테스트 등): 가상 실행은 못 하고 실물 업로드만 해요
     if(!/\bvoid\s+setup\s*\(/.test(src)&&!/\bvoid\s+loop\s*\(/.test(src)){log("오류: 펫 객체가 없어요. 맨 위에 Pet pet(LION, SIM); 처럼 만들어 주세요.",'er');return null}
@@ -506,17 +512,16 @@ if(running&&!silent)serWrite('— 정지 —',1);running=false;runTok++;wheels(0
 function setRunUI(on){$('runBtn').disabled=on||mode()==='REAL';$('stopBtn').disabled=!on;updStatus()}
 
 /* ---------- 툴바 ---------- */
-const mode=()=>{const m=ta.value.match(/\bPet\s+\w+\s*\(\s*\w+\s*,\s*(\w+)\s*\)/);return m?m[1]:'SIM'};
+const mode=()=>{const d=petDecl(ta.value);return d&&d.mode?d.mode:'SIM'};
 function setMode(m){
-  const re=/(\bPet\s+\w+\s*\(\s*\w+\s*)(?:,\s*\w+\s*)?\)/;
-  if(!re.test(ta.value)){toast('코드에 Pet 선언이 없어요');return}
-  setCode(ta.value.replace(re,`$1, ${m})`));syncModeUI();
+  if(!setPetDecl({mode:m})){toast('코드에 Pet 선언이 없어요');return}
+  syncModeUI();
   log(`모드 변경: Pet 선언의 단어 하나를 ${m}(으)로 바꿨어요. 같은 코드가 ${m==='SIM'?'가상 펫':'실물 펫'}을 움직여요.`,'ok');
 }
 function syncModeUI(){const m=mode();$('mSim').classList.toggle('on',m==='SIM');$('mReal').classList.toggle('on',m==='REAL');if(!running)$('runBtn').disabled=m==='REAL'}
-function syncSpeciesFromCode(){const m=ta.value.match(/\bPet\s+\w+\s*\(\s*(PENGUIN|MONKEY|LION)/);if(m){S.species=m[1];$('species').value=m[1]}syncModeUI()}
+function syncSpeciesFromCode(){const d=petDecl(ta.value);if(d&&SPEC_KO[d.sp]){S.species=d.sp;$('species').value=d.sp}syncModeUI()}
 $('mSim').onclick=()=>{stop(true);setMode('SIM')};$('mReal').onclick=()=>{stop(true);setMode('REAL')};
-$('species').onchange=e=>{const v=e.target.value;S.species=v;const re=/(\bPet\s+\w+\s*\(\s*)(PENGUIN|MONKEY|LION)/;if(re.test(ta.value))setCode(ta.value.replace(re,`$1${v}`))};
+$('species').onchange=e=>{const v=e.target.value;S.species=v;setPetDecl({sp:v})};
 $('runBtn').onclick=run;$('stopBtn').onclick=()=>stop();
 /* ---------- 서버 컴파일 · USB 업로드 · 시리얼 ---------- */
 let serverOk=false,port=null,serialReader=null,busyUp=false;
