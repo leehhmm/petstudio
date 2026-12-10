@@ -14,7 +14,7 @@
 #define PET_PIN_SDA 21   // OLED 핀 헤더 SDA (2.42" OLED SSD1309)
 #define PET_PIN_SCL 22   // OLED 핀 헤더 SCL
 #ifndef PET_PIN_OLED_RST
-#define PET_PIN_OLED_RST 25  // OLED RES 핀 (켤 때마다 리셋 신호를 줘요, -1 = 연결 안 함)
+#define PET_PIN_OLED_RST -1  // OLED RES는 3.3V에 바로 연결 (핀을 쓰려면 그 번호를 적어요)
 #endif
 #define PET_PIN_HL_RX 13 // ESP32가 받는 핀 <- HuskyLens T(초록)
 #define PET_PIN_HL_TX 14 // ESP32가 보내는 핀 -> HuskyLens R(파랑)
@@ -72,7 +72,16 @@ struct __attribute__((packed)) DoroPacket {
   uint8_t flags;    // bit0: 펫이 이름을 기다리는 중
   int8_t wheelL;    // 펫이 지금 돌리는 왼쪽 바퀴 (-100~100), 화면 속 펫이 따라 움직여요
   int8_t wheelR;    // 오른쪽 바퀴
+  // ↓ 디지털 트윈: 화면 속 펫이 실물 펫과 똑같이 보이게 하는 값
+  uint8_t species;  // 0 펭귄, 1 원숭이, 2 사자
+  uint8_t armL;     // 왼팔 각도 (0~180)
+  uint8_t armR;     // 오른팔 각도
+  uint8_t pose;     // bit0: 꼬리 흔드는 중, bit1: 앉아 있음
+  char faceName[20];// 직접 그린 표정 이름 (기본 표정이면 빈 칸)
 };
+#ifndef PET_SERIAL_TWIN
+#define PET_SERIAL_TWIN 1  // 1이면 USB 시리얼로도 펫 상태(@T,...)를 보내요. 펫 공작소가 읽고 화면에서는 숨겨요
+#endif
 
 // 웹페이지 -> 밴드 -> 펫 이름 전달
 struct __attribute__((packed)) DoroName {

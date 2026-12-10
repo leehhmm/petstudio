@@ -206,13 +206,17 @@ void loop() {
   }
   if (bleOn && now - lastBle >= 50) {
     lastBle = now;
-    char line[96];
-    // pitch,roll,뚜껑,카드,압력,기분,배고픔,표정,이름대기
-    // 펫 신호가 1초 넘게 없으면 바퀴 값은 0으로 (화면 속 펫이 멈추게)
+    char line[160];
+    // pitch,roll,뚜껑,카드,압력,기분,배고픔,표정,이름대기,왼바퀴,오른바퀴,펫살아있음,동물,왼팔,오른팔,자세,그린표정이름
+    // 펫 신호가 1초 넘게 없으면 펫 값은 보내지 않아요 (화면 속 펫이 실물을 따라 하지 않게)
     bool petAlive = millis() - petSeen < 1000;
-    snprintf(line, sizeof(line), "%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d\n", (int)pitchF, (int)rollF, lid, petStatus.card,
+    char fname[21] = {0};
+    memcpy(fname, (const void*)petStatus.faceName, 20);
+    for (char* q = fname; *q; q++) if (*q == ',' || *q == '\n') *q = ' ';
+    snprintf(line, sizeof(line), "%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%s\n", (int)pitchF, (int)rollF, lid, petStatus.card,
              petStatus.pressure, petStatus.mood, petStatus.hunger, petStatus.face, petStatus.flags,
-             petAlive ? petStatus.wheelL : 0, petAlive ? petStatus.wheelR : 0);
+             petAlive ? petStatus.wheelL : 0, petAlive ? petStatus.wheelR : 0, petAlive ? 1 : 0,
+             petStatus.species, petStatus.armL, petStatus.armR, petStatus.pose, fname);
     // 블루투스 한 번에 20바이트까지만 확실히 가서, 줄을 20바이트씩 나눠 보내요 (페이지가 줄바꿈으로 다시 합쳐요)
     size_t n = strlen(line);
     for (size_t i = 0; i < n; i += 20) {

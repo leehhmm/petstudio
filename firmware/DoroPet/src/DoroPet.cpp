@@ -320,9 +320,26 @@ void Pet::sendStatus() {
   p.hunger = (uint8_t)_hunger;
   p.face = _face;
   p.flags = waitingName ? 1 : 0;
-  p.wheelL = _wheelL;
-  p.wheelR = _wheelR;
+  // SIM 모드에서는 실물 바퀴·서보가 안 움직이니까 0으로 알려요 (화면 속 펫도 실물처럼 가만히)
+  bool real = _mode == REAL;
+  p.wheelL = real ? _wheelL : 0;
+  p.wheelR = real ? _wheelR : 0;
+  p.species = (uint8_t)_species;
+  p.armL = real ? _armL : 0;
+  p.armR = real ? _armR : 0;
+  uint32_t now = millis();
+  p.pose = (real && now < _wagUntil ? 1 : 0) | (_sitting ? 2 : 0);
+  if (_face == FACE_CUSTOM && _customFace >= 0) strncpy(p.faceName, gFaceName[_customFace], sizeof(p.faceName) - 1);
   esp_now_send(BCAST, (uint8_t*)&p, sizeof(p));
+#if PET_SERIAL_TWIN
+  // USB로 연결돼 있으면 펫 공작소가 이 줄을 읽어 화면 속 펫을 맞춰요 (시리얼 창에는 안 보여요)
+  static uint32_t lastTwin = 0;
+  if (now - lastTwin >= 150) {
+    lastTwin = now;
+    Serial.printf("@T,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%s\n", p.species, p.wheelL, p.wheelR, p.face, p.mood, p.hunger,
+                  p.pressure, p.card, p.armL, p.armR, p.pose, p.faceName);
+  }
+#endif
 }
 
 // ---------- OLED 얼굴 ----------
