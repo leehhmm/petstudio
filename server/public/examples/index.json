@@ -1,8 +1,12 @@
 [
   {
-    "title": "밴드로 운전하고 카드에 반응하기",
-    "file": "band-drive-cards.ino",
+    "title": "중간발표 시연: 운전 + 표정 + 팔",
+    "file": "demo-midterm.ino",
     "default": true
+  },
+  {
+    "title": "밴드로 운전하고 카드에 반응하기",
+    "file": "band-drive-cards.ino"
   },
   {
     "title": "1주 · 펫 입양식",
