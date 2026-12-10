@@ -219,6 +219,7 @@ button.pill{cursor:pointer;font-family:inherit;color:inherit}
               <p class="note" style="margin:0">패드를 끌거나 방향키로 손목을 기울여요. 문양 보관함(카드함)을 열면 카드를 꺼내 펫에게 보여 줄 수 있어요.</p>
               <div class="row"><button class="mini" id="lidBtn">문양 보관함 열기 (Space)</button><button class="mini" id="patBtn">머리 쓰다듬기 (누르고 있기)</button></div>
               <div class="row" id="quickCards"></div>
+              <div class="row" id="cmdRow"><span class="note" style="margin:0">명령 보내기</span><button class="mini" data-cmd="raise">만세</button><button class="mini" data-cmd="hello">인사</button><button class="mini" data-cmd="dance">춤</button><button class="mini" data-cmd="spin">빙글</button></div>
             </div>
           </div>
         </div>
@@ -471,6 +472,7 @@ const pet={
     else if(food==='snack'){S.hunger=clamp(S.hunger-15,0,100);S.mood=clamp(S.mood+5,0,100);S.face='happy';await this.wag(1)}
     else{S.hunger=clamp(S.hunger-3,0,100);S.face='sad';await this.left(150);await this.right(300);await this.left(150)}},
   card(){if(S.cardFresh){S.cardFresh=false;return S.cardId}return 0},
+  command(){const c=simCmd;simCmd=0;return c},
   touched(){return S.pressure>300},
   pressure(){return Math.round(S.pressure)},
   mood(){return Math.round(S.mood)},
@@ -483,6 +485,14 @@ const Serial={begin(){},print(x){serWrite(String(x),0)},println(x=''){serWrite(S
 const t0=performance.now();
 const CONSTS={PENGUIN:'PENGUIN',MONKEY:'MONKEY',LION:'LION',SIM:'SIM',REAL:'REAL',HIGH:1,LOW:0,OUTPUT:1,INPUT:0};
 BASE_CARDS.forEach(c=>CONSTS[c[1]]=c[0]);
+Object.assign(CONSTS,{CMD_NONE:0,CMD_RAISE:1,CMD_HELLO:2,CMD_DANCE:3,CMD_SIT:4,CMD_SPIN:5});
+// 앱 명령 버튼: 가상 펫에게도, 실물 펫에게도 (밴드 블루투스 → 밴드 → 펫, 또는 USB 시리얼 → 펫)
+let simCmd=0;const CMD_NO={raise:1,hello:2,dance:3,sit:4,spin:5},CMD_KO={raise:'만세',hello:'인사',dance:'춤',sit:'앉아',spin:'빙글'};
+async function sendCmd(c){simCmd=CMD_NO[c]||0;let sent='';
+  if(B.real&&rxChar){try{await rxChar.writeValue(new TextEncoder().encode('CMD:'+c+'\n'));sent='밴드를 거쳐 실물 펫에게'}catch(e){log('명령 보내기 실패: '+e.message,'er')}}
+  if(!sent&&port&&port.writable){try{const w=port.writable.getWriter();await w.write(new TextEncoder().encode('@C,'+c+'\n'));w.releaseLock();sent='USB로 실물 펫에게'}catch(e){}}
+  log(`'${CMD_KO[c]}' 명령을 보냈어요${sent?' ('+sent+')':' (가상 펫)'}. 코드에서 pet.command()로 받아요.`,'ok')}
+document.querySelectorAll('[data-cmd]').forEach(b=>b.onclick=()=>sendCmd(b.dataset.cmd));
 const ENV={
   __pet(sp,mode){S.species=sp in SPEC_KO?sp:'LION';$('species').value=S.species;S.name=store.get('pet-name-'+S.species)||'';return pet},
   band,Serial,

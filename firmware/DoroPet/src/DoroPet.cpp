@@ -82,6 +82,7 @@ static void onRecv(const esp_now_recv_info_t* info, const uint8_t* data, int len
   if (data[1] == 1 && len != sizeof(DoroPacket)) { gRxBadSize++; return; }
   if (data[1] == 1) { DoroPacket p; memcpy(&p, data, sizeof(p)); gRxBand++; if (p.kit != Pet::instance->kit()) { gRxOtherKit++; gOtherKit = p.kit; } Pet::instance->onPacket(p); }
   else if (data[1] == 3 && len == sizeof(DoroName)) { DoroName n; memcpy(&n, data, sizeof(n)); Pet::instance->onName(n); }
+  else if (data[1] == 4 && len == sizeof(DoroName)) { DoroName n; memcpy(&n, data, sizeof(n)); Pet::instance->onCommand(n); }
 }
 
 static void serviceThunk(void* arg) { ((Pet*)arg)->serviceTask(); }
@@ -208,6 +209,31 @@ void Pet::right(int ms) { log("right"); setWheels(160, -160); delay(ms); stop();
 void Pet::spin(int n) { log("spin"); setWheels(220, -220); delay(1400 * n); stop(); }
 
 // ---------- 표현하기 ----------
+static uint8_t cmdOf(const char* s) {
+  if (!strcmp(s, "raise")) return CMD_RAISE;
+  if (!strcmp(s, "hello")) return CMD_HELLO;
+  if (!strcmp(s, "dance")) return CMD_DANCE;
+  if (!strcmp(s, "sit")) return CMD_SIT;
+  if (!strcmp(s, "spin")) return CMD_SPIN;
+  return CMD_NONE;
+}
+void Pet::onCommand(const DoroName& n) {
+  if (n.kit != _kit) return;
+  char buf[25]; memcpy(buf, n.name, 24); buf[24] = 0;
+  uint8_t c = cmdOf(buf);
+  if (c) pendingCmd = c;
+}
+int Pet::command() {
+  ensure();
+  // USB로 연결돼 있으면 펫 공작소가 시리얼로도 보내요: "@C,raise"
+  static String line;
+  while (Serial.available()) {
+    char ch = Serial.read();
+    if (ch == '\n') { line.trim(); if (line.startsWith("@C,")) { uint8_t c = cmdOf(line.substring(3).c_str()); if (c) pendingCmd = c; } line = ""; }
+    else if (line.length() < 40) line += ch;
+  }
+  uint8_t c = pendingCmd; pendingCmd = 0; return c;
+}
 void Pet::onName(const DoroName& n) {
   if (n.kit != _kit) return;
   char buf[25]; memcpy(buf, n.name, 24); buf[24] = 0;

@@ -48,10 +48,11 @@ class RxCb : public BLECharacteristicCallbacks {
   void onWrite(BLECharacteristic* c) override {
     String v = c->getValue();
     v.trim();
-    if (!v.startsWith("NAME:")) return;
+    bool isName = v.startsWith("NAME:"), isCmd = v.startsWith("CMD:");
+    if (!isName && !isCmd) return;
     DoroName n = {};
-    n.magic = 'D'; n.type = 3; n.kit = KIT_ID;
-    strncpy(n.name, v.substring(5).c_str(), sizeof(n.name) - 1);
+    n.magic = 'D'; n.type = isName ? 3 : 4; n.kit = KIT_ID;  // 3: 이름, 4: 앱 명령 (만세, 인사 ...)
+    strncpy(n.name, v.substring(isName ? 5 : 4).c_str(), sizeof(n.name) - 1);
     for (int i = 0; i < 3; i++) { esp_now_send(BCAST, (uint8_t*)&n, sizeof(n)); delay(20); }
     Serial.printf("[밴드] 펫 이름 전달: %s\n", n.name);
   }

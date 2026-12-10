@@ -44,6 +44,9 @@ enum PetCard {
   CARD_FISH = 10, CARD_BANANA = 11, CARD_MEAT = 12, CARD_SNACK = 13
 };
 
+// 펫 공작소(앱)의 명령 버튼으로 보내는 명령: 밴드 블루투스 → 밴드 → 펫
+enum PetCommand { CMD_NONE = 0, CMD_RAISE = 1, CMD_HELLO = 2, CMD_DANCE = 3, CMD_SIT = 4, CMD_SPIN = 5 };
+
 enum PetFace { FACE_NORMAL, FACE_HAPPY, FACE_SAD, FACE_SURPRISED, FACE_SLEEPY, FACE_LOVE, FACE_ANGRY, FACE_CUSTOM };
 
 // 펫 공작소 '표정 만들기'에서 그린 표정 (128x64 흑백 그림, XBM 형식 1024바이트)
@@ -138,6 +141,7 @@ class Pet {
 
   // 감지하기
   int card();
+  int command();  // 앱에서 보낸 명령 (CMD_RAISE 만세, CMD_HELLO 인사 ...). 한 번 읽으면 0으로 돌아가요
   bool touched();
   int pressure();
 
@@ -159,6 +163,8 @@ class Pet {
   volatile bool bandLid = false;
   volatile uint32_t bandSeen = 0;
   void onName(const DoroName& n);
+  void onCommand(const DoroName& n);
+  volatile uint8_t pendingCmd = 0;
   volatile bool waitingName = false;
 
  private:
