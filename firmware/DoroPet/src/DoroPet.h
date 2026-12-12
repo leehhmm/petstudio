@@ -28,8 +28,8 @@
 #define PET_MOTOR_L_REVERSE 0  // 왼쪽 바퀴 (M1)
 #define PET_MOTOR_R_REVERSE 0  // 오른쪽 바퀴 (M2)
 // 서보를 반대 방향으로 달았으면 1로 바꿔요 (오른팔은 보통 거울처럼 달아서 1)
-#define PET_ARM_L_REVERSE 0
-#define PET_ARM_R_REVERSE 1
+#define PET_ARM_L_REVERSE 1
+#define PET_ARM_R_REVERSE 0
 
 // 펫과 밴드가 같은 무선 채널을 써야 ESP-NOW로 통신돼요 (1~13, 두 보드가 같은 값)
 #define PET_RADIO_CHANNEL 1

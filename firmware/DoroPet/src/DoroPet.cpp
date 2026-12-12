@@ -10,7 +10,7 @@
 #define PET_ARM_L_REVERSE 0
 #endif
 #ifndef PET_ARM_R_REVERSE
-#define PET_ARM_R_REVERSE 1
+#define PET_ARM_R_REVERSE 0
 #endif
 #ifndef PET_PIN_OLED_RST
 #define PET_PIN_OLED_RST -1
