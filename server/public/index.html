@@ -12,14 +12,14 @@
    PICTURE: 오른쪽 2D 사파리 위에서 움직이는 내 펫(OLED 얼굴, 감정 빛).
    COLOUR and TYPE: 연두 바탕, 짙은 숲색 글자, 업로드는 진한 초록, 배고픔은 해바라기. Jua 제목, Noto Sans KR 본문, JetBrains Mono 코드.
    LAYOUT: 위 툴바, 왼쪽 코드+콘솔, 오른쪽 탭(가상 펫/센서 그래프/카드/함수). 좁으면 위아래로. */
-:root{color-scheme:light dark;
---bg:light-dark(#F3F8EA,#101712);--panel:light-dark(#FFFFFF,#18211A);--soft:light-dark(#EEF6E2,#1E2A20);
---ink:light-dark(#1F3524,#E4EFDF);--muted:light-dark(#5F6F5A,#9DB09A);--line:light-dark(#DCE8CF,#2B3A2E);
---lime:light-dark(#A8D86E,#7FB24A);--leaf:light-dark(#2F8A4A,#3FA35C);--leaf-ink:#FFFFFF;--sun:light-dark(#F2B833,#D9A22A);
---code-bg:light-dark(#FFFFFF,#141B16);--c-kw:light-dark(#1F5FBF,#7FB0FF);--c-fn:light-dark(#2D4FD6,#8FA8FF);--c-str:light-dark(#B23A2E,#F29080);
---c-num:light-dark(#7A3FC4,#C49AF2);--c-com:light-dark(#3E8A3A,#7CC27A);--c-const:light-dark(#B0461A,#F0A070);--c-type:light-dark(#0F7A6E,#5FD3C2);
---s1:light-dark(#2F6FC4,#5B8FE0);--s2:light-dark(#C26A12,#C97A22);--err:light-dark(#B3261E,#F2867E)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root{color-scheme:light;
+--bg:#F4EFE4;--panel:#FFFDF8;--soft:#F3ECDD;
+--ink:#2B2A24;--muted:#786F5E;--line:#E3D8C2;
+--lime:#E89B2C;--leaf:#1F6F66;--leaf-ink:#FFFFFF;--sun:#E89B2C;--sky:#4FA3D9;
+--code-bg:#FFFDF8;--c-kw:#1F5FBF;--c-fn:#2D4FD6;--c-str:#B23A2E;
+--c-num:#7A3FC4;--c-com:#3E7A6E;--c-const:#B0461A;--c-type:#0F7A6E;
+--s1:#2F6FC4;--s2:#C26A12;--err:#B3261E}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:light}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 'Noto Sans KR',system-ui,sans-serif;overflow-x:clip}
@@ -165,12 +165,61 @@ button.pill{cursor:pointer;font-family:inherit;color:inherit}
 .ftc.empty{border-style:dashed}
 .ftc:hover{border-color:var(--leaf)}
 .ftag{font-size:12px;color:var(--muted)}
+
+/* ---- 사파리의 밤: 낮은 한의 작업실, 밤은 CCTV ---- */
+.bar{background:#FFFDF8}
+.tonight{height:40px;border:1px solid #2A3550;background:#121B2E;color:#F2C46B;border-radius:12px;display:inline-flex;align-items:center;gap:8px;padding:0 12px;font:600 13.5px 'JetBrains Mono',monospace;white-space:nowrap}
+.tonight i{width:8px;height:8px;border-radius:50%;background:#F25C4E;box-shadow:0 0 8px #F25C4E}
+.bar .sep{display:none}
+.fig{background:#E9E2CF}
+.weeks{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.weeks button{height:32px;min-width:44px;border:1px solid var(--line);background:var(--panel);border-radius:9px;font:600 12.5px 'JetBrains Mono',monospace;color:var(--muted)}
+.weeks button.on{background:#121B2E;border-color:#121B2E;color:#F2C46B}
+.weeks button.lock{opacity:.35}
+.cctv{position:relative;border-radius:14px;overflow:hidden;border:1px solid #2A3550;background:#070C14;aspect-ratio:16/9;box-shadow:0 14px 30px rgb(18 27 46/.25)}
+.cctv svg{position:absolute;inset:0;width:100%;height:100%}
+.cctv::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgb(255 255 255/.035) 0 1px,transparent 1px 3px);pointer-events:none}
+.cctv .hud{position:absolute;left:14px;right:14px;top:10px;display:flex;justify-content:space-between;font:600 12.5px 'JetBrains Mono',monospace;color:#CFE3C8;text-shadow:0 0 6px rgb(0 0 0/.8)}
+.cctv .rec2{color:#F25C4E}
+.daynight button{font-family:"Noto Sans KR",sans-serif!important;font-weight:700}
+.daynight #mSim.on{background:#F2C46B;color:#3A2A06}
+.daynight #mReal.on{background:#121B2E;color:#F2C46B}
+.btn.primary.night{background:#121B2E;border-color:#121B2E;color:#F2C46B}
+.recs{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.recs .rec{border:1px solid var(--line);background:var(--panel);border-radius:12px;padding:6px;text-align:left;display:grid;gap:2px}
+.recs .rec.on{border-color:#121B2E;box-shadow:0 0 0 2px #121B2E}
+.recs .th{border-radius:8px;overflow:hidden;aspect-ratio:16/9}
+.recs .th svg{width:100%;height:100%;display:block}
+.recs .d{font:600 12px 'JetBrains Mono',monospace;color:#B8721A;margin-top:4px}
+.recs .c{font-size:13px;font-weight:700}
+.cctv .hud2{position:absolute;left:14px;bottom:10px;font:600 12px 'JetBrains Mono',monospace;color:#9FB2C8}
+.caption{margin:14px 2px 0;font:20px/1.45 Jua,sans-serif}
+.caption small{display:block;font:13.5px 'Noto Sans KR',sans-serif;color:var(--muted);margin-top:4px}
+.chain{display:flex;align-items:center;gap:8px;margin-top:12px;font-size:12.5px;color:var(--muted)}
+.chain b{width:12px;height:12px;border-radius:50%;display:inline-block}
+.mission{margin-top:14px;border:1px dashed #C9B98F;background:#FBF4E2;border-radius:14px;padding:12px 14px}
+.mission b{font:17px Jua,sans-serif}
+.mission p{margin:4px 0 0;font-size:13.5px;color:#5E5545}
+.logrow{display:grid;grid-template-columns:64px minmax(0,1fr);gap:12px;padding:12px 0;border-bottom:1px dashed var(--line)}
+.logrow .wk{font:600 12px 'JetBrains Mono',monospace;color:#B8721A}
+.logrow .wk span{display:block;color:var(--muted);font-weight:400;margin-top:2px}
+.logrow h4{margin:0 0 4px;font:17px Jua,sans-serif}
+.logrow p{margin:0;font-size:13.5px;color:#4A443A}
+.tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.tags span{font-size:12px;border:1px solid var(--line);border-radius:999px;padding:2px 9px;background:var(--soft)}
+.logform{display:grid;gap:8px;background:var(--soft);border:1px solid var(--line);border-radius:14px;padding:12px;margin-top:14px}
+.logform textarea{min-height:64px;border:1px solid var(--line);border-radius:10px;background:var(--panel);padding:8px 10px;font:14px 'Noto Sans KR',sans-serif;resize:vertical}
+.tcard{background:#EFE4C9;border-color:#D6C59D;box-shadow:0 2px 0 #C8B489}
+.tcard .id,.tcard .gp{color:#6B5E44!important}
+.tcard .nm{font:17px Jua,sans-serif;color:#2B2416!important}
+.tcard.mine{background:#FFF3D6;border-color:#E89B2C}
+.stats{grid-template-columns:minmax(0,1fr)!important}
 </style>
 </head>
 <body>
 <div class="app">
   <header class="bar">
-    <div class="brand"><svg viewBox="0 0 40 40" aria-hidden="true"><rect x="3" y="3" width="34" height="34" rx="8" fill="#2F6B35"/><rect x="8" y="8" width="24" height="24" fill="#F7FBEF"/><rect x="12" y="12" width="16" height="16" fill="#2F6B35"/><rect x="12" y="12" width="4" height="4" fill="#F7FBEF"/><rect x="20" y="16" width="4" height="4" fill="#F7FBEF"/><rect x="12" y="24" width="4" height="4" fill="#F7FBEF"/><rect x="24" y="24" width="4" height="4" fill="#F7FBEF"/></svg>펫 공작소</div>
+    <div class="brand"><svg viewBox="0 0 40 40" aria-hidden="true"><rect x="3" y="3" width="34" height="34" rx="8" fill="#1F6F66"/><rect x="8" y="8" width="24" height="24" fill="#FFFDF8"/><rect x="12" y="12" width="16" height="16" fill="#1F6F66"/><rect x="12" y="12" width="4" height="4" fill="#F7FBEF"/><rect x="20" y="16" width="4" height="4" fill="#F7FBEF"/><rect x="12" y="24" width="4" height="4" fill="#F7FBEF"/><rect x="24" y="24" width="4" height="4" fill="#F7FBEF"/></svg>펫 공작소</div>
     <div class="menu" id="mFile"><button class="btn" data-menu="mFile">파일 ▾</button>
       <div class="menu-list"><button id="fNew">새 스케치</button><button id="fSave">브라우저에 저장</button><button id="fLoad">저장한 스케치 불러오기</button><button id="fOpen">.ino 파일 열기</button><button id="fCopy">코드 전체 복사</button></div></div>
     <div class="menu" id="mEx"><button class="btn" data-menu="mEx">예제 ▾</button><div class="menu-list" id="exList"></div></div>
@@ -179,13 +228,13 @@ button.pill{cursor:pointer;font-family:inherit;color:inherit}
     <span class="sep"></span>
     <label class="chip"><span class="dot" id="bandDot"></span><span>DORO 펫</span>
       <select id="species" aria-label="펫 종류"><option value="PENGUIN">펭귄</option><option value="MONKEY">원숭이</option><option value="LION" selected>사자</option></select></label>
-    <div class="seg" role="group" aria-label="실행 모드"><button id="mSim" class="on">SIM</button><button id="mReal">REAL</button></div>
+    <div class="seg daynight" role="group" aria-label="낮 연습 / 밤 실전"><button id="mSim" class="on" title="낮: 연습장(가상 펫)에서 연습해요 (SIM)">☀ 낮 연습</button><button id="mReal" title="밤: 진짜 로봇으로 해 봐요 (REAL)">☾ 밤 실전</button></div>
     <button class="btn" id="bleBtn">● 밴드 연결</button>
     <span class="grow"></span>
     <button class="btn" id="compileBtn">‹› 컴파일</button>
     <button class="btn" id="runBtn">▶ 가상 실행</button>
     <button class="btn" id="stopBtn" disabled>■ 정지</button>
-    <button class="btn primary" id="uploadBtn">⤒ 실제 보드 업로드</button>
+    <button class="btn primary" id="uploadBtn">⤒ <span id="upLbl">로봇에 올리기</span></button>
   </header>
 
   <main class="main">
@@ -203,19 +252,28 @@ button.pill{cursor:pointer;font-family:inherit;color:inherit}
 
     <section class="col right">
       <div class="card">
-        <div class="tabs"><button class="tab on" data-pane="pPet">가상 펫</button><button class="tab" data-pane="pGraph">센서 그래프</button><button class="tab" data-pane="pCards">카드</button><button class="tab" data-pane="pFace">표정 만들기</button><button class="tab" data-pane="pHelp">함수 도움말</button></div>
+        <div class="tabs"><button class="tab" data-pane="pOpen">CCTV 기록실</button><button class="tab on" data-pane="pPet">연습장</button><button class="tab" data-pane="pGraph">센서 그래프</button><button class="tab" data-pane="pCards">카드</button><button class="tab" data-pane="pFace">표정 만들기</button><button class="tab" data-pane="pLog">관찰 일지</button><button class="tab" data-pane="pHelp">함수 도움말</button></div>
 
+        <div class="pane" id="pOpen">
+          <div class="cctv" id="cctvView"><div id="cctvPic"></div>
+            <div class="hud"><span><span class="rec2">● REC</span>  <span id="cctvCam"></span></span><span id="cctvTime"></span></div>
+            <div class="hud2">도로랜드 사파리 · 야간 관찰 기록</div>
+          </div>
+          <p class="caption" id="cctvText"></p>
+          <div class="sec">기록 목록 <small style="font:13px 'Noto Sans KR';color:var(--muted)">· 날짜순</small></div>
+          <div class="recs" id="cctvList"></div>
+        </div>
         <div class="pane on" id="pPet">
           <div class="stats">
-            <div class="gauge"><div class="lab"><span>기분</span><span id="moodV">60</span></div><div class="track"><div class="fillg" id="moodB" style="background:var(--leaf);width:60%"></div></div></div>
-            <div class="gauge"><div class="lab"><span>배고픔</span><span id="hungV">40</span></div><div class="track"><div class="fillg" id="hungB" style="background:var(--sun);width:40%"></div></div></div>
+            <div style="display:none"><span id="hungV"></span><div id="hungB"></div></div><div class="gauge"><div class="lab"><span>로봇 기분</span><span id="moodV">60</span></div><div class="track"><div class="fillg" id="moodB" style="background:var(--sky);width:60%"></div></div></div>
+            
           </div>
           <div class="fig" id="arenaFig"><canvas id="arena" aria-label="2D 사파리 위의 가상 펫"></canvas></div>
           <div class="status"><span class="pill" id="stRun">대기 중</span><span class="pill" id="stName">이름 없음</span><span class="pill" id="stLid">보관함 닫힘</span><span class="pill" id="stCard">카드 없음</span><span class="pill" id="stPress">압력 0</span><span class="pill" id="stTilt">기울기 0° / 0°</span></div>
           <div class="band">
             <div><div class="pad" id="pad" aria-label="가상 밴드 기울기 패드"><small style="top:2px;left:58px">앞</small><small style="bottom:2px;left:58px">뒤</small><small style="left:4px;top:66px">왼</small><small style="right:4px;top:66px">오</small><div class="knob" id="knob"></div></div></div>
             <div class="ctrl">
-              <h3>가상 트레이너 밴드</h3>
+              <h3>한의 신호 팔찌</h3>
               <p class="note" style="margin:0">패드를 끌거나 방향키로 손목을 기울여요. 문양 보관함(카드함)을 열면 카드를 꺼내 펫에게 보여 줄 수 있어요.</p>
               <div class="row"><button class="mini" id="lidBtn">문양 보관함 열기 (Space)</button><button class="mini" id="patBtn">머리 쓰다듬기 (누르고 있기)</button></div>
               <div class="row" id="quickCards"></div>
@@ -274,6 +332,14 @@ button.pill{cursor:pointer;font-family:inherit;color:inherit}
           <button class="btn" id="feExport">팀 표정 파일(faces.json) 받기</button>
         </div>
 
+        <div class="pane" id="pLog">
+          <div class="logform" style="margin-top:0"><b style="font:17px Jua,sans-serif">오늘 기록 남기기</b>
+            <div class="row"><select id="logCage" class="mini" style="height:36px"><option>펭귄 우리</option><option>원숭이 우리</option><option>사자 우리</option></select><select id="logCard" class="mini" style="height:36px"><option value="">쓴 카드 (선택)</option></select><span class="grow"></span><button class="mini" id="logSensor">지금 센서 값 붙이기</button></div>
+            <textarea id="logText" placeholder="오늘 로봇에게 어떤 말을 가르쳤나요? 연습장에서 어떻게 움직였고, 밤에 무엇을 해 보고 싶나요?"></textarea>
+            <div class="row"><span class="note" style="margin:0">기록은 이 브라우저에 저장돼요</span><span class="grow"></span><button class="btn primary" id="logSave" style="height:36px">기록 저장</button></div></div>
+          <div class="sec">내 관찰 일지</div>
+          <div id="logList"></div>
+        </div>
         <div class="pane" id="pHelp"><div id="helpList"></div></div>
       </div>
     </section>
@@ -530,7 +596,7 @@ function setMode(m){
   syncModeUI();
   log(`모드 변경: Pet 선언의 단어 하나를 ${m}(으)로 바꿨어요. 같은 코드가 ${m==='SIM'?'가상 펫':'실물 펫'}을 움직여요.`,'ok');
 }
-function syncModeUI(){const m=mode();$('mSim').classList.toggle('on',m==='SIM');$('mReal').classList.toggle('on',m==='REAL');if(!running)$('runBtn').disabled=m==='REAL'}
+function syncModeUI(){const m=mode();if($('upLbl'))$('upLbl').textContent=m==='REAL'?'오늘 밤 보내기':'로봇에 올리기';$('uploadBtn').classList.toggle('night',m==='REAL');$('mSim').classList.toggle('on',m==='SIM');$('mReal').classList.toggle('on',m==='REAL');if(!running)$('runBtn').disabled=m==='REAL'}
 function syncSpeciesFromCode(){const d=petDecl(ta.value);if(d&&SPEC_KO[d.sp]){S.species=d.sp;$('species').value=d.sp}syncModeUI()}
 $('mSim').onclick=()=>{stop(true);setMode('SIM')};$('mReal').onclick=()=>{stop(true);setMode('REAL')};
 $('species').onchange=e=>{const v=e.target.value;S.species=v;setPetDecl({sp:v})};
@@ -883,7 +949,7 @@ function updStatus(){
 const cv=$('arena'),cx=cv.getContext('2d');let scale=1,offX=0,offY=0;
 const bg=document.createElement('canvas');bg.width=W;bg.height=H;
 (function drawBg(){const g=bg.getContext('2d');
-  g.fillStyle='#CDE9A3';g.fillRect(0,0,W,H);
+  g.fillStyle='#DCE6B8';g.fillRect(0,0,W,H);
   g.fillStyle='#BFE08F';for(let i=0;i<9;i++){g.beginPath();g.ellipse(60+i*97%W,40+(i*173)%H,70,26,0,0,7);g.fill()}
   g.strokeStyle='rgba(47,107,53,.10)';g.lineWidth=1;for(let x=0;x<=W;x+=40){g.beginPath();g.moveTo(x,0);g.lineTo(x,H);g.stroke()}for(let y=0;y<=H;y+=40){g.beginPath();g.moveTo(0,y);g.lineTo(W,y);g.stroke()}
   g.strokeStyle='#E8D9A6';g.lineWidth=46;g.lineCap='round';g.beginPath();g.moveTo(-20,420);g.bezierCurveTo(200,330,520,470,820,360);g.stroke();
@@ -892,9 +958,9 @@ const bg=document.createElement('canvas');bg.width=W;bg.height=H;
   tree(80,140,.8);tree(730,470,.9);tree(130,480,.6);
   g.fillStyle='#A9B69A';[[560,250,14],[575,262,9],[300,90,10]].forEach(r=>{g.beginPath();g.arc(r[0],r[1],r[2],0,7);g.fill()});
   g.fillStyle='#7CB85A';for(let i=0;i<40;i++){const x=(i*211)%W,y=(i*97+31)%H;g.beginPath();g.moveTo(x,y);g.lineTo(x-4,y-10);g.lineTo(x+1,y-4);g.lineTo(x+4,y-12);g.lineTo(x+6,y);g.fill()}
-  g.fillStyle='rgba(47,107,53,.55)';g.font='bold 13px "Noto Sans KR",sans-serif';g.fillText('DOROBUS · 가상 사파리',14,H-14);
+  g.fillStyle='rgba(47,107,53,.55)';g.font='bold 13px "Noto Sans KR",sans-serif';g.fillText('한의 연습장 · 낮',14,H-14);
 })();
-const COL={PENGUIN:{body:'#34466E',belly:'#FBFBF7',acc:'#F2A33A'},MONKEY:{body:'#8A5A3C',belly:'#F3C9A0',acc:'#6B4430'},LION:{body:'#F2B544',belly:'#FFF1D0',acc:'#E8962E'}};
+const COL={PENGUIN:{body:'#4A5A78',belly:'#C9D3DE',acc:'#F2A33A'},MONKEY:{body:'#6E5A4E',belly:'#C7B4A0',acc:'#6B4430'},LION:{body:'#8C7A5A',belly:'#D9CDB4',acc:'#C98A2A'}};
 function rr(c,x,y,w,h,r){c.beginPath();c.roundRect?c.roundRect(x,y,w,h,r):c.rect(x,y,w,h)}
 function drawFace(c,face,t,raw){
   if(!raw){const cf=findFace(face,S.species);if(cf){c.save();c.imageSmoothingEnabled=false;c.drawImage(cf.img,-25,-12.5,50,25);c.restore();return}}
@@ -928,13 +994,16 @@ function drawPet(c,t){
   if(S.species==='MONKEY'){c.strokeStyle=col.body;c.beginPath();c.moveTo(26,-10);c.quadraticCurveTo(60,-20+wag*18,50,-55+wag*10);c.quadraticCurveTo(44,-66,36,-56);c.stroke()}
   if(S.species==='LION'){c.strokeStyle='#C98A2A';c.beginPath();c.moveTo(26,-8);c.quadraticCurveTo(58,-14+wag*16,56,-44+wag*12);c.stroke();c.fillStyle='#8A5A20';c.beginPath();c.arc(56,-46+wag*12,6,0,7);c.fill();
     c.fillStyle=col.acc;for(let i=0;i<12;i++){const a=i/12*Math.PI*2;c.beginPath();c.arc(Math.cos(a)*36,-56+Math.sin(a)*36,13,0,7);c.fill()}}
-  c.fillStyle='#2B2B2B';rr(c,-30,-6,14,12,4);c.fill();rr(c,16,-6,14,12,4);c.fill();
+  c.fillStyle='#1C2126';rr(c,-33,-9,18,16,6);c.fill();rr(c,15,-9,18,16,6);c.fill();c.fillStyle='#3A434C';[-24,24].forEach(x=>{c.beginPath();c.arc(x,-1,4,0,7);c.fill()});
   if(S.species==='PENGUIN'){c.fillStyle=col.body;c.save();c.translate(24,-4);c.rotate(.5+wag*.6);c.beginPath();c.moveTo(-5,0);c.lineTo(5,0);c.lineTo(0,16);c.closePath();c.fill();c.restore()}
   if(S.species==='MONKEY'){[-1,1].forEach(d=>{c.fillStyle=col.body;c.beginPath();c.arc(d*38,-56,12,0,7);c.fill();c.fillStyle=col.belly;c.beginPath();c.arc(d*38,-56,6,0,7);c.fill()})}
   if(S.species==='LION'){[-1,1].forEach(d=>{c.fillStyle=col.body;c.beginPath();c.arc(d*24,-84,9,0,7);c.fill()})}
   c.fillStyle=col.body;c.beginPath();c.ellipse(0,-42,36,42,0,0,7);c.fill();
-  c.fillStyle=col.belly;c.beginPath();c.ellipse(0,-24,26,22,0,0,7);c.fill();
-  c.fillStyle=S.pressure>300?'#7CCB7A':'#A8D86E';c.beginPath();c.ellipse(0,-83,12,4,0,0,7);c.fill();
+  c.strokeStyle='rgba(255,255,255,.18)';c.lineWidth=1.5;c.beginPath();c.ellipse(0,-42,30,36,0,Math.PI*1.1,Math.PI*1.9);c.stroke();
+  c.fillStyle=col.belly;rr(c,-22,-38,44,34,12);c.fill();c.strokeStyle='rgba(0,0,0,.18)';c.lineWidth=1.2;rr(c,-22,-38,44,34,12);c.stroke();
+  c.fillStyle='rgba(0,0,0,.25)';[[-15,-31],[15,-31],[-15,-11],[15,-11]].forEach(p=>{c.beginPath();c.arc(p[0],p[1],1.6,0,7);c.fill()});
+  c.strokeStyle='#7E8A96';c.lineWidth=2.5;c.beginPath();c.moveTo(10,-82);c.lineTo(16,-98);c.stroke();c.fillStyle=(t%1400)<700?'#E89B2C':'#9A6A2A';c.beginPath();c.arc(16,-100,4,0,7);c.fill();
+  c.fillStyle=S.pressure>300?'#4FA3D9':'#5A6878';c.beginPath();c.ellipse(0,-83,12,4,0,0,7);c.fill();
   S.aL+=(S.armL-S.aL)*.35;S.aR+=(S.armR-S.aR)*.35;
   [-1,1].forEach(d=>{const a=(d<0?S.aL:S.aR)*Math.PI/180;c.save();c.translate(d*31,-50);c.rotate(-d*a*.95);c.fillStyle=S.species==='LION'?'#E8A23A':col.body;c.beginPath();
     if(S.species==='PENGUIN')c.ellipse(d*2,14,7,19,-d*.18,0,7);else{rr(c,-5,0,10,28,5)}c.fill();
@@ -979,6 +1048,35 @@ function drawChart(canvas,series,lo,hi,unit,hover){
 }
 const hov={chTilt:null,chPress:null};
 ['chTilt','chPress'].forEach(id=>{const el=$(id);el.addEventListener('pointermove',e=>{hov[id]=e.clientX-el.getBoundingClientRect().left});el.addEventListener('pointerleave',()=>hov[id]=null)});
+
+/* ---------- CCTV 기록실 (기록은 cctv/records.json, 그림이 있으면 img에 파일 이름) ---------- */
+let CCTV=[],cctvSel=-1;
+function cctvSVG(r,small){const col={PENGUIN:'#3D4C66',MONKEY:'#5A4A3E',LION:'#6A5B40'}[r.animal]||'#4A5560';
+  const ani=r.animal==='PENGUIN'?`<ellipse cx="250" cy="230" rx="34" ry="44" fill="#2F3B52"/><ellipse cx="250" cy="240" rx="22" ry="30" fill="#CFD6DE"/><circle cx="250" cy="184" r="20" fill="#2F3B52"/><path d="M258 190 l18 8 l-18 4z" fill="#E0A03A"/>`
+   :r.animal==='MONKEY'?`<ellipse cx="250" cy="236" rx="36" ry="34" fill="${col}"/><circle cx="250" cy="186" r="24" fill="${col}"/><circle cx="226" cy="184" r="9" fill="${col}"/><circle cx="274" cy="184" r="9" fill="${col}"/><ellipse cx="250" cy="192" rx="14" ry="11" fill="#B89A80"/><path d="M286 250 q40 -10 30 -50" stroke="${col}" stroke-width="7" fill="none"/>`
+   :`<ellipse cx="240" cy="240" rx="70" ry="28" fill="${col}"/><circle cx="300" cy="214" r="30" fill="${col}"/><circle cx="300" cy="214" r="44" fill="none" stroke="#56492F" stroke-width="16" stroke-dasharray="8 7"/>`;
+  const bot=r.robot?`<g transform="translate(380 262)"><rect x="-28" y="-46" width="56" height="46" rx="14" fill="#6B7A82"/><rect x="-22" y="-40" width="44" height="22" rx="7" fill="#0D1A1A"/><rect x="-12" y="-34" width="7" height="8" rx="3" fill="#BFFFE6"/><rect x="6" y="-34" width="7" height="8" rx="3" fill="#BFFFE6"/><circle cx="-16" cy="4" r="8" fill="#2C3338"/><circle cx="16" cy="4" r="8" fill="#2C3338"/><line x1="0" y1="-46" x2="0" y2="-60" stroke="#6B7A82" stroke-width="3"/><circle cx="0" cy="-62" r="4" fill="#F2B544"/></g>`:'';
+  return `<svg viewBox="0 0 640 360" preserveAspectRatio="xMidYMid slice" style="position:absolute;inset:0;width:100%;height:100%"><defs><radialGradient id="ir${small?'s':''}" cx="50%" cy="55%" r="70%"><stop offset="0" stop-color="#26363A"/><stop offset="1" stop-color="#05090D"/></radialGradient></defs><rect width="640" height="360" fill="url(#ir${small?'s':''})"/><path d="M0 260 Q160 230 320 250 T640 240 L640 360 L0 360Z" fill="#17231F"/><g stroke="#34443C" stroke-width="5"><line x1="40" y1="120" x2="40" y2="290"/><line x1="600" y1="110" x2="600" y2="285"/><line x1="40" y1="150" x2="600" y2="140"/></g><ellipse cx="260" cy="272" rx="110" ry="12" fill="#0C1310"/>${ani}${bot}</svg>`}
+function cctvPic(r,small){return r.img?`<img src="cctv/${r.img}" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover">`:cctvSVG(r,small)}
+function cctvShow(i){const r=CCTV[i];if(!r)return;cctvSel=i;$('cctvPic').innerHTML=cctvPic(r);$('cctvCam').textContent=`${r.cam} · ${r.cage}`;$('cctvTime').textContent=`${r.day}  ${r.time}`;$('cctvText').textContent=r.text;
+  document.querySelectorAll('#cctvList .rec').forEach((b,k)=>b.classList.toggle('on',k===i))}
+async function loadCCTV(){try{const r=await fetch('cctv/records.json',{cache:'no-cache'});if(r.ok)CCTV=await r.json()}catch(e){}
+  $('cctvList').innerHTML=CCTV.map((r,i)=>`<button class="rec"><div class="th" style="position:relative">${cctvPic(r,true)}</div><span class="d">${r.day} · ${r.time.slice(0,5)}</span><span class="c">${r.cage}</span></button>`).join('');
+  document.querySelectorAll('#cctvList .rec').forEach((b,i)=>b.onclick=()=>cctvShow(i));cctvShow(CCTV.length-1)}
+loadCCTV();
+/* ---------- 관찰 일지 (이 브라우저에 저장) ---------- */
+const LOG_KEY='pet-log-v1';let LOGS=[];try{LOGS=JSON.parse(localStorage.getItem(LOG_KEY)||'[]')}catch(e){}
+function renderLogs(){const el=$('logList');if(!LOGS.length){el.innerHTML='<p class="note">아직 기록이 없어요. 오늘 연습한 것을 남겨 보세요.</p>';return}
+  el.innerHTML=LOGS.map((g,i)=>`<div class="logrow"><div class="wk">${g.date}<span>${g.time}</span></div><div><h4>${esc(g.cage)}</h4><p>${esc(g.text).replace(/\n/g,'<br>')}</p><div class="tags">${g.card?`<span>${esc(g.card)}</span>`:''}${g.sensor?`<span>${esc(g.sensor)}</span>`:''}<span><button class="mini" style="height:22px;border:0;background:none;padding:0;color:var(--muted)" data-del="${i}">지우기</button></span></div></div></div>`).join('');
+  el.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{if(confirm('이 기록을 지울까요?')){LOGS.splice(+b.dataset.del,1);saveLogs();renderLogs()}})}
+function saveLogs(){try{localStorage.setItem(LOG_KEY,JSON.stringify(LOGS))}catch(e){}}
+$('logCard').innerHTML='<option value="">쓴 카드 (선택)</option>'+BASE_CARDS.map(c=>`<option>${c[0]}번 ${c[2]}</option>`).join('');
+let logSensorTxt='';
+$('logSensor').onclick=()=>{logSensorTxt=`기울기 ${Math.round(B.pitch||0)}° / ${Math.round(B.roll||0)}° · 압력 ${Math.round(S.pressure||0)}`;$('logSensor').textContent='붙임: '+logSensorTxt};
+$('logSave').onclick=()=>{const t=$('logText').value.trim();if(!t){toast('기록할 내용을 적어 주세요');return}
+  const d=new Date();LOGS.unshift({date:`${d.getMonth()+1}/${d.getDate()}`,time:d.toTimeString().slice(0,5),cage:$('logCage').value,card:$('logCard').value,sensor:logSensorTxt,text:t});
+  saveLogs();renderLogs();$('logText').value='';logSensorTxt='';$('logSensor').textContent='지금 센서 값 붙이기';toast('기록을 저장했어요')};
+renderLogs();
 
 /* ---------- 메인 루프 ---------- */
 let prev=performance.now(),statT=0,decay=0;
