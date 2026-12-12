@@ -5,32 +5,92 @@
     "default": true
   },
   {
+    "title": "2주 · 장치가 깨어나다 (빈칸)",
+    "file": "week02-wake.ino"
+  },
+  {
+    "title": "2주 · 장치가 깨어나다 (정답)",
+    "file": "week02-wake-answer.ino"
+  },
+  {
+    "title": "3주 · 로봇의 다리 (빈칸)",
+    "file": "week03-legs.ino"
+  },
+  {
+    "title": "3주 · 로봇의 다리 (정답)",
+    "file": "week03-legs-answer.ino"
+  },
+  {
+    "title": "4주 · 로봇의 얼굴 (빈칸)",
+    "file": "week04-face.ino"
+  },
+  {
+    "title": "4주 · 로봇의 얼굴 (정답)",
+    "file": "week04-face-answer.ino"
+  },
+  {
+    "title": "5주 · 로봇의 팔과 꼬리 (빈칸)",
+    "file": "week05-gestures.ino"
+  },
+  {
+    "title": "5주 · 로봇의 팔과 꼬리 (정답)",
+    "file": "week05-gestures-answer.ino"
+  },
+  {
+    "title": "6주 · 손길을 느끼다 (빈칸)",
+    "file": "week06-touch.ino"
+  },
+  {
+    "title": "6주 · 손길을 느끼다 (정답)",
+    "file": "week06-touch-answer.ino"
+  },
+  {
+    "title": "7주 · 로봇의 눈 (빈칸)",
+    "file": "week07-eyes.ino"
+  },
+  {
+    "title": "7주 · 로봇의 눈 (정답)",
+    "file": "week07-eyes-answer.ino"
+  },
+  {
+    "title": "8주 · 첫 출동 (빈칸)",
+    "file": "week08-first-night.ino"
+  },
+  {
+    "title": "8주 · 첫 출동 (정답)",
+    "file": "week08-first-night-answer.ino"
+  },
+  {
+    "title": "9주 · 말 가르치기 ① (빈칸)",
+    "file": "week09-words.ino"
+  },
+  {
+    "title": "9주 · 말 가르치기 ① (정답)",
+    "file": "week09-words-answer.ino"
+  },
+  {
+    "title": "10주 · 말 가르치기 ② (빈칸)",
+    "file": "week10-care.ino"
+  },
+  {
+    "title": "10주 · 말 가르치기 ② (정답)",
+    "file": "week10-care-answer.ino"
+  },
+  {
+    "title": "11주 · 나만의 말 (빈칸)",
+    "file": "week11-my-words.ino"
+  },
+  {
+    "title": "11주 · 나만의 말 (정답)",
+    "file": "week11-my-words-answer.ino"
+  },
+  {
+    "title": "12주 · 잘 자",
+    "file": "week12-goodnight.ino"
+  },
+  {
     "title": "밴드로 운전하고 카드에 반응하기",
     "file": "band-drive-cards.ino"
-  },
-  {
-    "title": "1주 · 펫 입양식",
-    "file": "week01-adopt.ino"
-  },
-  {
-    "title": "2주 · 팔 기울기를 숫자로",
-    "file": "week02-tilt-numbers.ino"
-  },
-  {
-    "title": "3주 · 가상 펫 운전",
-    "file": "week03-virtual-drive.ino"
-  },
-  {
-    "title": "8주 · 쓰다듬기",
-    "file": "week08-touch.ino"
-  },
-  {
-    "title": "10주 · 카드로 돌보기",
-    "file": "week10-card-care.ino"
-  },
-  {
-    "title": "11주 · 나만의 카드",
-    "file": "week11-my-card.ino"
   },
   {
     "title": "실물 펫 운전: 밴드로 펫 로봇 움직이기",

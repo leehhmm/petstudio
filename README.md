@@ -74,7 +74,7 @@ Dockerfile을 빌드해 주는 호스팅 서비스(Render, Railway, Fly.io, 학�
   ```json
   [
     { "title": "밴드로 운전하고 카드에 반응하기", "file": "band-drive-cards.ino", "default": true },
-    { "title": "1주 · 펫 입양식", "file": "week01-adopt.ino" }
+    { "title": "2주 · 장치가 깨어나다 (빈칸)", "file": "week02-wake.ino" }
   ]
   ```
   - `title`: 메뉴에 보이는 이름

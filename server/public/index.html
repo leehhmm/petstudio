@@ -459,9 +459,20 @@ function translate(src){
 }
 const AsyncFn=Object.getPrototypeOf(async function(){}).constructor;
 const SPEC_KO={PENGUIN:'펭귄',MONKEY:'원숭이',LION:'사자'};
+// 수업용 빈칸(___): 채우지 않은 빈칸이 있으면 어려운 오류 대신 줄 번호를 알려 주고 그 자리로 가요
+function checkBlanks(src,quiet){const c=noCmt(src),re=/_{3,}/g,lines=[];let m,first=-1;
+  while((m=re.exec(c))){if(first<0)first=m.index;const ln=c.slice(0,m.index).split('\n').length;if(!lines.includes(ln))lines.push(ln)}
+  if(!lines.length)return true;
+  if(!quiet){log(`빈칸(___)이 ${lines.length===1?'하나':lines.length+'곳'} 남아 있어요 · ${lines.map(n=>n+'번 줄').join(', ')}`,'er');
+    log('  빈칸 위의 ❓ 질문을 읽고, ___ 를 지우고 알맞은 숫자나 단어를 넣어 주세요.','mu');
+    try{ta.focus();ta.setSelectionRange(first,first+(c.slice(first).match(/^_+/)[0].length));
+      const lh=parseFloat(getComputedStyle(ta).lineHeight)||20;ta.scrollTop=Math.max(0,(lines[0]-4)*lh);ta.dispatchEvent(new Event('scroll'))}catch(e){}
+    toast(lines[0]+'번 줄 빈칸을 채워 주세요')}
+  return false}
 function compile(quiet){
   const src=ta.value;
   if(!quiet){out.innerHTML='';log('코드 검사 중...','mu')}
+  if(!checkBlanks(src,quiet))return null;
   const {js,petVars}=translate(src);
   const decl=noCmt(src).match(/\bPet\s+\w+\s*\(\s*(\w+)\s*(?:,\s*(\w+))?\s*(?:,\s*\w+)?\s*\)/);
   if(!petVars.length||!decl){
@@ -572,6 +583,7 @@ const ENV={
 const ENV_NAMES=Object.keys(ENV);
 
 async function run(){
+  if(!checkBlanks(ta.value,false))return;
   const c=compile(true);if(!c){return}
   if(c.raw){log('펫 객체가 없는 일반 아두이노 코드는 연습장에서 실행할 수 없어요. [로봇에 올리기]를 눌러요.','er');return}
   if(c.mode==='REAL'){log('밤 실전(REAL) 코드예요. 연습장에서 실행하려면 툴바에서 ☀ 낮 연습을 누르거나, 오늘 밤 보내기를 눌러요.','er');return}
