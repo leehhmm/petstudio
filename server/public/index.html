@@ -260,7 +260,7 @@ button.pill{cursor:pointer;font-family:inherit;color:inherit}
             <div class="hud2">도로랜드 사파리 · 야간 관찰 기록</div>
           </div>
           <p class="caption" id="cctvText"></p>
-          <div class="sec">기록 목록 <small style="font:13px 'Noto Sans KR';color:var(--muted)">· 날짜순</small></div>
+          <div class="sec">기록 목록 <small style="font:13px 'Noto Sans KR';color:var(--muted)">· 내 동물 우리 · 날짜순</small></div>
           <div class="recs" id="cctvList"></div>
         </div>
         <div class="pane on" id="pPet">
@@ -1060,9 +1060,17 @@ function cctvSVG(r,small){const col={PENGUIN:'#3D4C66',MONKEY:'#5A4A3E',LION:'#6
 function cctvPic(r,small){return r.img?`<img src="cctv/${r.img}" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover">`:cctvSVG(r,small)}
 function cctvShow(i){const r=CCTV[i];if(!r)return;cctvSel=i;$('cctvPic').innerHTML=cctvPic(r);$('cctvCam').textContent=`${r.cam} · ${r.cage}`;$('cctvTime').textContent=`${r.day}  ${r.time}`;$('cctvText').textContent=r.text;
   document.querySelectorAll('#cctvList .rec').forEach((b,k)=>b.classList.toggle('on',k===i))}
-async function loadCCTV(){try{const r=await fetch('cctv/records.json',{cache:'no-cache'});if(r.ok)CCTV=await r.json()}catch(e){}
-  $('cctvList').innerHTML=CCTV.map((r,i)=>`<button class="rec"><div class="th" style="position:relative">${cctvPic(r,true)}</div><span class="d">${r.day} · ${r.time.slice(0,5)}</span><span class="c">${r.cage}</span></button>`).join('');
-  document.querySelectorAll('#cctvList .rec').forEach((b,i)=>b.onclick=()=>cctvShow(i));cctvShow(CCTV.length-1)}
+let CCTV_DATA=null,cctvSp='';
+// 학생이 고른 동물(Pet 선언·툴바 선택)의 우리 카메라 하나만 보여 줘요
+function renderCCTV(){cctvSp=S.species;if($('logCage'))$('logCage').value=SPEC_KO[cctvSp]+' 우리';const d=CCTV_DATA;if(!d)return;
+  let recs,cam;
+  if(Array.isArray(d)){recs=d.filter(r=>r.animal===cctvSp)}          // 옛 형식(목록 하나)도 읽어요
+  else{recs=(d.records&&d.records[cctvSp])||[];cam=d.cams&&d.cams[cctvSp]}
+  CCTV=recs.map(r=>Object.assign({animal:cctvSp,cam:(cam&&cam.cam)||'CAM',cage:(cam&&cam.cage)||SPEC_KO[cctvSp]+' 우리'},r));
+  $('cctvList').innerHTML=CCTV.map((r,i)=>`<button class="rec"><div class="th" style="position:relative">${cctvPic(r,true)}</div><span class="d">${r.day} · ${r.time.slice(0,5)}</span><span class="c">${r.robot?'로봇 투입':'관찰'}</span></button>`).join('')||'<p class="caption">아직 기록이 없어요.</p>';
+  document.querySelectorAll('#cctvList .rec').forEach((b,i)=>b.onclick=()=>cctvShow(i));
+  if(CCTV.length)cctvShow(CCTV.length-1);else{$('cctvPic').innerHTML='';$('cctvCam').textContent=SPEC_KO[cctvSp]+' 우리';$('cctvTime').textContent='';$('cctvText').textContent=''}}
+async function loadCCTV(){try{const r=await fetch('cctv/records.json',{cache:'no-cache'});if(r.ok)CCTV_DATA=await r.json()}catch(e){}renderCCTV()}
 loadCCTV();
 /* ---------- 관찰 일지 (이 브라우저에 저장) ---------- */
 const LOG_KEY='pet-log-v1';let LOGS=[];try{LOGS=JSON.parse(localStorage.getItem(LOG_KEY)||'[]')}catch(e){}
@@ -1082,6 +1090,7 @@ renderLogs();
 let prev=performance.now(),statT=0,decay=0;
 function frame(now){
   const dt=Math.min(.05,(now-prev)/1000);prev=now;
+  if(CCTV_DATA&&cctvSp!==S.species)renderCCTV();
   if(performance.now()<serSensor.until){S.pressure=serSensor.pressure}
   else if(!B.twin){S.pressure=patting?clamp(S.pressure+dt*9000,0,2600+Math.random()*200):Math.max(0,S.pressure-dt*9000)}
   // 디지털 트윈: 실물 펫 상태를 그대로 (가상 실행 중이 아닐 때)

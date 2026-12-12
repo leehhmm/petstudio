@@ -106,11 +106,12 @@ Dockerfile을 빌드해 주는 호스팅 서비스(Render, Railway, Fly.io, 학�
 키트 번호가 1이 아니면 펫 코드도 `Pet pet(LION, REAL, 번호);`로 맞춥니다. 같은 번호끼리만 통신하므로 시연장에 여러 세트가 있어도 섞이지 않습니다.
 
 ### CCTV 기록실 관리
-펫 공작소의 **CCTV 기록실** 탭은 `server/public/cctv/records.json`을 읽어 날짜순으로 보여 줍니다. 기록을 더하려면 이 파일에 한 줄을 추가합니다.
+펫 공작소의 **CCTV 기록실** 탭은 학생이 고른 동물(코드의 `Pet pet(PENGUIN, ...)` 또는 툴바의 동물 선택) **한 우리의 카메라만** 보여 줍니다. 펭귄을 고른 학생은 CAM 01 펭귄 우리, 원숭이는 CAM 02, 사자는 CAM 03입니다.
+기록은 `server/public/cctv/records.json`에 동물별로 들어 있습니다. 기록을 더하려면 그 동물 목록에 한 줄을 추가합니다.
 ```json
-{"day":"D+44","time":"02:17:00","cam":"CAM 03","cage":"사자 우리","animal":"LION","robot":true,"text":"한 줄 설명","img":"d44.png"}
+"PENGUIN": [ {"day":"D+39","time":"02:17:00","robot":true,"text":"한 줄 설명","img":"p39.png"} ]
 ```
-`img`를 비우면 간단한 그림으로 그려지고, 그림 파일을 `server/public/cctv/`에 넣고 이름을 적으면 그 그림이 나옵니다. 이야기의 큰 장면(결말 등)은 기록실에 넣지 않고 수업 PPT에서만 보여 줍니다.
+`img`를 비우면 간단한 그림으로 그려지고, 그림 파일을 `server/public/cctv/`에 넣고 이름을 적으면 그 그림이 나옵니다. 세 동물의 날짜(D+3, D+7 …)를 같게 맞추면 반 전체가 같은 흐름으로 수업할 수 있습니다. 이야기의 큰 장면(결말 등)은 기록실에 넣지 않고 수업 PPT에서만 보여 줍니다.
 
 ### HuskyLens 카드 학습 (중요)
 카드는 13종(AprilTag 36h11, 카드 번호 0~12)입니다. 0~5 얼굴 연습(happy·sad·surprised·sleepy·love·angry), 6~12 말(안녕·반가워·놀자·신난다·먹이·기다려·괜찮아). 13번부터는 학생이 만드는 카드입니다.
