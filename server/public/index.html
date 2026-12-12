@@ -650,7 +650,7 @@ $('dlgCancel').onclick=()=>$('dlg').hidden=true;
 $('dlgOk').onclick=async()=>{const kit=Math.max(1,Math.min(99,+$('kitIn').value||1));$('dlg').hidden=true;if(busyUp){log('다른 업로드(컴파일)가 아직 진행 중이에요. 그게 끝난 뒤에 다시 눌러 주세요.','er');return}
   log('밴드 보드의 USB 포트를 골라 주세요.','mu');const p=await pickPort();if(!p)return;busyUp=true;
   try{log(`트레이너 밴드 펌웨어 · 키트 ${kit}번`,'mu');const j=await serverCompile('/api/band?kit='+kit);if(j)await flash(j.bin,`밴드(DORO-BAND-${kit})`,p)}finally{busyUp=false}};
-$('tLib').onclick=()=>{showCon('cOut');log('보드 핀 배치 (DoroPet 라이브러리)','mu');['바퀴: 왼쪽 IO18/4, 오른쪽 IO27/26 (DRV8833)','팔 서보: 왼팔 IO14 · 오른팔 IO25 · 꼬리 서보: IO13','머리 압력센서: IO33 · HuskyLens: T→IO5, R→IO15','OLED: I2C SDA 21 / SCL 22 (RES는 3.3V)','밴드: OLED 21/22 · MPU6050 · 카드함 스위치 IO13'].forEach(x=>log('  '+x))};
+$('tLib').onclick=()=>{showCon('cOut');log('보드 핀 배치 (DoroPet 라이브러리)','mu');['바퀴: 왼쪽 IO18/4, 오른쪽 IO27/26 (DRV8833)','팔 서보: 왼팔 IO14 · 오른팔 IO25 · 꼬리 서보: IO13','머리 압력센서: IO33 · HuskyLens: T→IO5, R→IO15','OLED: I2C SDA 21 / SCL 22 · RES IO19','밴드: OLED 21/22 · MPU6050 · 카드함 스위치 IO13'].forEach(x=>log('  '+x))};
 const FACE_NAMES=['normal','happy','sad','surprised','sleepy','love','angry'];
 $('bleBtn').onclick=async()=>{
   if(!navigator.bluetooth){log('밴드 연결: 이 브라우저는 Web Bluetooth를 지원하지 않아요. 컴퓨터용 크롬이나 엣지에서 열어 주세요.','er');return}

@@ -124,7 +124,7 @@ HuskyLens 태그 인식 모드는 **학습한 순서대로 번호(ID 1, 2, 3...)
 | 왼쪽 바퀴 (DRV8833 M1) | IO26, IO27 | 보드 안에서 연결 · M1 단자 |
 | 오른쪽 바퀴 (DRV8833 M2) | IO4, IO18 | 보드 안에서 연결 · M2 단자 |
 | 2.42" OLED SSD1309 | SDA 21 / SCL 22 | OLED PIN 헤더 |
-| OLED RES (리셋) | 3.3V에 바로 연결 | - |
+| OLED RES (리셋) | IO19 | IO19 |
 | HuskyLens (UART 9600) | IO5 ← T(초록) / IO15 → R(파랑) | IO5, IO15 |
 | 왼팔 서보 SG90 | IO14 | IO14 |
 | 오른팔 서보 SG90 | IO25 | IO25 |
