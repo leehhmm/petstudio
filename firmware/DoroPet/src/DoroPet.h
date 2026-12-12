@@ -25,8 +25,12 @@
 #define PET_PIN_FSR 33   // 머리 압력센서 (아날로그 입력, 무선 사용 중에도 읽힘)
 #define PET_PIN_SERVO PET_PIN_TAIL  // 예전 이름 호환
 // 바퀴가 반대로 돌면 1로 바꿔요 (모터 선 두 가닥을 바꿔 꽂는 것과 같아요)
-#define PET_MOTOR_L_REVERSE 0  // 왼쪽 바퀴 (M1)
-#define PET_MOTOR_R_REVERSE 0  // 오른쪽 바퀴 (M2)
+#define PET_MOTOR_L_REVERSE 1  // 왼쪽 바퀴 (M1)
+#define PET_MOTOR_R_REVERSE 1  // 오른쪽 바퀴 (M2)
+// 우리 키트는 바퀴 선이 좌우 바뀌어 꽂혀 있어요 (M1 = 실제 오른쪽 바퀴). 1이면 왼쪽·오른쪽 명령을 서로 바꿔 보내요
+#define PET_MOTOR_SWAP 1
+// 밴드로 운전할 때 제자리 회전 세기 (0~255). 끝까지 기울였을 때 값이에요. 직진은 230
+#define PET_TURN_POWER 255
 // 서보를 반대 방향으로 달았으면 1로 바꿔요 (오른팔은 보통 거울처럼 달아서 1)
 #define PET_ARM_L_REVERSE 1
 #define PET_ARM_R_REVERSE 0

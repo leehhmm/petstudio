@@ -6,6 +6,12 @@
 #ifndef PET_MOTOR_R_REVERSE
 #define PET_MOTOR_R_REVERSE 0
 #endif
+#ifndef PET_MOTOR_SWAP
+#define PET_MOTOR_SWAP 0
+#endif
+#ifndef PET_TURN_POWER
+#define PET_TURN_POWER 255
+#endif
 #ifndef PET_ARM_L_REVERSE
 #define PET_ARM_L_REVERSE 0
 #endif
@@ -200,7 +206,7 @@ void Pet::drive(int pitch, int roll) {
   float t = abs(roll) < 10 ? 0 : constrain(roll / 45.0f, -1.0f, 1.0f);
   // 앞뒤 기울기 = 직진·후진, 좌우 기울기 = 제자리 회전 (더 많이 기울인 쪽 하나만)
   if (fabsf(f) >= fabsf(t)) setWheels((int)(f * 230), (int)(f * 230));
-  else setWheels((int)(t * 190), (int)(-t * 190));
+  else setWheels((int)(t * PET_TURN_POWER), (int)(-t * PET_TURN_POWER));  // 제자리 회전은 바닥을 비벼야 해서 더 세게
 }
 void Pet::forward(int ms) { log("forward"); setWheels(200, 200); delay(ms); stop(); }
 void Pet::backward(int ms) { log("backward"); setWheels(-180, -180); delay(ms); stop(); }
@@ -327,8 +333,13 @@ void Pet::serviceTask() {
     }
     // 바퀴 소프트 스타트
     int nl = stepToward(gCurL, gTgtL), nr = stepToward(gCurR, gTgtR);
-    if (nl != gCurL) { gCurL = nl; motor(PET_PIN_M1A, PET_PIN_M1B, PET_MOTOR_L_REVERSE ? -gCurL : gCurL); }
-    if (nr != gCurR) { gCurR = nr; motor(PET_PIN_M2A, PET_PIN_M2B, PET_MOTOR_R_REVERSE ? -gCurR : gCurR); }
+    if (nl != gCurL || nr != gCurR) {
+      gCurL = nl; gCurR = nr;
+      int m1 = PET_MOTOR_SWAP ? gCurR : gCurL;   // M1에 보낼 값
+      int m2 = PET_MOTOR_SWAP ? gCurL : gCurR;   // M2에 보낼 값
+      motor(PET_PIN_M1A, PET_PIN_M1B, PET_MOTOR_L_REVERSE ? -m1 : m1);
+      motor(PET_PIN_M2A, PET_PIN_M2B, PET_MOTOR_R_REVERSE ? -m2 : m2);
+    }
     // 꼬리
     if (now < _wagUntil) servoDeg(PET_PIN_TAIL, 90 + (int)(40 * sin(now / 55.0)));
     else servoDeg(PET_PIN_TAIL, _sitting ? 60 : 90);
