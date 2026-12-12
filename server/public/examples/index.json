@@ -101,11 +101,27 @@
     "file": "real-band-drive.ino"
   },
   {
+    "title": "밴드 펌웨어: 트레이너 밴드 (밴드 보드에 올리기)",
+    "file": "band-firmware.ino"
+  },
+  {
+    "title": "밴드 테스트: 카드함 스위치 (13번)",
+    "file": "test-band-switch.ino"
+  },
+  {
+    "title": "밴드 테스트: 기울기 센서 MPU6050",
+    "file": "test-band-mpu.ino"
+  },
+  {
+    "title": "밴드 테스트: 작은 OLED",
+    "file": "test-band-oled.ino"
+  },
+  {
     "title": "센서 테스트: 머리 압력센서",
     "file": "test-pressure.ino"
   },
   {
-    "title": "센서 테스트: 밴드 기울기",
+    "title": "센서 테스트: 밴드 기울기 (가상 펫으로)",
     "file": "test-tilt.ino"
   },
   {
