@@ -16,8 +16,6 @@ void loop() {
       pet.eat("banana");
     } else if (id == CARD_MEAT) {
       pet.eat("meat");
-    } else if (id == CARD_SNACK) {
-      pet.eat("snack");
     }
   } else {
     pet.drive(band.pitch(), band.roll());

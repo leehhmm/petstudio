@@ -291,7 +291,8 @@ void Pet::hug() { log("hug"); _face = FACE_LOVE; arms(90, 90); delay(1200); arms
 void Pet::sit() { ensure(); stop(); arms(0, 0); _sitting = true; delay(1400); _sitting = false; }
 
 // ---------- 감지하기 ----------
-int Pet::card() { ensure(); uint8_t c = _freshCard; _freshCard = 0; return c; }
+// 안에서는 '카드 번호 + 1'로 기억해요 (0 = 카드 없음)
+int Pet::card() { ensure(); uint8_t c = _freshCard; _freshCard = 0; return c ? (int)c - 1 : CARD_NONE; }
 bool Pet::touched() { ensure(); return _pressure > 300; }
 int Pet::pressure() { ensure(); return _pressure; }
 
@@ -335,7 +336,7 @@ void Pet::serviceTask() {
     if (huskyOk && now - lastHusky > 100) {
       lastHusky = now;
       uint8_t id = 0;
-      if (husky.request() && husky.available()) { HUSKYLENSResult r = husky.read(); if (r.ID > 0 && r.ID < 255) id = r.ID; }
+      if (husky.request() && husky.available()) { HUSKYLENSResult r = husky.read(); int n = (int)r.ID - PET_HL_ID_OFFSET; if (r.ID < 255 && n >= 0 && n <= 12 && (r.ID > 0 || PET_HL_ID_OFFSET == 0)) id = n + 1; }
       if (id) {
         if (id != _seenCard || now - _lastCardMs > 800) _freshCard = id;
         _seenCard = id;
