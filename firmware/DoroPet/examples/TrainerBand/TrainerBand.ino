@@ -22,7 +22,7 @@
 #define DEAD_ZONE 10        // 이 각도보다 덜 기울이면 '멈춤' (펫 라이브러리 drive()와 같은 값)
 #define PIN_LID 13          // 문양 보관함 리드 스위치 (뚜껑 안쪽 자석)
 #define LID_OPEN_LEVEL HIGH // 뚜껑이 닫히면 자석이 붙어 스위치가 닫히고 LOW
-#define PITCH_SIGN 1        // 밴드를 차는 방향에 따라 -1로 바꿔요
+#define PITCH_SIGN -1       // 앞으로 숙이면 + 가 되게 (우리 밴드는 센서가 뒤집혀 달려 있어서 -1). 반대로 나오면 1로 바꿔요
 #define ROLL_SIGN 1
 
 // 밴드 OLED: 0.96인치 SSD1306 128x64 (I2C, 4핀) 기준.
@@ -236,8 +236,8 @@ void loop() {
     lastOled = now;
     float power;
     // 실물 키트는 밴드 앞뒤 기울기 부호가 반대로 나와서 (펫은 모터 배선으로 맞춰 둠) 화면에서는 뒤집어서 판단해요
-    // 앞으로 기울이면 '앞으로', 뒤로 기울이면 '뒤로'가 나와요. 반대로 나오면 -pitchF 를 pitchF 로 바꿔요
-    int d = dirOf(-pitchF, rollF, power);
+    // 앞으로 기울이면 '앞으로', 뒤로 기울이면 '뒤로'가 나와요 (방향은 맨 위 PITCH_SIGN 하나로 맞춰요)
+    int d = dirOf(pitchF, rollF, power);
     drawBand(d, power, millis() - petSeen < 1000);
   }
   // 5초마다 밴드 상태를 시리얼에 알려 줘요
