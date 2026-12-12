@@ -16,10 +16,11 @@ void loop() {
   if (id == CARD_HAPPY) {
     pet.face("happy");
     pet.wag(3);
-  } else if (id == CARD_SPIN) {
+  } else if (id == CARD_EXCITED) {
     pet.spin();
-  } else if (id == CARD_MEAT) {
-    pet.eat("meat");
+  } else if (id == CARD_FOOD) {
+    pet.forward(150);   // 먹이: 톡톡 쪼아 먹는 시늉
+    pet.backward(150);
   }
 
   if (pet.touched()) {

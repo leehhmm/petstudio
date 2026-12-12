@@ -233,7 +233,7 @@ button.pill{cursor:pointer;font-family:inherit;color:inherit}
         </div>
 
         <div class="pane" id="pCards">
-          <div class="sec" style="margin-top:0">기본 문양 카드 13종 (0~3 동작 · 4~9 표정 · 10~12 먹이)</div>
+          <div class="sec" style="margin-top:0">기본 문양 카드 13종 (0~5 얼굴 연습 · 6~12 말)</div>
           <div class="cgrid" id="cardGrid"></div>
           <div class="sec">나만의 카드 만들기</div>
           <div class="maker">
@@ -290,11 +290,10 @@ const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){retu
 const toast=(m)=>{const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('on'),2200)};
 
 /* ---------- 카드 ---------- */
-// 문양 카드 13종 (AprilTag 36h11 번호 0~12, 2026-12-12 확정)
+// 문양 카드 13종 (AprilTag 36h11 번호 0~12, 2026-12-12 확정): 0~5 얼굴 연습, 6~12 말
 const BASE_CARDS=[
- [0,'CARD_RAISE','만세','동작'],[1,'CARD_HELLO','인사','동작'],[2,'CARD_TAIL','꼬리','동작'],[3,'CARD_SPIN','빙글빙글','동작'],
- [4,'CARD_HAPPY','happy','표정'],[5,'CARD_SAD','sad','표정'],[6,'CARD_SURPRISED','surprised','표정'],[7,'CARD_SLEEPY','sleepy','표정'],[8,'CARD_LOVE','love','표정'],[9,'CARD_ANGRY','angry','표정'],
- [10,'CARD_FISH','생선','먹이'],[11,'CARD_BANANA','바나나','먹이'],[12,'CARD_MEAT','고기','먹이']];
+ [0,'CARD_HAPPY','happy','얼굴'],[1,'CARD_SAD','sad','얼굴'],[2,'CARD_SURPRISED','surprised','얼굴'],[3,'CARD_SLEEPY','sleepy','얼굴'],[4,'CARD_LOVE','love','얼굴'],[5,'CARD_ANGRY','angry','얼굴'],
+ [6,'CARD_HELLO','안녕','말'],[7,'CARD_WELCOME','반가워','말'],[8,'CARD_PLAY','놀자','말'],[9,'CARD_EXCITED','신난다','말'],[10,'CARD_FOOD','먹이','말'],[11,'CARD_WAIT','기다려','말'],[12,'CARD_OKAY','괜찮아','말']];
 let myCards=store.get('pet-mycards')||[];
 const allCards=()=>[...BASE_CARDS.map(c=>({id:c[0],k:c[1],name:c[2],g:c[3]})),...myCards.map(c=>({id:c.id,k:'',name:c.name,g:'나만의 카드',mine:1}))];
 // 진짜 AprilTag 36h11 무늬 (번호 0~63). 6x6 안쪽 칸: 1 = 흰색 (AprilRobotics/apriltag tag36h11 그대로)
@@ -857,9 +856,9 @@ const HELP=[['펫 만들기',[['Pet pet(LION, SIM);','펫 객체를 만들어요
  ['움직이기',[['pet.drive(band.pitch(), band.roll());','밴드로 운전해요. 앞뒤로 기울이면 직진·후진, 좌우로 기울이면 그 방향으로 제자리 회전 (10° 이하는 무시)'],['pet.move(180, 180);','왼쪽 · 오른쪽 바퀴 속도를 정해요 (-255~255)'],['pet.forward(1000);','1초 동안 앞으로 가요. backward, left, right도 있어요'],['pet.stop();','멈춰요'],['pet.spin();','제자리에서 한 바퀴 돌아요. spin(2)는 두 바퀴']]],
  ['표현하기',[['pet.face("happy");','OLED 표정: 기본 표정 normal · happy · sad · surprised · sleepy · love · angry, 또는 \'표정 만들기\' 탭에서 그린 표정 이름'],['pet.wag(3);','꼬리 서보로 꼬리를 3번 흔들어요'],['pet.hello();','한 팔을 흔들며 인사해요'],['pet.dance();','춤을 춰요'],['pet.sit();','멈춰서 얌전히 앉아 있어요']]],
  ['팔 움직이기',[['pet.leftArm(90);','왼팔 각도: 0은 내림, 90은 앞으로, 180은 번쩍 올림. rightArm도 있어요'],['pet.arms(180, 0);','두 팔을 한 번에: (왼팔, 오른팔)'],['pet.raise();','만세! 두 팔을 번쩍 들었다 내려요'],['pet.flap(3);','양팔을 3번 파닥파닥'],['pet.wave(2);','오른팔로 2번 손 흔들기'],['pet.hug();','두 팔로 안아요']]],
- ['감지하기',[['int id = pet.card();','HuskyLens가 새로 본 카드 번호 0~12 (없으면 -1, CARD_NONE). 카드 한 장을 보여 주면 한 번만 알려 줘요. 0~3 동작(CARD_RAISE 만세 · CARD_HELLO 인사 · CARD_TAIL 꼬리 · CARD_SPIN 빙글빙글), 4~9 표정(CARD_HAPPY · SAD · SURPRISED · SLEEPY · LOVE · ANGRY), 10~12 먹이(CARD_FISH · CARD_BANANA · CARD_MEAT)'],['pet.touched()','머리를 쓰다듬고 있으면 true'],['pet.pressure()','머리 압력센서 값 0~4095'],['band.pitch()','밴드 앞뒤 기울기 (앞이 +)'],['band.roll()','밴드 좌우 기울기 (오른쪽이 +)'],['band.connected()','밴드 신호가 0.5초 안에 들어왔으면 true. 실물 펫에서 밴드가 꺼지면 멈추게 할 때 써요'],['band.lidOpen()','문양 보관함(카드함) 뚜껑이 열려 있으면 true. 스위치 입력으로 운전 모드와 카드 모드를 나눠요']]],
+ ['감지하기',[['int id = pet.card();','HuskyLens가 새로 본 카드 번호 0~12 (없으면 -1, CARD_NONE). 카드 한 장을 보여 주면 한 번만 알려 줘요. 0~5 얼굴 연습(CARD_HAPPY · SAD · SURPRISED · SLEEPY · LOVE · ANGRY), 6~12 말(CARD_HELLO 안녕 · CARD_WELCOME 반가워 · CARD_PLAY 놀자 · CARD_EXCITED 신난다 · CARD_FOOD 먹이 · CARD_WAIT 기다려 · CARD_OKAY 괜찮아)'],['pet.touched()','머리를 쓰다듬고 있으면 true'],['pet.pressure()','머리 압력센서 값 0~4095'],['band.pitch()','밴드 앞뒤 기울기 (앞이 +)'],['band.roll()','밴드 좌우 기울기 (오른쪽이 +)'],['band.connected()','밴드 신호가 0.5초 안에 들어왔으면 true. 실물 펫에서 밴드가 꺼지면 멈추게 할 때 써요'],['band.lidOpen()','문양 보관함(카드함) 뚜껑이 열려 있으면 true. 스위치 입력으로 운전 모드와 카드 모드를 나눠요']]],
  ['돌보기',[['pet.eat("fish");','먹이 주기: fish · banana · meat · snack. 좋아하는 먹이면 배고픔이 크게 줄어요'],['pet.mood()','기분 0~100'],['pet.hunger()','배고픔 0~100 (시간이 지나면 올라가요)'],['pet.addMood(10);','기분을 직접 올리거나 내려요']]],
- ['카드 번호 이름',[['CARD_RAISE','0번 만세. CARD_HELLO 1 인사, CARD_TAIL 2 꼬리, CARD_SPIN 3 빙글빙글'],['CARD_HAPPY','4번 happy. CARD_SAD 5, CARD_SURPRISED 6, CARD_SLEEPY 7, CARD_LOVE 8, CARD_ANGRY 9'],['CARD_FISH','10번 생선. CARD_BANANA 11 바나나, CARD_MEAT 12 고기'],['CARD_NONE','-1: 카드가 안 보일 때']]],
+ ['카드 번호 이름',[['CARD_HAPPY','0번 happy. CARD_SAD 1, CARD_SURPRISED 2, CARD_SLEEPY 3, CARD_LOVE 4, CARD_ANGRY 5 (얼굴 연습)'],['CARD_HELLO','6번 안녕. CARD_WELCOME 7 반가워, CARD_PLAY 8 놀자, CARD_EXCITED 9 신난다'],['CARD_FOOD','10번 먹이. CARD_WAIT 11 기다려, CARD_OKAY 12 괜찮아'],['CARD_NONE','-1: 카드가 안 보일 때']]],
  ['아두이노 기본',[['delay(500);','0.5초 기다려요'],['Serial.println("안녕");','시리얼 모니터에 출력해요'],['random(1, 7)','1~6 중 무작위 숫자'],['millis()','실행한 뒤 지난 시간(ms)']]]];
 $('helpList').innerHTML=HELP.map(([g,fs])=>`<div class="hg">${g}</div>`+fs.map(([c,d])=>`<div class="fn"><code>${esc(c)}</code><p>${d}</p><button class="mini" data-ins="${esc(c).replace(/"/g,'&quot;')}">넣기</button></div>`).join('')).join('')+
  '<p class="note" style="margin-top:14px">SIM에서는 loop()가 끝날 때마다 다시 실행되고, 동작 함수는 끝날 때까지 기다린 뒤 다음 줄로 넘어가요. 실물 펫(REAL)에서도 같은 함수가 같은 순서로 동작하도록 펫 라이브러리를 만들어요.</p>'+

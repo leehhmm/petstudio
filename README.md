@@ -106,13 +106,13 @@ Dockerfile을 빌드해 주는 호스팅 서비스(Render, Railway, Fly.io, 학�
 키트 번호가 1이 아니면 펫 코드도 `Pet pet(LION, REAL, 번호);`로 맞춥니다. 같은 번호끼리만 통신하므로 시연장에 여러 세트가 있어도 섞이지 않습니다.
 
 ### HuskyLens 카드 학습 (중요)
-카드는 13종(AprilTag 36h11, 카드 번호 0~12)입니다. 0~3 동작(만세·인사·꼬리·빙글빙글), 4~9 표정(happy·sad·surprised·sleepy·love·angry), 10~12 먹이(생선·바나나·고기).
+카드는 13종(AprilTag 36h11, 카드 번호 0~12)입니다. 0~5 얼굴 연습(happy·sad·surprised·sleepy·love·angry), 6~12 말(안녕·반가워·놀자·신난다·먹이·기다려·괜찮아). 13번부터는 학생이 만드는 카드입니다.
 
-HuskyLens 태그 인식 모드는 **학습한 순서대로 번호(ID 1, 2, 3...)**를 붙입니다. 그래서 각 펫의 HuskyLens에 카드 0번(만세)부터 12번(고기)까지 순서대로 한 번씩 학습시켜 둡니다. 그러면 HuskyLens 1번 = 카드 0번이 되고, 라이브러리가 1을 빼서 `pet.card()`가 카드에 적힌 번호(0~12)와 똑같이 나옵니다. 카드가 안 보이면 `CARD_NONE`(-1)입니다. HuskyLens가 카드 번호를 그대로 알려 주는 경우에는 `DoroPet.h`의 `PET_HL_ID_OFFSET`을 0으로 바꿉니다.
+HuskyLens 태그 인식 모드는 **학습한 순서대로 번호(ID 1, 2, 3...)**를 붙입니다. 그래서 각 펫의 HuskyLens에 카드 0번(happy)부터 12번(괜찮아)까지 순서대로 한 번씩 학습시켜 둡니다. 그러면 HuskyLens 1번 = 카드 0번이 되고, 라이브러리가 1을 빼서 `pet.card()`가 카드에 적힌 번호(0~12)와 똑같이 나옵니다. 카드가 안 보이면 `CARD_NONE`(-1)입니다. HuskyLens가 카드 번호를 그대로 알려 주는 경우에는 `DoroPet.h`의 `PET_HL_ID_OFFSET`을 0으로 바꿉니다.
 
 1. HuskyLens 기능 선택을 **Tag Recognition**으로 바꿉니다.
 2. 설정에서 **Learn Multiple**을 켭니다.
-3. 0번(만세) 카드를 비추고 학습 버튼을 누른 뒤, 1번, 2번 ... 12번(고기)까지 차례로 학습합니다.
+3. 0번(happy) 카드를 비추고 학습 버튼을 누른 뒤, 1번, 2번 ... 12번(괜찮아)까지 차례로 학습합니다.
 4. 프로토콜은 **UART 9600**으로 둡니다.
 
 11주차 "나만의 카드"에서는 새 문양을 14번째로 이어서 학습시키면 카드 13번이 됩니다. ㈜도로가 키트를 보낼 때 0~12번을 미리 학습해 두면 학생은 학습 과정 없이 바로 쓸 수 있습니다.
@@ -154,8 +154,8 @@ void setup() {
 void loop() {
   pet.drive(band.pitch(), band.roll());   // 손목으로 운전
   int id = pet.card();                    // 새로 본 카드 번호 0~12 (없으면 -1)
-  if (id == CARD_FISH) pet.eat("fish");
-  if (id == CARD_HELLO) pet.hello();    // 오른팔로 인사
+  if (id == CARD_FOOD) pet.forward(150);   // 먹이: 톡톡 쪼아 먹는 시늉
+  if (id == CARD_HELLO) pet.hello();    // 안녕: 한 팔 흔들기
   if (pet.touched()) { pet.flap(2); pet.wag(2); }   // 양팔 파닥파닥 + 꼬리
   delay(50);
 }

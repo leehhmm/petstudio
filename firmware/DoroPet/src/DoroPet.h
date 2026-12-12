@@ -37,16 +37,21 @@
 enum PetSpecies { PENGUIN = 0, MONKEY = 1, LION = 2 };
 enum PetMode { SIM = 0, REAL = 1 };
 
-// 문양 카드 13종 (AprilTag 36h11, 카드에 적힌 번호 0~12). 카드가 안 보이면 CARD_NONE(-1)
+// 문양 카드 13종 (AprilTag 36h11, 카드에 적힌 번호 0~12, 2026-12-12 확정). 카드가 안 보이면 CARD_NONE(-1)
+// 0~5 얼굴 연습 카드, 6~12 말 카드 (로봇이 몸짓으로 동물에게 전하는 말), 13번부터 학생이 만드는 카드
 enum PetCard {
   CARD_NONE = -1,
-  CARD_RAISE = 0, CARD_HELLO = 1, CARD_TAIL = 2, CARD_SPIN = 3,              // 동작: 만세, 인사, 꼬리, 빙글빙글
-  CARD_HAPPY = 4, CARD_SAD = 5, CARD_SURPRISED = 6, CARD_SLEEPY = 7,         // 표정
-  CARD_LOVE = 8, CARD_ANGRY = 9,
-  CARD_FISH = 10, CARD_BANANA = 11, CARD_MEAT = 12                           // 먹이: 생선, 바나나, 고기
+  CARD_HAPPY = 0, CARD_SAD = 1, CARD_SURPRISED = 2, CARD_SLEEPY = 3, CARD_LOVE = 4, CARD_ANGRY = 5,  // 얼굴
+  CARD_HELLO = 6,    // 안녕
+  CARD_WELCOME = 7,  // 반가워
+  CARD_PLAY = 8,     // 놀자
+  CARD_EXCITED = 9,  // 신난다
+  CARD_FOOD = 10,    // 먹이
+  CARD_WAIT = 11,    // 기다려
+  CARD_OKAY = 12     // 괜찮아
 };
 // HuskyLens가 알려 주는 번호와 카드 번호의 차이.
-// HuskyLens(1)은 태그를 학습시킨 순서대로 1, 2, 3...을 붙여요. 만세(0번) 카드부터 순서대로 학습시키면 HuskyLens 1번 = 카드 0번이라 1이에요.
+// HuskyLens(1)은 태그를 학습시킨 순서대로 1, 2, 3...을 붙여요. 0번(happy) 카드부터 순서대로 학습시키면 HuskyLens 1번 = 카드 0번이라 1이에요.
 // HuskyLens가 카드에 적힌 번호를 그대로 알려 주면 0으로 바꿔요.
 #ifndef PET_HL_ID_OFFSET
 #define PET_HL_ID_OFFSET 1
