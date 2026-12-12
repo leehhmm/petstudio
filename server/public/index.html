@@ -469,7 +469,7 @@ function compile(quiet){
     if(!/\bvoid\s+setup\s*\(/.test(src)&&!/\bvoid\s+loop\s*\(/.test(src)){log("오류: 펫 객체가 없어요. 맨 위에 Pet pet(LION, SIM); 처럼 만들어 주세요.",'er');return null}
     const o=(src.match(/\{/g)||[]).length,cl=(src.match(/\}/g)||[]).length;
     if(o!==cl){log(`오류: 중괄호 { } 개수가 맞지 않아요. 여는 괄호 ${o}개, 닫는 괄호 ${cl}개.`,'er');return null}
-    if(!quiet)log(`일반 아두이노 코드예요 (펫 객체 없음) · 가상 실행은 안 되고 실제 보드 업로드만 돼요 · ${src.split('\n').length}줄`,'mu');
+    if(!quiet)log(`일반 아두이노 코드예요 (펫 객체 없음) · 연습장 실행은 안 되고 로봇에 올리기만 돼요 · ${src.split('\n').length}줄`,'mu');
     return {raw:true,mode:'RAW'};
   }
   if(!SPEC_KO[decl[1]]){log(`오류: 펫 종류 '${decl[1]}'를 몰라요. PENGUIN, MONKEY, LION 중에서 골라요.`,'er');return null}
@@ -573,8 +573,8 @@ const ENV_NAMES=Object.keys(ENV);
 
 async function run(){
   const c=compile(true);if(!c){return}
-  if(c.raw){log('펫 객체가 없는 일반 아두이노 코드는 가상 펫에서 실행할 수 없어요. 실제 보드 업로드를 눌러요.','er');return}
-  if(c.mode==='REAL'){log('REAL 모드 코드예요. 가상 펫에서 실행하려면 툴바에서 SIM을 누르거나, 실제 보드 업로드를 눌러요.','er');return}
+  if(c.raw){log('펫 객체가 없는 일반 아두이노 코드는 연습장에서 실행할 수 없어요. '로봇에 올리기'를 눌러요.','er');return}
+  if(c.mode==='REAL'){log('밤 실전(REAL) 코드예요. 연습장에서 실행하려면 툴바에서 ☀ 낮 연습을 누르거나, 오늘 밤 보내기를 눌러요.','er');return}
   stop(true);running=true;const tok=++runTok;
   Object.assign(S,{x:400,y:300,hd:0,vl:0,vr:0,face:'normal',sit:0,cardFresh:false,armL:0,armR:0});
   setRunUI(true);showCon('cSer');serWrite('— 가상 실행 시작 —',1);
@@ -594,7 +594,7 @@ const mode=()=>{const d=petDecl(ta.value);return d&&d.mode?d.mode:'SIM'};
 function setMode(m){
   if(!setPetDecl({mode:m})){toast('코드에 Pet 선언이 없어요');return}
   syncModeUI();
-  log(`모드 변경: Pet 선언의 단어 하나를 ${m}(으)로 바꿨어요. 같은 코드가 ${m==='SIM'?'가상 펫':'실물 펫'}을 움직여요.`,'ok');
+  log(`${m==='SIM'?'☀ 낮 연습':'☾ 밤 실전'}: Pet 선언의 단어 하나를 ${m}(으)로 바꿨어요. 같은 코드가 ${m==='SIM'?'연습장의 가상 펫':'진짜 로봇'}을 움직여요.`,'ok');
 }
 function syncModeUI(){const m=mode();if($('upLbl'))$('upLbl').textContent=m==='REAL'?'오늘 밤 보내기':'로봇에 올리기';$('uploadBtn').classList.toggle('night',m==='REAL');$('mSim').classList.toggle('on',m==='SIM');$('mReal').classList.toggle('on',m==='REAL');if(!running)$('runBtn').disabled=m==='REAL'}
 function syncSpeciesFromCode(){const d=petDecl(ta.value);if(d&&SPEC_KO[d.sp]){S.species=d.sp;$('species').value=d.sp}syncModeUI()}
@@ -702,7 +702,7 @@ $('compileBtn').onclick=async()=>{const c=compile(false);if(!c)return;if(busyUp)
 $('uploadBtn').onclick=async()=>{
   if(busyUp){log('다른 업로드(컴파일)가 아직 진행 중이에요. 그게 끝난 뒤에 다시 눌러 주세요.','er');return}
   const c=compile(false);if(!c)return;
-  if(c.mode==='SIM'){log('지금은 SIM 모드예요. 실물 펫에 올리려면 툴바에서 REAL을 눌러 Pet 선언을 바꿔 주세요.','er');return}
+  if(c.mode==='SIM'){log('지금은 ☀ 낮 연습(SIM)이에요. 로봇에 보내려면 툴바에서 ☾ 밤 실전을 눌러 주세요.','er');return}
   // 크롬은 버튼을 누른 직후에만 포트 고르기 창을 띄울 수 있어서, 컴파일 전에 먼저 보드를 골라요
   log('업로드할 보드의 USB 포트를 골라 주세요.','mu');
   const p=await pickPort();if(!p)return;
@@ -731,7 +731,7 @@ $('bleBtn').onclick=async()=>{
       if(alive===1||(raw.length<=11&&Number.isFinite(wl)))twinUpdate({wl,wr,face:fc,mood:m,hunger:h,pressure:f,card:c,sp,aL,aR,pose,fname:raw[16]||''},'밴드');
       if((fl&1)&&!nameWait&&!running)askName(true)
     }});
-    await ch.startNotifications();B.real=true;$('bandDot').classList.add('on');$('bleBtn').textContent='● '+dev.name;log(`밴드 연결됨: ${dev.name}. REAL 모드에서는 실물 펫의 상태가 화면 속 펫에 그대로 보여요(디지털 트윈).`,'ok');
+    await ch.startNotifications();B.real=true;$('bandDot').classList.add('on');$('bleBtn').textContent='● '+dev.name;log(`밴드 연결됨: ${dev.name}. 실물 로봇의 상태가 연습장 속 로봇에 그대로 보여요(디지털 트윈).`,'ok');
     dev.addEventListener('gattserverdisconnected',()=>{B.real=false;B.wheelLogged=false;B.twin=false;$('bandDot').classList.remove('on');$('bleBtn').textContent='● 밴드 연결';log('밴드 연결이 끊겼어요.','er')});
   }catch(e){log('밴드 연결 안 됨: '+(e.name==='NotFoundError'?'장치를 고르지 않았어요. 목록이 비어 있었다면 밴드 보드에 전원이 들어와 있는지, 컴퓨터 블루투스가 켜져 있는지 확인해 주세요.':e.message),'er')}
 };
@@ -1104,7 +1104,7 @@ function frame(now){
 /* ---------- 시작 ---------- */
 renderCards();renderMaker();setLid(false);
 {const draft=store.get('pet-draft-v3');setCode(draft||EX_FALLBACK);loadExamples().then(()=>{if(!draft&&EX_DEFAULT)setCode(EX[EX_DEFAULT])})}
-log('펫 공작소예요. SIM으로 가상 펫에서 먼저 확인하고, REAL로 바꿔 실제 펫에 업로드해요.','mu');
+log('펫 공작소예요. ☀ 낮 연습으로 연습장에서 먼저 확인하고, ☾ 밤 실전으로 바꿔 오늘 밤 로봇에 보내요.','mu');
 log('가상 밴드: 오른쪽 패드를 끌거나 방향키 · 카드 버튼 · 머리 쓰다듬기','mu');
 fit();requestAnimationFrame(frame);
 }
