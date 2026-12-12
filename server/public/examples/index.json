@@ -5,6 +5,10 @@
     "default": true
   },
   {
+    "title": "완성본: 12주 모든 기능 (최종 시연)",
+    "file": "final-all.ino"
+  },
+  {
     "title": "2주 · 장치가 깨어나다 (빈칸)",
     "file": "week02-wake.ino"
   },
