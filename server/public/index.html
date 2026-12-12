@@ -604,11 +604,12 @@ function setRunUI(on){$('runBtn').disabled=on||mode()==='REAL';$('stopBtn').disa
 /* ---------- 툴바 ---------- */
 const mode=()=>{const d=petDecl(ta.value);return d&&d.mode?d.mode:'SIM'};
 function setMode(m){
+  if(!petDecl(ta.value)){syncModeUI();toast('펫이 없는 일반 코드(밴드·부품 테스트)는 낮·밤 상관없이 [보드에 올리기]로 바로 올라가요');log('펫이 없는 일반 코드예요 (밴드 펌웨어, 부품 테스트 등). 낮·밤을 바꿀 필요 없이 [보드에 올리기]를 누르면 바로 올라가요.','mu');return}
   if(!setPetDecl({mode:m})){toast('코드에 Pet 선언이 없어요');return}
   syncModeUI();
   log(`${m==='SIM'?'☀ 낮 연습':'☾ 밤 실전'}: Pet 선언의 단어 하나를 ${m}(으)로 바꿨어요. 같은 코드가 ${m==='SIM'?'연습장의 가상 펫':'진짜 로봇'}을 움직여요.`,'ok');
 }
-function syncModeUI(){const m=mode();if($('upLbl'))$('upLbl').textContent=m==='REAL'?'오늘 밤 보내기':'로봇에 올리기';$('uploadBtn').classList.toggle('night',m==='REAL');$('mSim').classList.toggle('on',m==='SIM');$('mReal').classList.toggle('on',m==='REAL');if(!running)$('runBtn').disabled=m==='REAL'}
+function syncModeUI(){const m=mode(),raw=!petDecl(ta.value);if($('upLbl'))$('upLbl').textContent=raw?'보드에 올리기':m==='REAL'?'오늘 밤 보내기':'로봇에 올리기';$('uploadBtn').classList.toggle('night',!raw&&m==='REAL');$('mSim').classList.toggle('on',m==='SIM');$('mReal').classList.toggle('on',m==='REAL');if(!running)$('runBtn').disabled=m==='REAL'}
 function syncSpeciesFromCode(){const d=petDecl(ta.value);if(d&&SPEC_KO[d.sp]){S.species=d.sp;$('species').value=d.sp}syncModeUI()}
 $('mSim').onclick=()=>{stop(true);setMode('SIM')};$('mReal').onclick=()=>{stop(true);setMode('REAL')};
 $('species').onchange=e=>{const v=e.target.value;S.species=v;setPetDecl({sp:v})};
@@ -719,7 +720,7 @@ $('uploadBtn').onclick=async()=>{
   log('업로드할 보드의 USB 포트를 골라 주세요.','mu');
   const p=await pickPort();if(!p)return;
   busyUp=true;$('uploadBtn').disabled=true;
-  try{const j=await serverCompile('/api/compile',{code:ta.value,faces:c.raw?[]:facesPayload()});if(j&&await flash(j.bin,'펫 로봇',p))setTimeout(openSerial,1200)}
+  try{const j=await serverCompile('/api/compile',{code:ta.value,faces:c.raw?[]:facesPayload()});if(j&&await flash(j.bin,c.raw?'보드':'펫 로봇',p))setTimeout(openSerial,1200)}
   finally{busyUp=false;$('uploadBtn').disabled=false}
 };
 $('tBand').onclick=()=>{$('dlg').hidden=false;$('kitIn').focus()};
