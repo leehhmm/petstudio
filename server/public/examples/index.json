@@ -51,5 +51,13 @@
   {
     "title": "센서 테스트: 바퀴 모터",
     "file": "test-motor.ino"
+  },
+  {
+    "title": "센서 테스트: 팔 · 꼬리 서보",
+    "file": "test-servo.ino"
+  },
+  {
+    "title": "센서 테스트: HuskyLens 카드 인식",
+    "file": "test-husky.ino"
   }
 ]
