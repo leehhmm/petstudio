@@ -573,7 +573,7 @@ const ENV_NAMES=Object.keys(ENV);
 
 async function run(){
   const c=compile(true);if(!c){return}
-  if(c.raw){log('펫 객체가 없는 일반 아두이노 코드는 연습장에서 실행할 수 없어요. '로봇에 올리기'를 눌러요.','er');return}
+  if(c.raw){log('펫 객체가 없는 일반 아두이노 코드는 연습장에서 실행할 수 없어요. [로봇에 올리기]를 눌러요.','er');return}
   if(c.mode==='REAL'){log('밤 실전(REAL) 코드예요. 연습장에서 실행하려면 툴바에서 ☀ 낮 연습을 누르거나, 오늘 밤 보내기를 눌러요.','er');return}
   stop(true);running=true;const tok=++runTok;
   Object.assign(S,{x:400,y:300,hd:0,vl:0,vr:0,face:'normal',sit:0,cardFresh:false,armL:0,armR:0});
