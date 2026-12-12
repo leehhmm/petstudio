@@ -1,12 +1,12 @@
 [
   {
-    "title": "중간발표 시연: 운전 + 표정 + 팔",
-    "file": "demo-midterm.ino",
+    "title": "완성본: 12주 모든 기능 (최종 시연)",
+    "file": "final-all.ino",
     "default": true
   },
   {
-    "title": "완성본: 12주 모든 기능 (최종 시연)",
-    "file": "final-all.ino"
+    "title": "중간발표 시연: 운전 + 표정 + 팔",
+    "file": "demo-midterm.ino"
   },
   {
     "title": "2주 · 장치가 깨어나다 (빈칸)",
