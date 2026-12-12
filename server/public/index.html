@@ -112,7 +112,7 @@ button{cursor:pointer}
 .tcard svg{width:70px;height:70px}
 .tcard .id{font:12px 'JetBrains Mono',monospace;color:var(--muted)}
 .tcard .nm{font-weight:700;font-size:14px}
-.tcard .gp{font:12px 'JetBrains Mono',monospace;color:var(--muted);overflow-wrap:anywhere}
+.tcard .gp{font:11px 'JetBrains Mono',monospace;color:var(--muted);overflow-wrap:anywhere;letter-spacing:-.02em}
 .tcard.mine{border-color:var(--lime);background:var(--soft)}
 .sec{font:20px Jua,sans-serif;margin:16px 0 8px}
 .maker{display:grid;gap:10px;background:var(--soft);border:1px solid var(--line);border-radius:16px;padding:14px}
@@ -242,7 +242,7 @@ button.pill{cursor:pointer;font-family:inherit;color:inherit}
             <div class="steps" id="mkSteps"></div>
             <pre class="snip" id="mkCode"></pre>
             <div class="row"><button class="btn primary" id="mkSave">카드 저장</button><button class="btn" id="mkInsert">loop()에 코드 넣기</button><button class="btn" id="mkCopy">코드 복사</button></div>
-            <p class="note">저장한 카드는 가상 밴드의 카드 버튼에 추가돼요. 실제 수업에서 쓸 인쇄용 문양은 HuskyLens 태그 모드가 읽는 공식 태그 이미지로 출력해요. 여기 그림은 카드 구분용 미리보기예요.</p>
+            <p class="note">저장한 카드는 가상 밴드의 카드 버튼에 추가돼요. 카드 그림은 실제 카드와 같은 AprilTag 36h11 무늬예요. 나만의 카드도 그 번호의 진짜 태그 무늬가 나와서, 그대로 인쇄해 HuskyLens에 학습시킬 수 있어요.</p>
           </div>
         </div>
 
@@ -297,10 +297,12 @@ const BASE_CARDS=[
  [10,'CARD_FISH','생선','먹이'],[11,'CARD_BANANA','바나나','먹이'],[12,'CARD_MEAT','고기','먹이']];
 let myCards=store.get('pet-mycards')||[];
 const allCards=()=>[...BASE_CARDS.map(c=>({id:c[0],k:c[1],name:c[2],g:c[3]})),...myCards.map(c=>({id:c.id,k:'',name:c.name,g:'나만의 카드',mine:1}))];
-function tagSVG(id,dark='#23402A',light='#F7FBEF'){
-  let h=id*2654435761>>>0,cells='';
-  for(let y=0;y<4;y++)for(let x=0;x<4;x++){h=(h*1103515245+12345)>>>0;if((h>>>16)&1)cells+=`<rect x="${20+x*10}" y="${20+y*10}" width="10" height="10" fill="${light}"/>`}
-  return `<svg viewBox="0 0 80 80" aria-label="${id}번 문양"><rect x="2" y="2" width="76" height="76" rx="8" fill="${dark}"/><rect x="10" y="10" width="60" height="60" fill="${light}"/><rect x="20" y="20" width="40" height="40" fill="${dark}"/>${cells}</svg>`;
+// 진짜 AprilTag 36h11 무늬 (번호 0~63). 6x6 안쪽 칸: 1 = 흰색 (AprilRobotics/apriltag tag36h11 그대로)
+const TAG36H11=["110101011101011000101000010110000100", "110110010111111100011000101101001001", "110111010010100000001001000100001110", "111001000111100111101001110010011000", "111010111100101111001010100000100010", "111100110001110110101011001110101100", "000001010110101001011101000010000101", "000100000110010100101110000111010100", "001000101011000111011111111010101101", "001001100101101011010000010001110010", "001101001111111010010001101110000110", "001111111111100101100010110011010101", "010000111010001001010011001010011010", "010001110100101101000011100001011111", "010011101001110100100100001111101001", "010100100100011000010100100110101110", "010110011001011111110101010100111000", "011010000011101110110110110001001100", "011010111110010010100111001000010001", "011111100011000101011000111011101010", "100000011101101001001001010010101111", "100001011000001100111001101001110100", "100011001101010100011010010111111110", "100111110010000111001100001011010111", "101000101100101010111100100010011100", "101011011100010110001101100111101011", "101100010110111001111101111110110000", "101110001100000001011110101100111010", "110100100101111011110001001110011101", "110101100000011111100001100101100010", "111001001010101110100011000001110110", "001011011101111001101010001111011010", "010000111101010000001100011001111000", "010101100010000010111110001101010001", "011001001100010001111111101001100101", "011010000110110101110000000000101010", "011011000001011001100000010111101111", "011011111011111101010000101110110100", "100011010000011011010011100111011100", "100111110101001110000101011010110101", "101011011111011101000110110111001001", "101111001001101100001000010011011101", "110100101001000010101010011101111011", "110110011110001010001011001100000101", "111001001101110101011100010001010100", "111110101101001011111110011011110010", "000110000001101010000001010100011010", "001001101011111001000010110000101110", "001011100001000000100011011110111000", "010000000101110011010101010010010001", "011101110100001011101010101100011100", "100001011110011010101100001000110000", "100011010011100010001100110110111010", "100111111000010100111110101010010011", "110001000001111010100010010001000101", "110011110001100101110011010110010100", "000101001010001101001010001100110011", "001100011110101011001101000101011011", "011011000111100111010010110110101011", "011100111100101110110011100100110101", "100010011100000101010101101111010011", "100011010110101001000110000110011000", "100100010001001100110110011101011101", "101001110000100011011000100111111011"];
+function tagSVG(id,dark='#111',light='#fff'){
+  const b=TAG36H11[id];let cells='';
+  if(b)for(let k=0;k<36;k++)if(b[k]==='1')cells+=`<rect x="${20+(k%6)*10}" y="${20+Math.floor(k/6)*10}" width="10" height="10" fill="${light}"/>`;
+  return `<svg viewBox="0 0 100 100" shape-rendering="crispEdges" aria-label="${id}번 문양 (AprilTag 36h11)"><rect width="100" height="100" fill="${light}"/><rect x="10" y="10" width="80" height="80" fill="${dark}"/>${cells}</svg>`;
 }
 
 /* ---------- 예제 ---------- */
@@ -943,7 +945,8 @@ function drawPet(c,t){
   if(performance.now()<S.eatUntil){c.font='bold 13px "Noto Sans KR",sans-serif';c.textAlign='center';const tx='냠냠 '+FOOD_KO[S.food],tw=c.measureText(tx).width+16;c.fillStyle='rgba(255,254,248,.95)';rr(c,-tw/2-46,-112,tw,24,12);c.fill();c.fillStyle='#23402A';c.fillText(tx,-46,-95)}
   c.restore();
   if(performance.now()<S.cardUntil){c.save();c.translate(S.x+82,S.y-150);c.rotate(.12);c.fillStyle='#FFFEF8';c.strokeStyle='#A8D86E';c.lineWidth=3;rr(c,-26,-32,52,64,8);c.fill();c.stroke();
-    c.fillStyle='#23402A';c.fillRect(-18,-24,36,36);c.fillStyle='#F7FBEF';c.fillRect(-13,-19,26,26);c.fillStyle='#23402A';c.fillRect(-8,-14,16,16);
+    {const b=TAG36H11[S.cardId]||'',u=4;c.fillStyle='#fff';c.fillRect(-20,-26,40,40);c.fillStyle='#111';c.fillRect(-16,-22,32,32);c.fillStyle='#fff';   // 진짜 태그 무늬
+     for(let k=0;k<36;k++)if(b[k]==='1')c.fillRect(-12+(k%6)*u,-18+Math.floor(k/6)*u,u,u)}
     c.font='bold 12px "JetBrains Mono",monospace';c.textAlign='center';c.fillText(S.cardId,0,26);c.restore()}
   if(B.lid){c.font='bold 13px "Noto Sans KR",sans-serif';c.textAlign='center';const t='카드 모드',tw=c.measureText(t).width+16;c.fillStyle='rgba(35,64,42,.85)';rr(c,S.x-tw/2,S.y+50,tw,22,11);c.fill();c.fillStyle='#E4F4CC';c.fillText(t,S.x,S.y+66)}
   if(S.name){c.font='bold 15px "Noto Sans KR",sans-serif';c.textAlign='center';const w=c.measureText(S.name).width+18;c.fillStyle='rgba(255,254,248,.92)';rr(c,S.x-w/2,S.y+20,w,24,12);c.fill();c.fillStyle='#23402A';c.fillText(S.name,S.x,S.y+37)}
