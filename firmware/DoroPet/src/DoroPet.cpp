@@ -22,7 +22,7 @@
 #define PET_PIN_OLED_RST -1
 #endif
 #ifndef PET_MAX_SPEED
-#define PET_MAX_SPEED 200   // 바퀴 최고 출력 (255가 최대). 배터리가 약하면 낮춰요
+#define PET_MAX_SPEED 255   // 바퀴 최고 출력 (255가 최대). 보드가 자꾸 재시작하면 200으로 낮춰요 (2026-12-13 200 → 255)
 #endif
 #ifndef PET_RAMP_STEP
 #define PET_RAMP_STEP 12    // 20ms마다 올리는 양 (작을수록 부드럽게 출발, 0→200까지 약 0.35초)

@@ -151,7 +151,7 @@ void setup() {
   if (oledOk) {
     oled.setI2CAddress(oledAddr * 2);
     oled.begin();
-    oled.setBusClock(400000);
+    oled.setBusClock(100000);   // 느리게 해서 선이 길거나 흔들려도 덜 끊기게
     oled.clearBuffer(); oled.setFont(u8g2_font_unifont_t_korean2); oled.drawUTF8(8, 38, "밴드 준비 중"); oled.sendBuffer();
   } else Serial.printf("[밴드] OLED를 찾지 못했어요 (SDA %d, SCL %d). 화살표 없이 계속해요.\n", OLED_SDA, OLED_SCL);
   // 처음 1초 동안의 자세를 0도로 맞춤 (손목을 편하게 둔 상태)
@@ -191,7 +191,7 @@ void setup() {
   Serial.printf("[밴드] 준비 완료 · %s · 키트 %d · 무선 채널 %d\n", name, KIT_ID, PET_RADIO_CHANNEL);
 }
 
-uint32_t lastSend = 0, lastBle = 0, lastDiag = 0, sendFail = 0, lastOled = 0;
+uint32_t lastSend = 0, lastBle = 0, lastDiag = 0, sendFail = 0, lastOled = 0, lastOledFix = 0;
 
 void loop() {
   float p, r;
@@ -235,10 +235,15 @@ void loop() {
   if (oledOk && now - lastOled >= 100) {
     lastOled = now;
     float power;
-    // 실물 키트는 밴드 앞뒤 기울기 부호가 반대로 나와서 (펫은 모터 배선으로 맞춰 둠) 화면에서는 뒤집어서 판단해요
     // 앞으로 기울이면 '앞으로', 뒤로 기울이면 '뒤로'가 나와요 (방향은 맨 위 PITCH_SIGN 하나로 맞춰요)
     int d = dirOf(pitchF, rollF, power);
     drawBand(d, power, millis() - petSeen < 1000);
+  }
+  // OLED가 흔들림·정전기로 꺼지거나 멈춰도 3초마다 다시 켜 줘요 (화면이 잠깐 깜빡일 수 있어요)
+  if (oledOk && now - lastOledFix >= 3000) {
+    lastOledFix = now;
+    oled.initDisplay();
+    oled.setPowerSave(0);
   }
   // 5초마다 밴드 상태를 시리얼에 알려 줘요
   if (now - lastDiag > 5000) {
