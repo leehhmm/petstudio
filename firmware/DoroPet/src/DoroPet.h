@@ -14,7 +14,7 @@
 #define PET_PIN_SDA 21   // OLED 핀 헤더 SDA (2.42" OLED SSD1309)
 #define PET_PIN_SCL 22   // OLED 핀 헤더 SCL
 #ifndef PET_PIN_OLED_RST
-#define PET_PIN_OLED_RST 19  // OLED RES (켤 때마다 리셋 신호를 줘요. 3.3V에 바로 꽂았으면 -1)
+#define PET_PIN_OLED_RST 23  // OLED RES (켤 때마다 리셋 신호를 줘요. 3.3V에 바로 꽂았으면 -1)
 #endif
 #define PET_PIN_HL_RX 5  // ESP32가 받는 핀 <- HuskyLens T(초록)
 #define PET_PIN_HL_TX 15 // ESP32가 보내는 핀 -> HuskyLens R(파랑)
