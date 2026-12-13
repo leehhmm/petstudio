@@ -13,7 +13,7 @@ void loop() {
     // 카드 모드: 보관함을 열면 멈추고 문양 카드를 읽어요
     pet.stop();
     int id = pet.card();
-    // 0~5 얼굴 연습 카드: 그 표정을 지어요
+    // 1~6 얼굴 연습 카드: 그 표정을 지어요
     if (id == CARD_HAPPY) {
       pet.face("happy");
     } else if (id == CARD_SAD) {
@@ -27,7 +27,7 @@ void loop() {
     } else if (id == CARD_ANGRY) {
       pet.face("angry");
     }
-    // 6~12 말 카드: 로봇이 몸짓으로 말을 전해요
+    // 7~13 말 카드: 로봇이 몸짓으로 말을 전해요
     else if (id == CARD_HELLO) {          // 안녕: 한 팔 흔들기
       pet.hello();
     } else if (id == CARD_WELCOME) {      // 반가워: 두 팔 번쩍

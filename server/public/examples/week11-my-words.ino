@@ -1,7 +1,7 @@
 // 11주 · 나만의 말
 // CCTV: 동물이 로봇과 몸 하나 거리까지 다가왔다. 한의 마지막 쪽지: "이제 네 말을 만들어."
 // 배우는 것: 인공지능은 데이터로 배워요 · 단계 변수(step)로 순서 있는 밤 루틴
-// 할 일: 나만의 카드를 그려 13번으로 학습시켜요 (한 각도만 vs 여러 각도·거리 비교)
+// 할 일: 나만의 카드를 그려 14번으로 학습시켜요 (한 각도만 vs 여러 각도·거리 비교)
 // 지난주까지 만든 기능은 그대로 들어 있어요. 이번 주에 새로 생긴 부분은 "===== 11주" 아래에 있어요
 Pet pet(LION, SIM);
 int mood = 50;      // 6주: 로봇의 기분 (0 ~ 100)
@@ -155,12 +155,12 @@ void showOkay() {          // 괜찮아: 멈추고 눈만 천천히 깜빡
 }
 
 // ===== 11주 · 나만의 말과 밤 루틴 =====
-void myCard() {            // 13번: 나만의 카드
+void myCard() {            // 14번: 나만의 카드
   pet.face("love");
   pet.hug();
   pet.wag(3);
 }
-// 안녕 → 먹이 → 괜찮아 → 13번 을 순서대로 보여 주면 루틴 완성!
+// 안녕 → 먹이 → 괜찮아 → 14번 을 순서대로 보여 주면 루틴 완성!
 void checkRoutine(int id) {
   if (step == 0 && id == CARD_HELLO) {
     step = 1;
@@ -179,7 +179,7 @@ void checkRoutine(int id) {
     Serial.println("밤 루틴 완성!");
     step = 0;
   }
-  else if (id >= 6) {
+  else if (id >= 7) {
     step = 0;              // 말 카드 순서가 틀리면 처음부터
   }
   Serial.print("밤 루틴 단계 ");
@@ -194,7 +194,7 @@ void handleCard(int id) {
   if (id == CARD_SLEEPY) pet.face("sleepy");
   if (id == CARD_LOVE) pet.face("love");
   if (id == CARD_ANGRY) pet.face("angry");
-  if (id >= 0 && id <= 5) delay(1500);     // 표정을 잠깐 보여 줘요
+  if (id >= 1 && id <= 6) delay(1500);     // 표정을 잠깐 보여 줘요
   if (id == CARD_HELLO) sayHello();
   if (id == CARD_WELCOME) sayWelcome();
   if (id == CARD_PLAY) sayPlay();
@@ -202,7 +202,7 @@ void handleCard(int id) {
   if (id == CARD_FOOD) showFood();
   if (id == CARD_WAIT) showWait();
   if (id == CARD_OKAY) showOkay();
-  if (id == 13) myCard();
+  if (id == 14) myCard();
   checkRoutine(id);
 }
 

@@ -41,24 +41,23 @@
 enum PetSpecies { PENGUIN = 0, MONKEY = 1, LION = 2 };
 enum PetMode { SIM = 0, REAL = 1 };
 
-// 문양 카드 13종 (AprilTag 36h11, 카드에 적힌 번호 0~12, 2026-12-12 확정). 카드가 안 보이면 CARD_NONE(-1)
-// 0~5 얼굴 연습 카드, 6~12 말 카드 (로봇이 몸짓으로 동물에게 전하는 말), 13번부터 학생이 만드는 카드
+// 문양 카드 13종 (AprilTag 36h11, 2026-12-13부터 카드 번호 1~13). 카드가 안 보이면 CARD_NONE(-1)
+// 1~6 얼굴 연습 카드, 7~13 말 카드 (로봇이 몸짓으로 동물에게 전하는 말), 14번부터 학생이 만드는 카드
+// HuskyLens에 1번(happy)부터 순서대로 학습시키면 HuskyLens ID = 카드 번호가 돼요
 enum PetCard {
   CARD_NONE = -1,
-  CARD_HAPPY = 0, CARD_SAD = 1, CARD_SURPRISED = 2, CARD_SLEEPY = 3, CARD_LOVE = 4, CARD_ANGRY = 5,  // 얼굴
-  CARD_HELLO = 6,    // 안녕
-  CARD_WELCOME = 7,  // 반가워
-  CARD_PLAY = 8,     // 놀자
-  CARD_EXCITED = 9,  // 신난다
-  CARD_FOOD = 10,    // 먹이
-  CARD_WAIT = 11,    // 기다려
-  CARD_OKAY = 12     // 괜찮아
+  CARD_HAPPY = 1, CARD_SAD = 2, CARD_SURPRISED = 3, CARD_SLEEPY = 4, CARD_LOVE = 5, CARD_ANGRY = 6,  // 얼굴
+  CARD_HELLO = 7,    // 안녕
+  CARD_WELCOME = 8,  // 반가워
+  CARD_PLAY = 9,     // 놀자
+  CARD_EXCITED = 10, // 신난다
+  CARD_FOOD = 11,    // 먹이
+  CARD_WAIT = 12,    // 기다려
+  CARD_OKAY = 13     // 괜찮아
 };
-// HuskyLens가 알려 주는 번호와 카드 번호의 차이.
-// HuskyLens(1)은 태그를 학습시킨 순서대로 1, 2, 3...을 붙여요. 0번(happy) 카드부터 순서대로 학습시키면 HuskyLens 1번 = 카드 0번이라 1이에요.
-// HuskyLens가 카드에 적힌 번호를 그대로 알려 주면 0으로 바꿔요.
+// HuskyLens가 알려 주는 ID와 카드 번호의 차이. 1번 카드부터 순서대로 학습시켰으면 0 (ID = 카드 번호)
 #ifndef PET_HL_ID_OFFSET
-#define PET_HL_ID_OFFSET 1
+#define PET_HL_ID_OFFSET 0
 #endif
 
 // 펫 공작소(앱)의 명령 버튼으로 보내는 명령: 밴드 블루투스 → 밴드 → 펫
@@ -157,7 +156,7 @@ class Pet {
   uint8_t kit() { return _kit; }
 
   // 감지하기
-  int card();     // 새로 본 카드 번호 0~12 (카드 한 장에 한 번만). 없으면 CARD_NONE(-1)
+  int card();     // 새로 본 카드 번호 1~13, 학생 카드 14~ (카드 한 장에 한 번만). 없으면 CARD_NONE(-1)
   int command();  // 앱에서 보낸 명령 (CMD_RAISE 만세, CMD_HELLO 인사 ...). 한 번 읽으면 0으로 돌아가요
   bool touched();
   int pressure();

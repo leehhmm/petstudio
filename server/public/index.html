@@ -291,7 +291,7 @@ button.pill{cursor:pointer;font-family:inherit;color:inherit}
         </div>
 
         <div class="pane" id="pCards">
-          <div class="sec" style="margin-top:0">기본 문양 카드 13종 (0~5 얼굴 연습 · 6~12 말)</div>
+          <div class="sec" style="margin-top:0">기본 문양 카드 13종 (1~6 얼굴 연습 · 7~13 말)</div>
           <div class="cgrid" id="cardGrid"></div>
           <div class="sec">나만의 카드 만들기</div>
           <div class="maker">
@@ -356,16 +356,18 @@ const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){retu
 const toast=(m)=>{const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('on'),2200)};
 
 /* ---------- 카드 ---------- */
-// 문양 카드 13종 (AprilTag 36h11 번호 0~12, 2026-12-12 확정): 0~5 얼굴 연습, 6~12 말
+// 문양 카드 13종 (2026-12-13부터 카드 번호 1~13, 무늬는 AprilTag 36h11 0~12): 1~6 얼굴 연습, 7~13 말
 const BASE_CARDS=[
- [0,'CARD_HAPPY','happy','얼굴'],[1,'CARD_SAD','sad','얼굴'],[2,'CARD_SURPRISED','surprised','얼굴'],[3,'CARD_SLEEPY','sleepy','얼굴'],[4,'CARD_LOVE','love','얼굴'],[5,'CARD_ANGRY','angry','얼굴'],
- [6,'CARD_HELLO','안녕','말'],[7,'CARD_WELCOME','반가워','말'],[8,'CARD_PLAY','놀자','말'],[9,'CARD_EXCITED','신난다','말'],[10,'CARD_FOOD','먹이','말'],[11,'CARD_WAIT','기다려','말'],[12,'CARD_OKAY','괜찮아','말']];
+ [1,'CARD_HAPPY','happy','얼굴'],[2,'CARD_SAD','sad','얼굴'],[3,'CARD_SURPRISED','surprised','얼굴'],[4,'CARD_SLEEPY','sleepy','얼굴'],[5,'CARD_LOVE','love','얼굴'],[6,'CARD_ANGRY','angry','얼굴'],
+ [7,'CARD_HELLO','안녕','말'],[8,'CARD_WELCOME','반가워','말'],[9,'CARD_PLAY','놀자','말'],[10,'CARD_EXCITED','신난다','말'],[11,'CARD_FOOD','먹이','말'],[12,'CARD_WAIT','기다려','말'],[13,'CARD_OKAY','괜찮아','말']];
 let myCards=store.get('pet-mycards')||[];
+// 2026-12-13 카드 번호가 1~13으로 바뀌어서, 예전에 만든 나만의 카드(13번~)는 14번부터로 옮겨요
+if(myCards.some(c=>c.id<=13)){let n=14;myCards=myCards.sort((a,b)=>a.id-b.id).map(c=>({...c,id:n++}));store.set('pet-mycards',myCards)}
 const allCards=()=>[...BASE_CARDS.map(c=>({id:c[0],k:c[1],name:c[2],g:c[3]})),...myCards.map(c=>({id:c.id,k:'',name:c.name,g:'나만의 카드',mine:1}))];
 // 진짜 AprilTag 36h11 무늬 (번호 0~63). 6x6 안쪽 칸: 1 = 흰색 (AprilRobotics/apriltag tag36h11 그대로)
 const TAG36H11=["110101011101011000101000010110000100", "110110010111111100011000101101001001", "110111010010100000001001000100001110", "111001000111100111101001110010011000", "111010111100101111001010100000100010", "111100110001110110101011001110101100", "000001010110101001011101000010000101", "000100000110010100101110000111010100", "001000101011000111011111111010101101", "001001100101101011010000010001110010", "001101001111111010010001101110000110", "001111111111100101100010110011010101", "010000111010001001010011001010011010", "010001110100101101000011100001011111", "010011101001110100100100001111101001", "010100100100011000010100100110101110", "010110011001011111110101010100111000", "011010000011101110110110110001001100", "011010111110010010100111001000010001", "011111100011000101011000111011101010", "100000011101101001001001010010101111", "100001011000001100111001101001110100", "100011001101010100011010010111111110", "100111110010000111001100001011010111", "101000101100101010111100100010011100", "101011011100010110001101100111101011", "101100010110111001111101111110110000", "101110001100000001011110101100111010", "110100100101111011110001001110011101", "110101100000011111100001100101100010", "111001001010101110100011000001110110", "001011011101111001101010001111011010", "010000111101010000001100011001111000", "010101100010000010111110001101010001", "011001001100010001111111101001100101", "011010000110110101110000000000101010", "011011000001011001100000010111101111", "011011111011111101010000101110110100", "100011010000011011010011100111011100", "100111110101001110000101011010110101", "101011011111011101000110110111001001", "101111001001101100001000010011011101", "110100101001000010101010011101111011", "110110011110001010001011001100000101", "111001001101110101011100010001010100", "111110101101001011111110011011110010", "000110000001101010000001010100011010", "001001101011111001000010110000101110", "001011100001000000100011011110111000", "010000000101110011010101010010010001", "011101110100001011101010101100011100", "100001011110011010101100001000110000", "100011010011100010001100110110111010", "100111111000010100111110101010010011", "110001000001111010100010010001000101", "110011110001100101110011010110010100", "000101001010001101001010001100110011", "001100011110101011001101000101011011", "011011000111100111010010110110101011", "011100111100101110110011100100110101", "100010011100000101010101101111010011", "100011010110101001000110000110011000", "100100010001001100110110011101011101", "101001110000100011011000100111111011"];
 function tagSVG(id,dark='#111',light='#fff'){
-  const b=TAG36H11[id];let cells='';
+  const b=TAG36H11[id-1];let cells='';   // 카드 1번 = 태그 무늬 0번 (인쇄한 카드 그대로)
   if(b)for(let k=0;k<36;k++)if(b[k]==='1')cells+=`<rect x="${20+(k%6)*10}" y="${20+Math.floor(k/6)*10}" width="10" height="10" fill="${light}"/>`;
   return `<svg viewBox="0 0 100 100" shape-rendering="crispEdges" aria-label="${id}번 문양 (AprilTag 36h11)"><rect width="100" height="100" fill="${light}"/><rect x="10" y="10" width="80" height="80" fill="${dark}"/>${cells}</svg>`;
 }
@@ -693,7 +695,7 @@ function twinApply(now){
   if(f(TW.mood))S.mood=TW.mood;if(f(TW.hunger))S.hunger=TW.hunger;if(f(TW.pressure))S.pressure=TW.pressure;
   if(f(TW.aL))S.armL=TW.aL;if(f(TW.aR))S.armR=TW.aR;
   if(f(TW.pose)){if(TW.pose&1)S.wagEnd=now+200;S.sit=TW.pose&2?1:0}
-  if(f(TW.card)){const cn=TW.card>0?TW.card-1:-1;if(cn>=0&&cn!==twinCard)showCard(cn);twinCard=cn}
+  if(f(TW.card)){const cn=TW.card>0?TW.card:-1;if(cn>=0&&cn!==twinCard)showCard(cn);twinCard=cn}
 }
 function readSerialSensor(line){
   const m=line.match(/(?:압력|pressure|fsr)\s*[:=：]\s*(-?\d+)/i);
@@ -794,7 +796,7 @@ $('quickCards').onclick=e=>{const b=e.target.closest('[data-card]');if(b)showCar
 const ACTS=[['pet.adopt();','입양 (이름 짓기)'],['pet.face("happy");','기쁜 표정'],['pet.face("love");','하트 눈'],['pet.face("surprised");','놀란 표정'],['pet.face("sleepy");','졸린 표정'],['pet.spin();','빙글 한 바퀴'],['pet.wag(3);','꼬리 3번 흔들기'],['pet.hello();','인사 (한 팔 흔들기)'],['pet.raise();','만세'],['pet.flap(3);','양팔 파닥파닥'],['pet.hug();','두 팔로 안기'],['pet.dance();','춤'],['pet.sit();','앉아'],['pet.forward(500);','앞으로 0.5초'],['pet.backward(500);','뒤로 0.5초'],['pet.left(400);','왼쪽 돌기'],['pet.right(400);','오른쪽 돌기'],['delay(500);','0.5초 기다리기']];
 $('mkAct').innerHTML=ACTS.map((a,i)=>`<option value="${i}">${a[1]} · ${a[0]}</option>`).join('');
 let mkSteps=[5,6,7];
-const nextId=()=>Math.max(12,...myCards.map(c=>c.id))+1;
+const nextId=()=>Math.max(13,...myCards.map(c=>c.id))+1;
 function mkCode(){const id=+$('mkId').value;return `// ${$('mkName').value||'나만의 카드'} (${id}번 카드)\nif (id == ${id}) {\n${mkSteps.map(i=>'  '+ACTS[i][0]).join('\n')}\n}`}
 function renderMaker(){$('mkId').value=nextId();$('mkSteps').innerHTML=mkSteps.length?mkSteps.map((s,i)=>`<span class="step">${ACTS[s][0]}<button data-rm="${i}" aria-label="빼기">✕</button></span>`).join(''):'<span class="note">동작을 하나 이상 추가해 주세요</span>';$('mkCode').textContent=mkCode()}
 $('mkAdd').onclick=()=>{mkSteps.push(+$('mkAct').value);renderMaker()};
@@ -935,9 +937,9 @@ const HELP=[['펫 만들기',[['Pet pet(LION, SIM);','펫 객체를 만들어요
  ['움직이기',[['pet.drive(band.pitch(), band.roll());','밴드로 운전해요. 앞뒤로 기울이면 직진·후진, 좌우로 기울이면 그 방향으로 제자리 회전 (10° 이하는 무시)'],['pet.move(180, 180);','왼쪽 · 오른쪽 바퀴 속도를 정해요 (-255~255)'],['pet.forward(1000);','1초 동안 앞으로 가요. backward, left, right도 있어요'],['pet.stop();','멈춰요'],['pet.spin();','제자리에서 한 바퀴 돌아요. spin(2)는 두 바퀴']]],
  ['표현하기',[['pet.face("happy");','OLED 표정: 기본 표정 normal · happy · sad · surprised · sleepy · love · angry, 또는 \'표정 만들기\' 탭에서 그린 표정 이름'],['pet.wag(3);','꼬리 서보로 꼬리를 3번 흔들어요'],['pet.hello();','한 팔을 흔들며 인사해요'],['pet.dance();','춤을 춰요'],['pet.sit();','멈춰서 얌전히 앉아 있어요']]],
  ['팔 움직이기',[['pet.leftArm(90);','왼팔 각도: 0은 내림, 90은 앞으로, 180은 번쩍 올림. rightArm도 있어요'],['pet.arms(180, 0);','두 팔을 한 번에: (왼팔, 오른팔)'],['pet.raise();','만세! 두 팔을 번쩍 들었다 내려요'],['pet.flap(3);','양팔을 3번 파닥파닥'],['pet.wave(2);','오른팔로 2번 손 흔들기'],['pet.hug();','두 팔로 안아요']]],
- ['감지하기',[['int id = pet.card();','HuskyLens가 새로 본 카드 번호 0~12 (없으면 -1, CARD_NONE). 카드 한 장을 보여 주면 한 번만 알려 줘요. 0~5 얼굴 연습(CARD_HAPPY · SAD · SURPRISED · SLEEPY · LOVE · ANGRY), 6~12 말(CARD_HELLO 안녕 · CARD_WELCOME 반가워 · CARD_PLAY 놀자 · CARD_EXCITED 신난다 · CARD_FOOD 먹이 · CARD_WAIT 기다려 · CARD_OKAY 괜찮아)'],['pet.touched()','머리를 쓰다듬고 있으면 true'],['pet.pressure()','머리 압력센서 값 0~4095'],['band.pitch()','밴드 앞뒤 기울기 (앞이 +)'],['band.roll()','밴드 좌우 기울기 (오른쪽이 +)'],['band.connected()','밴드 신호가 0.5초 안에 들어왔으면 true. 실물 펫에서 밴드가 꺼지면 멈추게 할 때 써요'],['band.lidOpen()','문양 보관함(카드함) 뚜껑이 열려 있으면 true. 스위치 입력으로 운전 모드와 카드 모드를 나눠요']]],
+ ['감지하기',[['int id = pet.card();','HuskyLens가 새로 본 카드 번호 1~13, 나만의 카드 14~ (없으면 -1, CARD_NONE). 카드 한 장을 보여 주면 한 번만 알려 줘요. 1~6 얼굴 연습(CARD_HAPPY · SAD · SURPRISED · SLEEPY · LOVE · ANGRY), 7~13 말(CARD_HELLO 안녕 · CARD_WELCOME 반가워 · CARD_PLAY 놀자 · CARD_EXCITED 신난다 · CARD_FOOD 먹이 · CARD_WAIT 기다려 · CARD_OKAY 괜찮아)'],['pet.touched()','머리를 쓰다듬고 있으면 true'],['pet.pressure()','머리 압력센서 값 0~4095'],['band.pitch()','밴드 앞뒤 기울기 (앞이 +)'],['band.roll()','밴드 좌우 기울기 (오른쪽이 +)'],['band.connected()','밴드 신호가 0.5초 안에 들어왔으면 true. 실물 펫에서 밴드가 꺼지면 멈추게 할 때 써요'],['band.lidOpen()','문양 보관함(카드함) 뚜껑이 열려 있으면 true. 스위치 입력으로 운전 모드와 카드 모드를 나눠요']]],
  ['돌보기',[['pet.eat("fish");','먹이 주기: fish · banana · meat · snack. 좋아하는 먹이면 배고픔이 크게 줄어요'],['pet.mood()','기분 0~100'],['pet.hunger()','배고픔 0~100 (시간이 지나면 올라가요)'],['pet.addMood(10);','기분을 직접 올리거나 내려요']]],
- ['카드 번호 이름',[['CARD_HAPPY','0번 happy. CARD_SAD 1, CARD_SURPRISED 2, CARD_SLEEPY 3, CARD_LOVE 4, CARD_ANGRY 5 (얼굴 연습)'],['CARD_HELLO','6번 안녕. CARD_WELCOME 7 반가워, CARD_PLAY 8 놀자, CARD_EXCITED 9 신난다'],['CARD_FOOD','10번 먹이. CARD_WAIT 11 기다려, CARD_OKAY 12 괜찮아'],['CARD_NONE','-1: 카드가 안 보일 때']]],
+ ['카드 번호 이름',[['CARD_HAPPY','1번 happy. CARD_SAD 2, CARD_SURPRISED 3, CARD_SLEEPY 4, CARD_LOVE 5, CARD_ANGRY 6 (얼굴 연습)'],['CARD_HELLO','7번 안녕. CARD_WELCOME 8 반가워, CARD_PLAY 9 놀자, CARD_EXCITED 10 신난다'],['CARD_FOOD','11번 먹이. CARD_WAIT 12 기다려, CARD_OKAY 13 괜찮아'],['CARD_NONE','-1: 카드가 안 보일 때']]],
  ['아두이노 기본',[['delay(500);','0.5초 기다려요'],['Serial.println("안녕");','시리얼 모니터에 출력해요'],['random(1, 7)','1~6 중 무작위 숫자'],['millis()','실행한 뒤 지난 시간(ms)']]]];
 $('helpList').innerHTML=HELP.map(([g,fs])=>`<div class="hg">${g}</div>`+fs.map(([c,d])=>`<div class="fn"><code>${esc(c)}</code><p>${d}</p><button class="mini" data-ins="${esc(c).replace(/"/g,'&quot;')}">넣기</button></div>`).join('')).join('')+
  '<p class="note" style="margin-top:14px">SIM에서는 loop()가 끝날 때마다 다시 실행되고, 동작 함수는 끝날 때까지 기다린 뒤 다음 줄로 넘어가요. 실물 펫(REAL)에서도 같은 함수가 같은 순서로 동작하도록 펫 라이브러리를 만들어요.</p>'+
@@ -1026,7 +1028,7 @@ function drawPet(c,t){
   if(performance.now()<S.eatUntil){c.font='bold 13px "Noto Sans KR",sans-serif';c.textAlign='center';const tx='냠냠 '+FOOD_KO[S.food],tw=c.measureText(tx).width+16;c.fillStyle='rgba(255,254,248,.95)';rr(c,-tw/2-46,-112,tw,24,12);c.fill();c.fillStyle='#23402A';c.fillText(tx,-46,-95)}
   c.restore();
   if(performance.now()<S.cardUntil){c.save();c.translate(S.x+82,S.y-150);c.rotate(.12);c.fillStyle='#FFFEF8';c.strokeStyle='#A8D86E';c.lineWidth=3;rr(c,-26,-32,52,64,8);c.fill();c.stroke();
-    {const b=TAG36H11[S.cardId]||'',u=4;c.fillStyle='#fff';c.fillRect(-20,-26,40,40);c.fillStyle='#111';c.fillRect(-16,-22,32,32);c.fillStyle='#fff';   // 진짜 태그 무늬
+    {const b=TAG36H11[S.cardId-1]||'',u=4;c.fillStyle='#fff';c.fillRect(-20,-26,40,40);c.fillStyle='#111';c.fillRect(-16,-22,32,32);c.fillStyle='#fff';   // 진짜 태그 무늬
      for(let k=0;k<36;k++)if(b[k]==='1')c.fillRect(-12+(k%6)*u,-18+Math.floor(k/6)*u,u,u)}
     c.font='bold 12px "JetBrains Mono",monospace';c.textAlign='center';c.fillText(S.cardId,0,26);c.restore()}
   if(B.lid){c.font='bold 13px "Noto Sans KR",sans-serif';c.textAlign='center';const t='카드 모드',tw=c.measureText(t).width+16;c.fillStyle='rgba(35,64,42,.85)';rr(c,S.x-tw/2,S.y+50,tw,22,11);c.fill();c.fillStyle='#E4F4CC';c.fillText(t,S.x,S.y+66)}

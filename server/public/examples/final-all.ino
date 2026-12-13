@@ -1,6 +1,6 @@
 // 완성본: 2~12주 기능을 모두 담은 최종 코드 (최종 시연용)
 // 운전(2·3주) · 표정(4주) · 몸짓과 앱 버튼(5주) · 손길과 기분(6주) · 표정 카드(7주)
-// 운전/카드 모드(8주) · 말 카드 0~12(9·10주) · 나만의 카드 13번과 밤 루틴(11주) · 잘 자 14번(12주)
+// 운전/카드 모드(8주) · 말 카드 1~13(9·10주) · 나만의 카드 14번과 밤 루틴(11주) · 잘 자 15번(12주)
 // 카드함을 닫으면 운전 모드, 열면 카드 모드예요
 Pet pet(LION, SIM);
 int mood = 50;      // 6주: 로봇의 기분 (0 ~ 100)
@@ -154,12 +154,12 @@ void showOkay() {          // 괜찮아: 멈추고 눈만 천천히 깜빡
 }
 
 // ===== 11주 · 나만의 말과 밤 루틴 =====
-void myCard() {            // 13번: 나만의 카드
+void myCard() {            // 14번: 나만의 카드
   pet.face("love");
   pet.hug();
   pet.wag(3);
 }
-// 안녕 → 먹이 → 괜찮아 → 13번 을 순서대로 보여 주면 루틴 완성!
+// 안녕 → 먹이 → 괜찮아 → 14번 을 순서대로 보여 주면 루틴 완성!
 void checkRoutine(int id) {
   if (step == 0 && id == CARD_HELLO) {
     step = 1;
@@ -170,19 +170,19 @@ void checkRoutine(int id) {
   else if (step == 2 && id == CARD_OKAY) {
     step = 3;
   }
-  else if (step == 3 && id == 13) {
+  else if (step == 3 && id == 14) {
     pet.dance();
     Serial.println("밤 루틴 완성!");
     step = 0;
   }
-  else if (id >= 6) {
+  else if (id >= 7) {
     step = 0;              // 말 카드 순서가 틀리면 처음부터
   }
   Serial.print("밤 루틴 단계 ");
   Serial.println(step);
 }
 
-// ===== 12주 · 잘 자 (14번 카드) =====
+// ===== 12주 · 잘 자 (15번 카드) =====
 void goodNight() {
   pet.stop();
   pet.face("blink");
@@ -205,7 +205,7 @@ void handleCard(int id) {
   if (id == CARD_SLEEPY) pet.face("sleepy");
   if (id == CARD_LOVE) pet.face("love");
   if (id == CARD_ANGRY) pet.face("angry");
-  if (id >= 0 && id <= 5) delay(1500);     // 표정을 잠깐 보여 줘요
+  if (id >= 1 && id <= 6) delay(1500);     // 표정을 잠깐 보여 줘요
   if (id == CARD_HELLO) sayHello();
   if (id == CARD_WELCOME) sayWelcome();
   if (id == CARD_PLAY) sayPlay();
@@ -213,9 +213,9 @@ void handleCard(int id) {
   if (id == CARD_FOOD) showFood();
   if (id == CARD_WAIT) showWait();
   if (id == CARD_OKAY) showOkay();
-  if (id == 13) myCard();
+  if (id == 14) myCard();
   checkRoutine(id);
-  if (id == 14) goodNight();
+  if (id == 15) goodNight();
 }
 
 void loop() {

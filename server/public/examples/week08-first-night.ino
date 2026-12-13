@@ -108,7 +108,7 @@ void handleCard(int id) {
   if (id == CARD_SLEEPY) pet.face("sleepy");
   if (id == CARD_LOVE) pet.face("love");
   if (id == CARD_ANGRY) pet.face("angry");
-  if (id >= 0 && id <= 5) delay(1500);     // 표정을 잠깐 보여 줘요
+  if (id >= 1 && id <= 6) delay(1500);     // 표정을 잠깐 보여 줘요
 }
 
 void loop() {

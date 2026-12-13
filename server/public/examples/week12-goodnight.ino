@@ -1,5 +1,5 @@
 // 12주 · 잘 자
-// CCTV: 마지막 밤. "잘 자" 카드(14번)를 보여 주면 동물이 로봇 옆에서 잠들어요
+// CCTV: 마지막 밤. "잘 자" 카드(15번)를 보여 주면 동물이 로봇 옆에서 잠들어요
 // 이번 주는 빈칸이 없어요. goodNight() 안을 처음부터 직접 만들어요
 // 막히면: Serial.println("여기까지 옴"); 을 넣어 어디서 멈췄는지 찾아요
 // 지난주까지 만든 기능은 그대로 들어 있어요. 이번 주에 새로 생긴 부분은 "===== 12주" 아래에 있어요
@@ -155,12 +155,12 @@ void showOkay() {          // 괜찮아: 멈추고 눈만 천천히 깜빡
 }
 
 // ===== 11주 · 나만의 말과 밤 루틴 =====
-void myCard() {            // 13번: 나만의 카드
+void myCard() {            // 14번: 나만의 카드
   pet.face("love");
   pet.hug();
   pet.wag(3);
 }
-// 안녕 → 먹이 → 괜찮아 → 13번 을 순서대로 보여 주면 루틴 완성!
+// 안녕 → 먹이 → 괜찮아 → 14번 을 순서대로 보여 주면 루틴 완성!
 void checkRoutine(int id) {
   if (step == 0 && id == CARD_HELLO) {
     step = 1;
@@ -171,19 +171,19 @@ void checkRoutine(int id) {
   else if (step == 2 && id == CARD_OKAY) {
     step = 3;
   }
-  else if (step == 3 && id == 13) {
+  else if (step == 3 && id == 14) {
     pet.dance();
     Serial.println("밤 루틴 완성!");
     step = 0;
   }
-  else if (id >= 6) {
+  else if (id >= 7) {
     step = 0;              // 말 카드 순서가 틀리면 처음부터
   }
   Serial.print("밤 루틴 단계 ");
   Serial.println(step);
 }
 
-// ===== 12주 · 잘 자 (14번 카드) =====
+// ===== 12주 · 잘 자 (15번 카드) =====
 void goodNight() {
   // 여기에 나만의 "잘 자" 몸짓을 만들어요. 동물이 편하게 잠들려면 어떤 표정, 어떤 속도가 좋을까요?
   pet.stop();
@@ -198,7 +198,7 @@ void handleCard(int id) {
   if (id == CARD_SLEEPY) pet.face("sleepy");
   if (id == CARD_LOVE) pet.face("love");
   if (id == CARD_ANGRY) pet.face("angry");
-  if (id >= 0 && id <= 5) delay(1500);     // 표정을 잠깐 보여 줘요
+  if (id >= 1 && id <= 6) delay(1500);     // 표정을 잠깐 보여 줘요
   if (id == CARD_HELLO) sayHello();
   if (id == CARD_WELCOME) sayWelcome();
   if (id == CARD_PLAY) sayPlay();
@@ -206,9 +206,9 @@ void handleCard(int id) {
   if (id == CARD_FOOD) showFood();
   if (id == CARD_WAIT) showWait();
   if (id == CARD_OKAY) showOkay();
-  if (id == 13) myCard();
+  if (id == 14) myCard();
   checkRoutine(id);
-  if (id == 14) goodNight();
+  if (id == 15) goodNight();
 }
 
 void loop() {
