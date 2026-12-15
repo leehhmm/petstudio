@@ -22,7 +22,7 @@ void driveByBand() {
   }
   // ❓ 뒤로 기울이면 숫자가 어떻게 되나요? (+ 일까요, - 일까요?)
   else if (p < -20) {
-    pet.move(-150, -150);
+    pet.move(-220, -220);
   }
   else if (r > 20) {
     pet.move(140, -140);

@@ -209,7 +209,7 @@ void Pet::drive(int pitch, int roll) {
   else setWheels((int)(t * PET_TURN_POWER), (int)(-t * PET_TURN_POWER));  // 제자리 회전은 바닥을 비벼야 해서 더 세게
 }
 void Pet::forward(int ms) { log("forward"); setWheels(200, 200); delay(ms); stop(); }
-void Pet::backward(int ms) { log("backward"); setWheels(-180, -180); delay(ms); stop(); }
+void Pet::backward(int ms) { log("backward"); setWheels(-230, -230); delay(ms); stop(); }
 void Pet::left(int ms) { log("left"); setWheels(-160, 160); delay(ms); stop(); }
 void Pet::right(int ms) { log("right"); setWheels(160, -160); delay(ms); stop(); }
 void Pet::spin(int n) { log("spin"); setWheels(220, -220); delay(1400 * n); stop(); }

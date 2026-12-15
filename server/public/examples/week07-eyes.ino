@@ -18,7 +18,7 @@ void driveByBand() {
     pet.move(180, 180);
   }
   else if (p < -20) {
-    pet.move(-150, -150);
+    pet.move(-220, -220);
   }
   else if (r > 20) {
     pet.move(140, -140);

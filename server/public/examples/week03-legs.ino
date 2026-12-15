@@ -25,7 +25,7 @@ void driveByBand() {
     pet.move(___, ___);
   }
   else if (p < -20) {
-    pet.move(-150, -150);
+    pet.move(-220, -220);
   }
   else if (r > 20) {
     // ❓ 오른쪽으로 돌려면 어느 바퀴가 앞으로, 어느 바퀴가 뒤로 가야 할까요?
