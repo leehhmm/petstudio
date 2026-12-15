@@ -166,7 +166,7 @@ button.pill{cursor:pointer;font-family:inherit;color:inherit}
 .ftc:hover{border-color:var(--leaf)}
 .ftag{font-size:12px;color:var(--muted)}
 
-/* ---- 사파리의 밤: 낮은 한의 작업실, 밤은 CCTV ---- */
+/* ---- 사파리의 밤: 낮은 작업실, 밤은 CCTV ---- */
 .bar{background:#FFFDF8}
 .tonight{height:40px;border:1px solid #2A3550;background:#121B2E;color:#F2C46B;border-radius:12px;display:inline-flex;align-items:center;gap:8px;padding:0 12px;font:600 13.5px 'JetBrains Mono',monospace;white-space:nowrap}
 .tonight i{width:8px;height:8px;border-radius:50%;background:#F25C4E;box-shadow:0 0 8px #F25C4E}
@@ -273,7 +273,7 @@ button.pill{cursor:pointer;font-family:inherit;color:inherit}
           <div class="band">
             <div><div class="pad" id="pad" aria-label="가상 밴드 기울기 패드"><small style="top:2px;left:58px">앞</small><small style="bottom:2px;left:58px">뒤</small><small style="left:4px;top:66px">왼</small><small style="right:4px;top:66px">오</small><div class="knob" id="knob"></div></div></div>
             <div class="ctrl">
-              <h3>한의 신호 웨어러블 장치</h3>
+              <h3>신호 웨어러블 장치</h3>
               <p class="note" style="margin:0">패드를 끌거나 방향키로 손목을 기울여요. 문양 보관함(카드함)을 열면 카드를 꺼내 펫에게 보여 줄 수 있어요.</p>
               <div class="row"><button class="mini" id="lidBtn">문양 보관함 열기 (Space)</button><button class="mini" id="patBtn">머리 쓰다듬기 (누르고 있기)</button></div>
               <div class="row" id="quickCards"></div>
@@ -973,7 +973,7 @@ const bg=document.createElement('canvas');bg.width=W;bg.height=H;
   tree(80,140,.8);tree(730,470,.9);tree(130,480,.6);
   g.fillStyle='#A9B69A';[[560,250,14],[575,262,9],[300,90,10]].forEach(r=>{g.beginPath();g.arc(r[0],r[1],r[2],0,7);g.fill()});
   g.fillStyle='#7CB85A';for(let i=0;i<40;i++){const x=(i*211)%W,y=(i*97+31)%H;g.beginPath();g.moveTo(x,y);g.lineTo(x-4,y-10);g.lineTo(x+1,y-4);g.lineTo(x+4,y-12);g.lineTo(x+6,y);g.fill()}
-  g.fillStyle='rgba(47,107,53,.55)';g.font='bold 13px "Noto Sans KR",sans-serif';g.fillText('한의 연습장 · 낮',14,H-14);
+  g.fillStyle='rgba(47,107,53,.55)';g.font='bold 13px "Noto Sans KR",sans-serif';g.fillText('작업실 연습장 · 낮',14,H-14);
 })();
 const COL={PENGUIN:{body:'#4A5A78',belly:'#C9D3DE',acc:'#F2A33A'},MONKEY:{body:'#6E5A4E',belly:'#C7B4A0',acc:'#6B4430'},LION:{body:'#8C7A5A',belly:'#D9CDB4',acc:'#C98A2A'}};
 function rr(c,x,y,w,h,r){c.beginPath();c.roundRect?c.roundRect(x,y,w,h,r):c.rect(x,y,w,h)}
