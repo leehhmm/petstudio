@@ -73,6 +73,24 @@ void sayOkay() {
 }
 void myCard() { pet.face("love"); myWave(2); }   // 14번: 나만의 행동으로 바꿔요
 
+// ----- 7주: 손길에 반응하기 (쓰다듬기) -----
+void touchReact(int v) {
+  if (v > HARD_PRESS) {                 // 세게 누르면: 놀라서 뒤로 살짝 물러나요
+    pet.face("surprised");
+    pet.addMood(-2);
+    pet.move(-BACK_SPEED, -BACK_SPEED);
+    delay(200);
+    pet.stop();
+  }
+  else if (v > SOFT_PRESS) {            // 살짝 쓰다듬으면: 사랑 얼굴 + 꼬리 살랑 + 기분 올라감
+    pet.face("love");
+    pet.addMood(1);
+    pet.tail(70);  delay(120);
+    pet.tail(110); delay(120);
+    pet.tail(90);
+  }
+}
+
 // ----- 8주: 표정 카드 -----
 void faceCards(int c) {
   if (c == 1) pet.face("happy");
@@ -94,7 +112,10 @@ void loop() {
   if (!cardMode && v < HARD_PRESS) driveByBand();
   else pet.stop();
 
-  if (cardMode) {
+  if (v > SOFT_PRESS) {
+    touchReact(v);                      // 쓰다듬기는 언제나 먼저 (7주)
+  }
+  else if (cardMode) {
     int c = pet.card();
     if (c >= 1 && c <= 6) faceCards(c);
     else if (c == 7) sayHello();
@@ -106,7 +127,6 @@ void loop() {
     else if (c == 13) sayOkay();
     else if (c == 14) myCard();
   }
-  else if (v > SOFT_PRESS) pet.face("love");
   else faceByMove();
   delay(50);
 }

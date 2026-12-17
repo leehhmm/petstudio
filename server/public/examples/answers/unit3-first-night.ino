@@ -49,6 +49,24 @@ void myWave(int times) {
   pet.rightArm(0);
 }
 
+// ----- 7주: 손길에 반응하기 (쓰다듬기) -----
+void touchReact(int v) {
+  if (v > HARD_PRESS) {                 // 세게 누르면: 놀라서 뒤로 살짝 물러나요
+    pet.face("surprised");
+    pet.addMood(-2);
+    pet.move(-BACK_SPEED, -BACK_SPEED);
+    delay(200);
+    pet.stop();
+  }
+  else if (v > SOFT_PRESS) {            // 살짝 쓰다듬으면: 사랑 얼굴 + 꼬리 살랑 + 기분 올라감
+    pet.face("love");
+    pet.addMood(1);
+    pet.tail(70);  delay(120);
+    pet.tail(110); delay(120);
+    pet.tail(90);
+  }
+}
+
 // ----- 8주: 표정 카드 -----
 void faceCards(int c) {
   if (c == 1) pet.face("happy");
@@ -69,8 +87,8 @@ void loop() {
   if (!cardMode && v < HARD_PRESS) driveByBand();
   else pet.stop();
 
-  if (cardMode) faceCards(pet.card());
-  else if (v > SOFT_PRESS) pet.face("love");
+  if (v > SOFT_PRESS) touchReact(v);       // 쓰다듬기는 언제나 먼저
+  else if (cardMode) faceCards(pet.card());
   else faceByMove();
   delay(50);
 }
