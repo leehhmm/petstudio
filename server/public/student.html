@@ -135,7 +135,7 @@ button{cursor:pointer}
 pre.snip{margin:0;background:var(--code-bg);border:1px solid var(--line);border-radius:10px;padding:10px;font:13px/1.55 'JetBrains Mono',monospace;overflow-x:auto}
 /* help */
 .fn{border-bottom:1px solid var(--line);padding:9px 0;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;align-items:center}
-.fn code{font:13.5px 'JetBrains Mono',monospace;color:var(--c-fn);overflow-wrap:anywhere}
+.fn code{font:13.5px 'JetBrains Mono',monospace;color:var(--c-fn);overflow-wrap:anywhere;white-space:pre-wrap}
 .fn p{margin:0;font-size:13.5px;color:var(--muted);grid-column:1}
 .fn .mini{grid-row:1/3;grid-column:2}
 .hg{font:19px Jua,sans-serif;margin:14px 0 2px}
@@ -289,7 +289,7 @@ button.pill{cursor:pointer;font-family:inherit;color:inherit}
               <p class="note" style="margin:0">패드를 끌거나 방향키로 손목을 기울여요. 문양 보관함(카드함)을 열면 카드를 꺼내 펫에게 보여 줄 수 있어요.</p>
               <div class="row"><button class="mini" id="lidBtn">문양 보관함 열기 (Space)</button><button class="mini" id="patBtn">머리 쓰다듬기 (누르고 있기)</button></div>
               <div class="row" id="quickCards"></div>
-              <div class="row" id="cmdRow"><span class="note" style="margin:0">명령 보내기</span><button class="mini" data-cmd="raise">만세</button><button class="mini" data-cmd="hello">인사</button><button class="mini" data-cmd="dance">춤</button><button class="mini" data-cmd="spin">빙글</button></div>
+              <div class="row" id="cmdRow" hidden><span class="note" style="margin:0">명령 보내기</span><button class="mini" data-cmd="raise">만세</button><button class="mini" data-cmd="hello">인사</button><button class="mini" data-cmd="dance">춤</button><button class="mini" data-cmd="spin">빙글</button></div>
             </div>
           </div>
         </div>
@@ -856,9 +856,9 @@ function renderQuick(){$('quickCards').innerHTML=allCards().map(c=>`<button clas
 $('quickCards').onclick=e=>{const b=e.target.closest('[data-card]');if(b)showCard(+b.dataset.card)};
 
 /* ---------- 카드 탭 / 나만의 카드 ---------- */
-const ACTS=[['pet.adopt();','입양 (이름 짓기)'],['pet.face("happy");','기쁜 표정'],['pet.face("love");','하트 눈'],['pet.face("surprised");','놀란 표정'],['pet.face("sleepy");','졸린 표정'],['pet.spin();','빙글 한 바퀴'],['pet.wag(3);','꼬리 3번 흔들기'],['pet.hello();','인사 (한 팔 흔들기)'],['pet.raise();','만세'],['pet.flap(3);','양팔 파닥파닥'],['pet.hug();','두 팔로 안기'],['pet.dance();','춤'],['pet.sit();','앉아'],['pet.forward(500);','앞으로 0.5초'],['pet.backward(500);','뒤로 0.5초'],['pet.left(400);','왼쪽 돌기'],['pet.right(400);','오른쪽 돌기'],['delay(500);','0.5초 기다리기']];
+const ACTS=[['pet.face("love");','사랑 얼굴'],['pet.face("happy");','기쁜 얼굴'],['pet.face("surprised");','놀란 얼굴'],['pet.face("sleepy");','졸린 얼굴'],['pet.rightArm(170);','오른팔 번쩍'],['pet.leftArm(170);','왼팔 번쩍'],['pet.arms(90, 90);','두 팔 앞으로'],['pet.arms(0, 0);','두 팔 내리기'],['pet.tail(60);','꼬리 한쪽으로'],['pet.tail(120);','꼬리 반대쪽으로'],['pet.tail(90);','꼬리 가운데'],['pet.move(180, 180);','앞으로'],['pet.move(-220, -220);','뒤로'],['pet.move(150, -150);','제자리 오른쪽 돌기'],['pet.move(-150, 150);','제자리 왼쪽 돌기'],['pet.stop();','멈추기'],['delay(300);','0.3초 기다리기'],['delay(1000);','1초 기다리기']];
 $('mkAct').innerHTML=ACTS.map((a,i)=>`<option value="${i}">${a[1]} · ${a[0]}</option>`).join('');
-let mkSteps=[5,6,7];
+let mkSteps=[0,4,16,7];
 const nextId=()=>Math.max(13,...myCards.map(c=>c.id))+1;
 function mkCode(){const id=+$('mkId').value;return `// ${$('mkName').value||'나만의 카드'} (${id}번 카드)\nif (id == ${id}) {\n${mkSteps.map(i=>'  '+ACTS[i][0]).join('\n')}\n}`}
 function renderMaker(){$('mkId').value=nextId();$('mkSteps').innerHTML=mkSteps.length?mkSteps.map((s,i)=>`<span class="step">${ACTS[s][0]}<button data-rm="${i}" aria-label="빼기">✕</button></span>`).join(''):'<span class="note">동작을 하나 이상 추가해 주세요</span>';$('mkCode').textContent=mkCode()}
@@ -996,18 +996,20 @@ $('feExport').onclick=()=>{const m=new Map();for(const f of FACE_LIB.values()){i
 feRender();loadTeamFaces();
 
 /* ---------- 도움말 ---------- */
-const HELP=[['펫 만들기',[['Pet pet(LION, SIM);','펫 객체를 만들어요. 종류는 PENGUIN · MONKEY · LION, 모드는 SIM(가상) · REAL(실물)'],['pet.adopt();','펫 입양: 이름을 지어 주는 창이 떠요. 지은 이름은 펫이 기억해요 '],['pet.name("보리");','코드에서 바로 이름을 정해요']]],
- ['움직이기',[['pet.drive(band.pitch(), band.roll());','밴드로 운전해요. 앞뒤로 기울이면 직진·후진, 좌우로 기울이면 그 방향으로 제자리 회전 (10° 이하는 무시)'],['pet.move(180, 180);','왼쪽 · 오른쪽 바퀴 속도를 정해요 (-255~255)'],['pet.forward(1000);','1초 동안 앞으로 가요. backward, left, right도 있어요'],['pet.stop();','멈춰요'],['pet.spin();','제자리에서 한 바퀴 돌아요. spin(2)는 두 바퀴']]],
- ['표현하기',[['pet.face("happy");','OLED 표정: 기본 표정 normal · happy · sad · surprised · sleepy · love · angry, 또는 \'표정 만들기\' 탭에서 그린 표정 이름'],['pet.wag(3);','꼬리 서보로 꼬리를 3번 흔들어요'],['pet.hello();','한 팔을 흔들며 인사해요'],['pet.dance();','춤을 춰요'],['pet.sit();','멈춰서 얌전히 앉아 있어요']]],
- ['팔 움직이기',[['pet.leftArm(90);','왼팔 각도: 0은 내림, 90은 앞으로, 180은 번쩍 올림. rightArm도 있어요'],['pet.arms(180, 0);','두 팔을 한 번에: (왼팔, 오른팔)'],['pet.tail(120);','꼬리 각도: 90은 가운데, 60과 120은 양쪽'],['pet.raise();','만세! 두 팔을 번쩍 들었다 내려요'],['pet.flap(3);','양팔을 3번 파닥파닥'],['pet.wave(2);','오른팔로 2번 손 흔들기'],['pet.hug();','두 팔로 안아요']]],
- ['감지하기',[['int id = pet.card();','HuskyLens가 새로 본 카드 번호 1~13, 나만의 카드 14~ (없으면 -1, CARD_NONE). 카드 한 장을 보여 주면 한 번만 알려 줘요. 1~6 얼굴 연습(CARD_HAPPY · SAD · SURPRISED · SLEEPY · LOVE · ANGRY), 7~13 말(CARD_HELLO 안녕 · CARD_WELCOME 반가워 · CARD_PLAY 놀자 · CARD_EXCITED 신난다 · CARD_FOOD 먹이 · CARD_WAIT 기다려 · CARD_OKAY 괜찮아)'],['pet.touched()','머리를 쓰다듬고 있으면 true'],['pet.pressure()','머리 압력센서 값 0~4095'],['band.pitch()','밴드 앞뒤 기울기 (앞이 +)'],['band.roll()','밴드 좌우 기울기 (오른쪽이 +)'],['band.connected()','밴드 신호가 0.5초 안에 들어왔으면 true. 실물 펫에서 밴드가 꺼지면 멈추게 할 때 써요'],['band.lidOpen()','문양 보관함(카드함) 뚜껑이 열려 있으면 true. 스위치 입력으로 운전 모드와 카드 모드를 나눠요']]],
- ['돌보기',[['pet.eat("fish");','먹이 주기: fish · banana · meat · snack. 좋아하는 먹이면 배고픔이 크게 줄어요'],['pet.mood()','기분 0~100'],['pet.hunger()','배고픔 0~100 (시간이 지나면 올라가요)'],['pet.addMood(10);','기분을 직접 올리거나 내려요']]],
- ['카드 번호 이름',[['CARD_HAPPY','1번 happy. CARD_SAD 2, CARD_SURPRISED 3, CARD_SLEEPY 4, CARD_LOVE 5, CARD_ANGRY 6 (얼굴 연습)'],['CARD_HELLO','7번 안녕. CARD_WELCOME 8 반가워, CARD_PLAY 9 놀자, CARD_EXCITED 10 신난다'],['CARD_FOOD','11번 먹이. CARD_WAIT 12 기다려, CARD_OKAY 13 괜찮아'],['CARD_NONE','-1: 카드가 안 보일 때']]],
- ['아두이노 기본',[['delay(500);','0.5초 기다려요'],['Serial.println("안녕");','시리얼 모니터에 출력해요'],['random(1, 7)','1~6 중 무작위 숫자'],['millis()','실행한 뒤 지난 시간(ms)']]]];
+const HELP=[
+ ['펫 만들기 · 1주',[['Pet pet(LION, SIM);','펫을 만들어요. 동물은 PENGUIN · MONKEY · LION, SIM은 연습장(가상), REAL은 진짜 로봇. 위의 [DORO 펫] · [낮/밤] 버튼으로 바꿔도 돼요'],['pet.adopt();','입양: 이름을 지어 주는 창이 떠요. 진짜 로봇은 [밴드 연결]을 먼저 해요']]],
+ ['바퀴 · 3주',[['pet.move(180, 180);','(왼쪽 바퀴, 오른쪽 바퀴) 세기 -255 ~ 255. + 는 앞, - 는 뒤. 둘이 같으면 직진, 반대면 제자리 돌기'],['pet.stop();','바퀴를 멈춰요'],['delay(1000);','기다려요 (1000 = 1초). 움직임을 얼마 동안 할지 정할 때 써요']]],
+ ['표정 · 5주',[['pet.face("happy");','OLED 표정을 바꿔요. 기본 표정 normal · happy · sad · surprised · sleepy · love · angry, 또는 [표정 만들기]에서 그린 표정 이름']]],
+ ['팔과 꼬리 · 6주',[['pet.rightArm(150);','오른팔 각도: 0 내림 · 90 앞으로 · 180 번쩍'],['pet.leftArm(150);','왼팔 각도: 0 내림 · 90 앞으로 · 180 번쩍'],['pet.arms(90, 90);','두 팔을 한 번에 (왼팔, 오른팔)'],['pet.tail(120);','꼬리 각도: 90 가운데 · 60 한쪽 · 120 반대쪽']]],
+ ['밴드 신호 · 2주 · 9주',[['band.pitch()','앞뒤 기울기 (앞으로 숙이면 +, 뒤로 젖히면 -)'],['band.roll()','좌우 기울기 (오른쪽 +, 왼쪽 -)'],['band.lidOpen()','카드함이 열려 있으면 true (카드 모드), 닫혀 있으면 false (운전 모드)']]],
+ ['손길과 기분 · 7주',[['pet.pressure()','머리 압력센서 값 0 ~ 4095. 세게 누를수록 커요'],['pet.touched()','머리를 만지고 있으면 true'],['pet.addMood(1);','로봇 기분을 올리거나(+) 내려요(-). 연습장 위 [로봇 기분] 막대가 바뀌어요'],['pet.mood()','지금 기분 0 ~ 100']]],
+ ['카드 · 8주 ~ 11주',[['int c = pet.card();','허스키렌즈가 새로 본 카드 번호. 카드 한 장에 한 번만 알려 줘요 (안 보이면 -1). 그래서 변수 c 에 담아 두고 비교해요'],['if (c == 7) {\n  \n}','카드 번호 비교. 1~6 표정 카드(happy · sad · surprised · sleepy · love · angry), 7 안녕 · 8 반가워 · 9 놀자 · 10 신난다 · 11 먹이 · 12 기다려 · 13 괜찮아 · 14 나만의 카드']]],
+ ['조건 · 반복 · 함수 (아두이노 기본)',[['if (p > 20) {\n  \n}\nelse if (p < -20) {\n  \n}\nelse {\n  \n}','만약 ~이면 / 아니고 ~이면 / 둘 다 아니면'],['for (int i = 0; i < 3; i++) {\n  \n}','{ } 안을 3번 반복해요'],['a && b','그리고: 둘 다 맞아야 true'],['!cardMode','아니다: true 와 false 를 뒤집어요'],['int mood = 50;','변수: 숫자를 담아 두는 상자'],['abs(-30)','- 를 떼고 크기만 (30)'],['constrain(mood, 0, 100)','0보다 작으면 0, 100보다 크면 100으로 맞춰요'],['void myWave() {\n  \n}','내 함수 만들기. 만든 뒤 myWave(); 로 불러요'],['Serial.println(p);','시리얼 모니터에 값을 찍어요 (setup 에서 Serial.begin(115200); 먼저)']]],
+ ['진짜 아두이노 코드 · ① 예제 (연습장은 안 따라 해요)',[['pinMode(26, OUTPUT);','핀을 내보내는 핀으로 정해요 (3주 ①)'],['analogWrite(26, 200);','핀에 세기 0 ~ 255 를 줘요. 모터 핀이면 바퀴가 돌아요 (3주 ①)'],['analogRead(33)','핀의 전압을 0 ~ 4095 숫자로 읽어요. 33번은 머리 압력센서 (7주 ①)'],['arm.attach(25);','서보를 핀에 연결해요. 맨 위에 #include <ESP32Servo.h> 와 Servo arm; 이 필요해요 (6주 ①)'],['arm.write(90);','서보를 그 각도로 돌려요 (6주 ①)'],['oled.drawDisc(40, 28, 8);','OLED에 꽉 찬 원 (가로, 세로, 반지름). drawLine · drawStr 도 있어요. 다 그린 뒤 oled.sendBuffer(); (5주 ①)']]]];
 $('helpList').innerHTML=HELP.map(([g,fs])=>`<div class="hg">${g}</div>`+fs.map(([c,d])=>`<div class="fn"><code>${esc(c)}</code><p>${d}</p><button class="mini" data-ins="${esc(c).replace(/"/g,'&quot;')}">넣기</button></div>`).join('')).join('')+
- '<p class="note" style="margin-top:14px">SIM에서는 loop()가 끝날 때마다 다시 실행되고, 동작 함수는 끝날 때까지 기다린 뒤 다음 줄로 넘어가요. 실물 펫(REAL)에서도 같은 함수가 같은 순서로 동작하도록 펫 라이브러리를 만들어요.</p>'+
+ '<p class="note" style="margin-top:14px">[넣기]를 누르면 커서 자리에 코드가 들어가요. 여기 있는 pet · band 함수는 연습장(SIM)과 진짜 로봇(REAL)에서 똑같이 움직여요.</p>'+
  '<p class="note">실제 밴드 연결 규격: 장치 이름 DORO-BAND-로 시작, Nordic UART 서비스로 "pitch,roll,뚜껑,카드번호,압력,기분,배고픔,표정,플래그,왼바퀴,오른바퀴" 한 줄씩 보내요.</p>';
-$('helpList').onclick=e=>{const c=e.target.dataset.ins;if(c){insertAtCursor(c.includes(';')||c.startsWith('int ')?c:c);toast('코드에 넣었어요')}};
+$('helpList').onclick=e=>{const c=e.target.dataset.ins;if(c){insertAtCursor(c);toast('코드에 넣었어요')}};
 
 /* ---------- 상태 표시 ---------- */
 let lastStat='';
