@@ -55,13 +55,21 @@ void touchReact(int v) {
     pet.face("surprised");
     pet.addMood(-2);
     pet.arms(160, 160);                 // 놀라서 두 팔 번쩍
-    for (int i = 0; i < 3; i++) {       // 도리도리: 왼쪽 오른쪽으로 빠르게 몸 흔들기
+    delay(300);
+    // 씰룩씰룩 도리도리: 몸을 왼쪽 오른쪽으로 흔들면서 팔과 꼬리도 엇갈리게
+    // (바퀴는 천천히 세지게 출발해서, 한쪽에 0.3초는 줘야 진짜 로봇이 움직여요)
+    for (int i = 0; i < 3; i++) {
       pet.move(-TURN_SPEED, TURN_SPEED);
-      delay(150);
+      pet.arms(170, 110);
+      pet.tail(60);
+      delay(300);
       pet.move(TURN_SPEED, -TURN_SPEED);
-      delay(150);
+      pet.arms(110, 170);
+      pet.tail(120);
+      delay(300);
     }
     pet.stop();
+    pet.tail(90);
     pet.arms(0, 0);
   }
   else if (v > SOFT_PRESS) {            // 살짝 쓰다듬으면: 사랑 얼굴 + 꼬리 살랑 + 기분 올라감
