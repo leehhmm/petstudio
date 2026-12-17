@@ -785,7 +785,7 @@ function renderExList(){if(!EX_LIST.length){$('exList').innerHTML='<button disab
   $('exList').innerHTML=h}
 renderExList();
 $('exList').onclick=e=>{const k=e.target.dataset.ex;if(k){stop(true);out.innerHTML='';const r=fillMyVals(EX[k]);setCode(r.code);log(`예제 불러옴: ${k}`,'mu');
-  if(r.n)log(`내가 정한 값 ${r.n}개를 빈칸에 채웠어요 (${r.names.join(', ')}) · [내가 정한 값] 탭에서 바꿀 수 있어요`,'mu')}};
+  if(r.n)log(`내가 정한 값 ${r.n}개를 넣었어요 (${r.names.join(', ')}) · [내가 정한 값] 탭에서 바꿀 수 있어요`,'mu')}};
 $('fNew').onclick=()=>{stop(true);setCode('Pet pet(LION, SIM);\n\nvoid setup() {\n  \n}\n\nvoid loop() {\n  \n}\n')};
 $('fSave').onclick=()=>{store.set('pet-saved',ta.value);toast('브라우저에 저장했어요')};
 $('fLoad').onclick=()=>{const v=store.get('pet-saved');if(v){setCode(v);toast('저장한 스케치를 불러왔어요')}else toast('저장한 스케치가 없어요')};
@@ -801,15 +801,16 @@ const MYV_INFO={FRONT_ANGLE:['앞으로 가는 기울기','2주','°'],BACK_ANGL
   SOFT_PRESS:['살짝 만진 압력','7주','0~4095'],HARD_PRESS:['세게 누른 압력','7주','0~4095']};
 const MYV_KEY='pet-myvals';
 const myVals=()=>store.get(MYV_KEY)||{};
-const MYV_LINE=/^([ \t]*(?:const[ \t]+)?(?:int|long|float)[ \t]+)([A-Z][A-Z0-9_]*)([ \t]*=[ \t]*)(_{3,}|-?\d+(?:\.\d+)?)([ \t]*;)/gm;
+const MYV_LINE=/^([ \t]*(?:const[ \t]+)?(?:int|long|float)[ \t]+)([A-Z][A-Z0-9_]*)([ \t]*=[ \t]*)(_{3,}|-?\d+(?:\.\d+)?)([ \t]*;)([^\n]*)/gm;
 function fillMyVals(code){const v=myVals(),names=[];
-  const c=code.replace(MYV_LINE,(m,a,n,eq,val,end)=>{if(/^_+$/.test(val)&&MYV_INFO[n]&&v[n]!=null){names.push(n);return a+n+eq+v[n]+end}return m});
+  // 빈칸이거나 '앞 주에 정한 값' 줄이면 기억한 값으로 바꿔요
+  const c=code.replace(MYV_LINE,(m,a,n,eq,val,end,rest)=>{if((/^_+$/.test(val)||/앞 주에 정한 값/.test(rest))&&MYV_INFO[n]&&v[n]!=null&&String(v[n])!==val){names.push(n);return a+n+eq+v[n]+end+rest}return m});
   return {code:c,n:names.length,names}}
 function saveMyVals(src){const v=myVals();let ch=0;src.replace(MYV_LINE,(m,a,n,eq,val)=>{if(MYV_INFO[n]&&!/^_+$/.test(val)&&v[n]!==+val){v[n]=+val;ch++}return m});
   if(ch){store.set(MYV_KEY,v);renderMyVals()}}
 function renderMyVals(){const v=myVals();$('myvList').innerHTML=Object.entries(MYV_INFO).map(([k,[lab,wk,u]])=>`<label for="mv_${k}">${lab} <small>${wk} · ${k} (${u})</small></label><input id="mv_${k}" data-k="${k}" inputmode="numeric" value="${v[k]??''}" placeholder="아직 없음">`).join('')}
 $('myvSave').onclick=()=>{const v={};document.querySelectorAll('#myvList input').forEach(i=>{const t=i.value.trim();if(t!==''&&Number.isFinite(+t))v[i.dataset.k]=+t});store.set(MYV_KEY,v);toast('내가 정한 값을 저장했어요')};
-$('myvApply').onclick=()=>{$('myvSave').onclick();const v=myVals();let n=0;const c=ta.value.replace(MYV_LINE,(m,a,k,eq,val,end)=>{if(MYV_INFO[k]&&v[k]!=null&&String(v[k])!==val){n++;return a+k+eq+v[k]+end}return m});setCode(c);toast(n?`코드에 ${n}개 넣었어요`:'바꿀 값이 없어요')};
+$('myvApply').onclick=()=>{$('myvSave').onclick();const v=myVals();let n=0;const c=ta.value.replace(MYV_LINE,(m,a,k,eq,val,end,rest)=>{if(MYV_INFO[k]&&v[k]!=null&&String(v[k])!==val){n++;return a+k+eq+v[k]+end+rest}return m});setCode(c);toast(n?`코드에 ${n}개 넣었어요`:'바꿀 값이 없어요')};
 $('myvReset').onclick=()=>{if(confirm('내가 정한 값을 모두 지울까요?')){store.set(MYV_KEY,{});renderMyVals();toast('모두 지웠어요')}};
 renderMyVals();
 

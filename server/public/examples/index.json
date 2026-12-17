@@ -93,26 +93,22 @@
   {
     "title": "1단원 묶음 (1~3주): 신호로 운전하기",
     "file": "unit1-drive.ino",
-    "group": "단원 묶음 (지금까지 만든 것 합친 완성본)",
-    "answer": "answers/unit1-drive.ino"
+    "group": "단원 묶음 (지금까지 만든 것 합친 완성본)"
   },
   {
     "title": "2단원 묶음 (4~6주): 운전 + 표정 + 몸짓",
     "file": "unit2-body.ino",
-    "group": "단원 묶음 (지금까지 만든 것 합친 완성본)",
-    "answer": "answers/unit2-body.ino"
+    "group": "단원 묶음 (지금까지 만든 것 합친 완성본)"
   },
   {
     "title": "3단원 묶음 (7~9주): 첫 출동 버전",
     "file": "unit3-first-night.ino",
-    "group": "단원 묶음 (지금까지 만든 것 합친 완성본)",
-    "answer": "answers/unit3-first-night.ino"
+    "group": "단원 묶음 (지금까지 만든 것 합친 완성본)"
   },
   {
     "title": "최종 완성본 (1~12주 모든 기능 · 최종 시연)",
     "file": "final-all.ino",
     "group": "단원 묶음 (지금까지 만든 것 합친 완성본)",
-    "answer": "answers/final-all.ino",
     "default": true
   },
   {
