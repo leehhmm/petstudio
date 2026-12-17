@@ -51,12 +51,18 @@ void myWave(int times) {
 
 // ----- 7주: 손길에 반응하기 (쓰다듬기) -----
 void touchReact(int v) {
-  if (v > HARD_PRESS) {                 // 세게 누르면: 놀라서 뒤로 살짝 물러나요
+  if (v > HARD_PRESS) {                 // 세게 누르면: 깜짝 놀라 두 팔 번쩍 + 도리도리
     pet.face("surprised");
     pet.addMood(-2);
-    pet.move(-BACK_SPEED, -BACK_SPEED);
-    delay(200);
+    pet.arms(160, 160);                 // 놀라서 두 팔 번쩍
+    for (int i = 0; i < 3; i++) {       // 도리도리: 왼쪽 오른쪽으로 빠르게 몸 흔들기
+      pet.move(-TURN_SPEED, TURN_SPEED);
+      delay(150);
+      pet.move(TURN_SPEED, -TURN_SPEED);
+      delay(150);
+    }
     pet.stop();
+    pet.arms(0, 0);
   }
   else if (v > SOFT_PRESS) {            // 살짝 쓰다듬으면: 사랑 얼굴 + 꼬리 살랑 + 기분 올라감
     pet.face("love");
