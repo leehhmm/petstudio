@@ -1,4 +1,4 @@
-// 최종 완성본 (1~12주 모든 기능 · 최종 시연)
+// 12주 · 최종 발표: 모든 기능 완성본 (시연용)
 // 그동안 만든 것을 하나로 합친 완성본이에요
 // 결석했거나 처음부터 다시 할 때 올려요
 // ▶ 먼저 ☀ 낮 연습 → [▶ 가상 실행]
@@ -120,7 +120,7 @@ void setup() {
 }
 
 void loop() {
-  bool cardMode = band.lidOpen();     // 카드함 열림 = 카드 모드, 닫힘 = 운전 모드
+  bool cardMode = band.lidOpen();     // 카드 보관함 열림 = 카드 모드, 닫힘 = 운전 모드
   int v = pet.pressure();
 
   if (!cardMode && v < HARD_PRESS) driveByBand();

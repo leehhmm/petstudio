@@ -1,11 +1,11 @@
 // ※ 공작소 [예제] 메뉴용 복사본이에요. 원본: firmware/DoroPet/examples/TrainerBand/TrainerBand.ino
-// 올리는 법: 밴드 보드를 USB로 꽂고 [로봇에 올리기] (Pet 선언이 없는 일반 코드라 낮/밤 상관없이 올라가요)
-// 트레이너 밴드 펌웨어 (DORO 보드 + MPU6050 + 보관함 리드 스위치 + 작은 OLED)
-// - 기울이는 방향(펫이 움직일 방향)을 밴드 OLED에 화살표로 보여 줍니다
+// 올리는 법: 웨어러블 기기 보드를 USB로 꽂고 [로봇에 올리기] (Pet 선언이 없는 일반 코드라 낮/밤 상관없이 올라가요)
+// 웨어러블 기기 펌웨어 (DORO 보드 + MPU6050 + 보관함 리드 스위치 + 작은 OLED)
+// - 기울이는 방향(펫이 움직일 방향)을 웨어러블 기기 OLED에 화살표로 보여 줍니다
 // - 손목 기울기를 ESP-NOW로 펫에게 보냅니다 (초당 30번)
 // - 펫이 보낸 상태(카드, 압력, 기분, 배고픔)를 받아
 //   BLE(Nordic UART)로 웹페이지 펫 공작소에 전달합니다
-// 학생이 고치는 코드가 아니라, 수업 전에 밴드에 한 번 올려 두는 펌웨어입니다.
+// 학생이 고치는 코드가 아니라, 수업 전에 웨어러블 기기에 한 번 올려 두는 펌웨어입니다.
 #include <Wire.h>
 #include <WiFi.h>
 #include <esp_now.h>
@@ -19,17 +19,17 @@
 #define KIT_ID 1            // 펫과 같은 번호 (Pet pet(LION, REAL, 1);)
 #define PIN_SDA 19          // MPU6050 SDA 핀 (다른 핀에 꽂았으면 여기만 바꿔요)
 #define PIN_SCL 23          // MPU6050 SCL 핀
-#define OLED_SDA 21         // 밴드 OLED SDA 핀 (OLED PIN 헤더). MPU와 같은 핀에 같이 꽂아도 돼요
-#define OLED_SCL 22         // 밴드 OLED SCL 핀
+#define OLED_SDA 21         // 웨어러블 기기 OLED SDA 핀 (OLED PIN 헤더). MPU와 같은 핀에 같이 꽂아도 돼요
+#define OLED_SCL 22         // 웨어러블 기기 OLED SCL 핀
 #define DEAD_ZONE 10        // 이 각도보다 덜 기울이면 '멈춤' (펫 라이브러리 drive()와 같은 값)
-#define PIN_LID 13          // 문양 보관함 리드 스위치 (뚜껑 안쪽 자석)
+#define PIN_LID 13          // 카드 보관함 리드 스위치 (뚜껑 안쪽 자석)
 #define LID_OPEN_LEVEL HIGH // 뚜껑이 닫히면 자석이 붙어 스위치가 닫히고 LOW
-#define PITCH_SIGN -1       // 앞으로 숙이면 + 가 되게 (우리 밴드는 센서가 뒤집혀 달려 있어서 -1). 반대로 나오면 1로 바꿔요
+#define PITCH_SIGN -1       // 앞으로 숙이면 + 가 되게 (우리 웨어러블 기기는 센서가 뒤집혀 달려 있어서 -1). 반대로 나오면 1로 바꿔요
 #define ROLL_SIGN 1
 
-// 밴드 OLED: 0.96인치 SSD1306 128x64 (I2C, 4핀) 기준.
+// 웨어러블 기기 OLED: 0.96인치 SSD1306 128x64 (I2C, 4핀) 기준.
 // 1.3인치(SH1106)면 아래 줄을 U8G2_SH1106_128X64_NONAME_F_HW_I2C 로 바꿔요
-U8G2_SSD1306_128X64_NONAME_F_HW_I2C oled(U8G2_R2, U8X8_PIN_NONE, OLED_SCL, OLED_SDA);  // R2 = 화면 180도 뒤집기 (밴드에 거꾸로 달려 있어서). 똑바로 보이면 R0
+U8G2_SSD1306_128X64_NONAME_F_HW_I2C oled(U8G2_R2, U8X8_PIN_NONE, OLED_SCL, OLED_SDA);  // R2 = 화면 180도 뒤집기 (웨어러블 기기에 거꾸로 달려 있어서). 똑바로 보이면 R0
 // OLED와 MPU를 같은 핀에 꽂았으면 같은 I2C(Wire)를, 다른 핀이면 MPU는 두 번째 I2C(Wire1)를 써요
 TwoWire& mpuBus = (PIN_SDA == OLED_SDA && PIN_SCL == OLED_SCL) ? Wire : Wire1;
 bool oledOk = false;
@@ -56,7 +56,7 @@ class RxCb : public BLECharacteristicCallbacks {
     n.magic = 'D'; n.type = isName ? 3 : 4; n.kit = KIT_ID;  // 3: 이름, 4: 앱 명령 (만세, 인사 ...)
     strncpy(n.name, v.substring(isName ? 5 : 4).c_str(), sizeof(n.name) - 1);
     for (int i = 0; i < 3; i++) { esp_now_send(BCAST, (uint8_t*)&n, sizeof(n)); delay(20); }
-    Serial.printf("[밴드] 펫 이름 전달: %s\n", n.name);
+    Serial.printf("[웨어러블 기기] 펫 이름 전달: %s\n", n.name);
   }
 };
 
@@ -87,7 +87,7 @@ void mpuRead(float& pitch, float& roll) {
   roll = atan2((float)ay, (float)az) * 57.2958f;
 }
 
-// ---------- 밴드 OLED: 펫이 움직일 방향 화살표 ----------
+// ---------- 웨어러블 기기 OLED: 펫이 움직일 방향 화살표 ----------
 // 펫 라이브러리 drive()와 똑같이 판단해요: 앞뒤 기울기 = 직진·후진, 좌우 기울기 = 제자리 회전 (더 많이 기울인 쪽 하나만)
 // (방향 번호를 int로 써요: 아두이노가 함수 선언을 맨 위로 올릴 때 새 타입 이름을 못 찾는 문제를 피하려고)
 #define STOP 0
@@ -144,8 +144,8 @@ void setup() {
   mpuBus.beginTransmission(0x68);
   mpuBus.write(0x6B);
   mpuBus.write(0);  // MPU6050 깨우기
-  if (mpuBus.endTransmission() != 0) Serial.printf("[밴드] MPU6050을 찾지 못했어요. SDA %d, SCL %d 연결을 확인하세요 (핀은 파일 맨 위 PIN_SDA, PIN_SCL).\n", PIN_SDA, PIN_SCL);
-  // 밴드 OLED (없어도 밴드는 그대로 동작해요)
+  if (mpuBus.endTransmission() != 0) Serial.printf("[웨어러블 기기] MPU6050을 찾지 못했어요. SDA %d, SCL %d 연결을 확인하세요 (핀은 파일 맨 위 PIN_SDA, PIN_SCL).\n", PIN_SDA, PIN_SCL);
+  // 웨어러블 기기 OLED (없어도 웨어러블 기기는 그대로 동작해요)
   Wire.begin(OLED_SDA, OLED_SCL);
   uint8_t oledAddr = 0;
   for (uint8_t a : {0x3C, 0x3D}) { Wire.beginTransmission(a); if (Wire.endTransmission() == 0) { oledAddr = a; break; } }
@@ -154,14 +154,14 @@ void setup() {
     oled.setI2CAddress(oledAddr * 2);
     oled.begin();
     oled.setBusClock(100000);   // 느리게 해서 선이 길거나 흔들려도 덜 끊기게
-    oled.clearBuffer(); oled.setFont(u8g2_font_unifont_t_korean2); oled.drawUTF8(8, 38, "밴드 준비 중"); oled.sendBuffer();
-  } else Serial.printf("[밴드] OLED를 찾지 못했어요 (SDA %d, SCL %d). 화살표 없이 계속해요.\n", OLED_SDA, OLED_SCL);
+    oled.clearBuffer(); oled.setFont(u8g2_font_unifont_t_korean2); oled.drawUTF8(8, 38, "웨어러블 기기 준비 중"); oled.sendBuffer();
+  } else Serial.printf("[웨어러블 기기] OLED를 찾지 못했어요 (SDA %d, SCL %d). 화살표 없이 계속해요.\n", OLED_SDA, OLED_SCL);
   // 처음 1초 동안의 자세를 0도로 맞춤 (손목을 편하게 둔 상태)
   for (int i = 0; i < 50; i++) { float p, r; mpuRead(p, r); pitch0 += p / 50; roll0 += r / 50; delay(20); }
 
   WiFi.mode(WIFI_STA);
   esp_wifi_set_channel(PET_RADIO_CHANNEL, WIFI_SECOND_CHAN_NONE);  // 펫과 같은 채널
-  if (esp_now_init() != ESP_OK) Serial.println("[밴드] ESP-NOW 시작 실패");
+  if (esp_now_init() != ESP_OK) Serial.println("[웨어러블 기기] ESP-NOW 시작 실패");
   esp_now_register_recv_cb(onRecv);
   esp_now_register_send_cb(onSent);
   esp_now_peer_info_t peer = {};
@@ -190,7 +190,7 @@ void setup() {
   adv->setAdvertisementData(advData);
   adv->setScanResponseData(scanData);
   adv->start();
-  Serial.printf("[밴드] 준비 완료 · %s · 키트 %d · 무선 채널 %d\n", name, KIT_ID, PET_RADIO_CHANNEL);
+  Serial.printf("[웨어러블 기기] 준비 완료 · %s · 키트 %d · 무선 채널 %d\n", name, KIT_ID, PET_RADIO_CHANNEL);
 }
 
 uint32_t lastSend = 0, lastBle = 0, lastDiag = 0, sendFail = 0, lastOled = 0, lastOledFix = 0;
@@ -233,7 +233,7 @@ void loop() {
       tx->notify();
     }
   }
-  // 밴드 OLED 화살표 (초당 10번)
+  // 웨어러블 기기 OLED 화살표 (초당 10번)
   if (oledOk && now - lastOled >= 100) {
     lastOled = now;
     float power;
@@ -247,10 +247,10 @@ void loop() {
     oled.initDisplay();
     oled.setPowerSave(0);
   }
-  // 5초마다 밴드 상태를 시리얼에 알려 줘요
+  // 5초마다 웨어러블 기기 상태를 시리얼에 알려 줘요
   if (now - lastDiag > 5000) {
     lastDiag = now;
-    Serial.printf("[밴드] 키트 %d · 기울기 앞뒤 %d 좌우 %d · 펫 신호 %s · 5초 동안 보낸 신호 %u개 (실패 %u)\n", KIT_ID, (int)pitchF, (int)rollF,
+    Serial.printf("[웨어러블 기기] 키트 %d · 기울기 앞뒤 %d 좌우 %d · 펫 신호 %s · 5초 동안 보낸 신호 %u개 (실패 %u)\n", KIT_ID, (int)pitchF, (int)rollF,
                   millis() - petSeen < 1000 ? "받는 중" : "없음", (unsigned)sentOk, (unsigned)(sentFail + sendFail));
     sendFail = 0; sentOk = 0; sentFail = 0;
   }

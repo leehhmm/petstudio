@@ -1,190 +1,190 @@
 [
   {
-    "title": "1주 · 내 펫 입양하기",
+    "title": "1주 · 야간 사육사 첫날: 내 펫 입양하기",
     "file": "week01-adopt.ino",
-    "group": "1단원 · 신호를 보내다",
+    "group": "1단원 · 신호 보내기 (1~3주)",
     "answer": "answers/week01-adopt.ino",
     "studentDefault": true
   },
   {
-    "title": "2주 · 장치가 깨어나다",
+    "title": "2주 · 장치 & 가상펫: 기울기로 조종하기",
     "file": "week02-wake.ino",
-    "group": "1단원 · 신호를 보내다",
+    "group": "1단원 · 신호 보내기 (1~3주)",
     "answer": "answers/week02-wake.ino"
   },
   {
-    "title": "3주 ① 바퀴 모터 직접 돌리기",
+    "title": "3주 ① 로봇의 몸: 바퀴 모터 직접 돌리기",
     "file": "week03a-motor.ino",
-    "group": "1단원 · 신호를 보내다",
+    "group": "1단원 · 신호 보내기 (1~3주)",
     "answer": "answers/week03a-motor.ino"
   },
   {
-    "title": "3주 ② 바퀴로 움직임 만들기",
+    "title": "3주 ② 로봇의 몸: 바퀴로 동작 만들기",
     "file": "week03b-moves.ino",
-    "group": "1단원 · 신호를 보내다",
+    "group": "1단원 · 신호 보내기 (1~3주)",
     "answer": "answers/week03b-moves.ino"
   },
   {
-    "title": "4주 · 첫걸음 (실물 보정)",
+    "title": "4주 · 펫 첫걸음: 실물 로봇 움직이기",
     "file": "week04-calibrate.ino",
-    "group": "2단원 · 몸짓을 갖추다",
+    "group": "2단원 · 외형 만들기 (4~6주)",
     "answer": "answers/week04-calibrate.ino"
   },
   {
-    "title": "5주 ① OLED에 직접 그리기",
+    "title": "5주 ① 로봇의 얼굴: OLED에 직접 그리기",
     "file": "week05a-oled.ino",
-    "group": "2단원 · 몸짓을 갖추다",
+    "group": "2단원 · 외형 만들기 (4~6주)",
     "answer": "answers/week05a-oled.ino"
   },
   {
-    "title": "5주 ② 상황에 맞는 표정",
+    "title": "5주 ② 로봇의 얼굴: 상황에 맞는 표정",
     "file": "week05b-face.ino",
-    "group": "2단원 · 몸짓을 갖추다",
+    "group": "2단원 · 외형 만들기 (4~6주)",
     "answer": "answers/week05b-face.ino"
   },
   {
-    "title": "6주 ① 서보 모터 직접 돌리기",
+    "title": "6주 ① 팔과 꼬리: 서보 모터 직접 돌리기",
     "file": "week06a-servo.ino",
-    "group": "2단원 · 몸짓을 갖추다",
+    "group": "2단원 · 외형 만들기 (4~6주)",
     "answer": "answers/week06a-servo.ino"
   },
   {
-    "title": "6주 ② 내 몸짓 함수 만들기",
+    "title": "6주 ② 팔과 꼬리: 내 몸짓 함수 만들기",
     "file": "week06b-gestures.ino",
-    "group": "2단원 · 몸짓을 갖추다",
+    "group": "2단원 · 외형 만들기 (4~6주)",
     "answer": "answers/week06b-gestures.ino"
   },
   {
-    "title": "7주 ① 압력센서 값 읽기",
+    "title": "7주 ① 터치 감지: 압력센서 값 읽기",
     "file": "week07a-pressure.ino",
-    "group": "3단원 · 느끼고 알아보다",
+    "group": "3단원 · 센서 추가하기 (7~9주)",
     "answer": "answers/week07a-pressure.ino"
   },
   {
-    "title": "7주 ② 손길에 따라 기분 바꾸기",
+    "title": "7주 ② 터치 감지: 센서 값에 따라 표정과 기분",
     "file": "week07b-mood.ino",
-    "group": "3단원 · 느끼고 알아보다",
+    "group": "3단원 · 센서 추가하기 (7~9주)",
     "answer": "answers/week07b-mood.ino"
   },
   {
-    "title": "8주 ① 허스키렌즈로 카드 번호 읽기",
+    "title": "8주 ① 로봇의 눈: 허스키렌즈로 카드 번호 읽기",
     "file": "week08a-husky.ino",
-    "group": "3단원 · 느끼고 알아보다",
+    "group": "3단원 · 센서 추가하기 (7~9주)",
     "answer": "answers/week08a-husky.ino"
   },
   {
-    "title": "8주 ② 표정 카드 따라 하기",
+    "title": "8주 ② 로봇의 눈: 표정 카드 인식",
     "file": "week08b-face-cards.ino",
-    "group": "3단원 · 느끼고 알아보다",
+    "group": "3단원 · 센서 추가하기 (7~9주)",
     "answer": "answers/week08b-face-cards.ino"
   },
   {
-    "title": "9주 · 첫 출동 (합치기)",
+    "title": "9주 · 첫 출동!: 모든 기능 합치기",
     "file": "week09-first-night.ino",
-    "group": "3단원 · 느끼고 알아보다",
+    "group": "3단원 · 센서 추가하기 (7~9주)",
     "answer": "answers/week09-first-night.ino"
   },
   {
-    "title": "10주 · 로봇의 말 ① 인사하기",
+    "title": "10주 · 로봇의 말1: 인사 카드를 몸짓으로",
     "file": "week10-hello.ino",
-    "group": "4단원 · 마음을 전하다",
+    "group": "4단원 · 동물 교감하기 (10~12주)",
     "answer": "answers/week10-hello.ino"
   },
   {
-    "title": "11주 · 로봇의 말 ② 돌보기와 나만의 행동",
+    "title": "11주 · 로봇의 말2: 돌봄 카드와 나만의 행동",
     "file": "week11-care.ino",
-    "group": "4단원 · 마음을 전하다",
+    "group": "4단원 · 동물 교감하기 (10~12주)",
     "answer": "answers/week11-care.ino"
   },
   {
-    "title": "1단원 묶음 (1~3주): 신호로 운전하기",
-    "file": "unit1-drive.ino",
-    "group": "단원 묶음 (지금까지 만든 것 합친 완성본)"
-  },
-  {
-    "title": "2단원 묶음 (4~6주): 운전 + 표정 + 몸짓",
-    "file": "unit2-body.ino",
-    "group": "단원 묶음 (지금까지 만든 것 합친 완성본)"
-  },
-  {
-    "title": "3단원 묶음 (7~9주): 첫 출동 버전",
-    "file": "unit3-first-night.ino",
-    "group": "단원 묶음 (지금까지 만든 것 합친 완성본)"
-  },
-  {
-    "title": "최종 완성본 (1~12주 모든 기능 · 최종 시연)",
+    "title": "12주 · 최종 발표: 모든 기능 완성본 (시연용)",
     "file": "final-all.ino",
-    "group": "단원 묶음 (지금까지 만든 것 합친 완성본)",
+    "group": "4단원 · 동물 교감하기 (10~12주)",
     "default": true
   },
   {
-    "title": "밴드 펌웨어: 신호 웨어러블 장치 (밴드 보드에 올리기)",
+    "title": "1단원 묶음 (1~3주) · 신호 보내기: 웨어러블 기기로 운전",
+    "file": "unit1-drive.ino",
+    "group": "단원 묶음 · 완성본 (결석·복습·시연용)"
+  },
+  {
+    "title": "2단원 묶음 (4~6주) · 외형 만들기: 운전 + 표정 + 몸짓",
+    "file": "unit2-body.ino",
+    "group": "단원 묶음 · 완성본 (결석·복습·시연용)"
+  },
+  {
+    "title": "3단원 묶음 (7~9주) · 센서 추가하기: 첫 출동 버전",
+    "file": "unit3-first-night.ino",
+    "group": "단원 묶음 · 완성본 (결석·복습·시연용)"
+  },
+  {
+    "title": "웨어러블 기기 펌웨어 (웨어러블 기기 보드에 올리기)",
     "file": "band-firmware.ino",
     "group": "교사용 · 준비와 부품 테스트",
     "teacher": true
   },
   {
-    "title": "밴드 테스트: 카드함 스위치 (13번)",
+    "title": "웨어러블 테스트: 카드 보관함 스위치 (13번)",
     "file": "test-band-switch.ino",
     "group": "교사용 · 준비와 부품 테스트",
     "teacher": true
   },
   {
-    "title": "밴드 테스트: 기울기 센서 MPU6050",
+    "title": "웨어러블 테스트: 기울기 센서 MPU-6050",
     "file": "test-band-mpu.ino",
     "group": "교사용 · 준비와 부품 테스트",
     "teacher": true
   },
   {
-    "title": "밴드 테스트: 작은 OLED",
+    "title": "웨어러블 테스트: 미니 OLED",
     "file": "test-band-oled.ino",
     "group": "교사용 · 준비와 부품 테스트",
     "teacher": true
   },
   {
-    "title": "부품 테스트: 머리 압력센서",
+    "title": "펫 로봇 테스트: 머리 압력센서",
     "file": "test-pressure.ino",
     "group": "교사용 · 준비와 부품 테스트",
     "teacher": true
   },
   {
-    "title": "부품 테스트: 밴드 기울기 (가상 펫으로)",
+    "title": "펫 로봇 테스트: 웨어러블 기울기 (가상펫으로)",
     "file": "test-tilt.ino",
     "group": "교사용 · 준비와 부품 테스트",
     "teacher": true
   },
   {
-    "title": "부품 테스트: OLED 표정",
+    "title": "펫 로봇 테스트: OLED 표정",
     "file": "test-oled.ino",
     "group": "교사용 · 준비와 부품 테스트",
     "teacher": true
   },
   {
-    "title": "부품 테스트: 바퀴 모터",
+    "title": "펫 로봇 테스트: 바퀴 DC 모터",
     "file": "test-motor.ino",
     "group": "교사용 · 준비와 부품 테스트",
     "teacher": true
   },
   {
-    "title": "부품 테스트: 팔 · 꼬리 서보",
+    "title": "펫 로봇 테스트: 팔 · 꼬리 서보 모터",
     "file": "test-servo.ino",
     "group": "교사용 · 준비와 부품 테스트",
     "teacher": true
   },
   {
-    "title": "부품 테스트: HuskyLens 카드 인식",
+    "title": "펫 로봇 테스트: 허스키렌즈 카드 인식",
     "file": "test-husky.ino",
     "group": "교사용 · 준비와 부품 테스트",
     "teacher": true
   },
   {
-    "title": "실물 펫 운전: 밴드로 펫 로봇 움직이기",
+    "title": "실물 펫 운전: 웨어러블 기기로 펫 로봇 움직이기",
     "file": "real-band-drive.ino",
     "group": "교사용 · 준비와 부품 테스트",
     "teacher": true
   },
   {
-    "title": "밴드로 운전하고 카드에 반응하기",
+    "title": "웨어러블 기기로 운전하고 카드에 반응하기",
     "file": "band-drive-cards.ino",
     "group": "교사용 · 준비와 부품 테스트",
     "teacher": true
