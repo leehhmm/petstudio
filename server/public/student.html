@@ -72,12 +72,12 @@ button{cursor:pointer}
 .ed{flex:1;display:grid;grid-template-columns:52px minmax(0,1fr);min-height:0;background:var(--code-bg)}
 .gut,.hl,.ta{font:14px/22px 'JetBrains Mono',ui-monospace,monospace;tab-size:2;margin:0;padding:14px 14px 40px}
 .gut{color:var(--muted);text-align:right;padding-right:10px;overflow:hidden;white-space:pre;user-select:none;opacity:.7}
-.codebox{position:relative;min-height:0}
+.codebox{position:relative;min-height:0;overflow:hidden}
 .hl,.ta{position:absolute;inset:0;white-space:pre;overflow:auto}
-.hl{pointer-events:none;color:var(--ink);overflow:hidden}
+.hl{pointer-events:none;color:var(--ink);overflow:visible;will-change:transform}
 .ta{resize:none;border:0;background:transparent;color:transparent;caret-color:var(--ink);outline:none}
 .ta::selection{background:rgb(120 180 90/.35);color:transparent}
-.t-k{color:var(--c-kw);font-weight:600}.t-f{color:var(--c-fn)}.t-s{color:var(--c-str)}.t-n{color:var(--c-num)}.t-c{color:var(--c-com);font-style:italic}.t-K{color:var(--c-const)}.t-t{color:var(--c-type);font-weight:600}
+.t-k{color:var(--c-kw)}.t-f{color:var(--c-fn)}.t-s{color:var(--c-str)}.t-n{color:var(--c-num)}.t-c{color:var(--c-com)}.t-K{color:var(--c-const)}.t-t{color:var(--c-type);font-weight:600}
 .con{flex:1;overflow:auto;font:13px/1.6 'JetBrains Mono',monospace;padding:10px 16px;white-space:pre-wrap}
 .con .ok{color:var(--leaf)}.con .er{color:var(--err)}.con .mu{color:var(--muted)}
 /* right panel */
@@ -440,7 +440,7 @@ function hl(src){
   return o+esc(src.slice(last))+'\n';
 }
 function paint(){const v=ta.value;hlEl.innerHTML=hl(v);const n=v.split('\n').length;gut.textContent=Array.from({length:n},(_,i)=>i+1).join('\n');syncScroll();store.set('pet-draft-v3',v)}
-function syncScroll(){hlEl.scrollTop=ta.scrollTop;hlEl.scrollLeft=ta.scrollLeft;gut.scrollTop=ta.scrollTop}
+function syncScroll(){hlEl.style.transform=`translate(${-ta.scrollLeft}px,${-ta.scrollTop}px)`;gut.scrollTop=ta.scrollTop}
 ta.addEventListener('input',paint);ta.addEventListener('scroll',syncScroll);
 ta.addEventListener('keydown',e=>{
   if(e.key==='Tab'){e.preventDefault();ta.setRangeText('  ',ta.selectionStart,ta.selectionEnd,'end');paint()}
