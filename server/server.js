@@ -223,6 +223,12 @@ const server = http.createServer(async (req, res) => {
 server.listen(PORT, '0.0.0.0', () => {
   console.log(`펫 공작소 서버 실행 중: http://localhost:${PORT}`);
   console.log(`컴파일 보드: ${FQBN}`);
+  // 6주 서보 예제(진짜 아두이노 코드)에 쓰는 ESP32Servo 라이브러리가 없으면 한 번 설치해요
+  run(CLI, ['lib', 'list'], 60000).then((r) => {
+    if (/ESP32Servo/.test(r.out)) return;
+    console.log('ESP32Servo 라이브러리 설치 중...');
+    return run(CLI, ['lib', 'install', 'ESP32Servo'], 300000).then((x) => console.log(x.code === 0 ? 'ESP32Servo 설치 완료' : 'ESP32Servo 설치 실패 (인터넷 연결을 확인해 주세요)'));
+  }).catch(() => {});
   // 첫 컴파일이 느리지 않도록 미리 한 번 빌드해 둡니다
   if (process.env.WARMUP !== '0') {
     enqueue(() => compile(prepare('Pet pet(LION, REAL);\nvoid loop() { pet.drive(band.pitch(), band.roll()); }\n').code))

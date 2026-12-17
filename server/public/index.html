@@ -42,6 +42,17 @@ button{cursor:pointer}
 .menu.open .menu-list{display:block}
 .menu-list button{display:block;width:100%;text-align:left;border:0;background:none;padding:9px 12px;border-radius:8px}
 .menu-list button:hover{background:var(--soft)}
+#exList{max-height:72vh;overflow:auto;min-width:330px}
+#exList .grp{font:600 12px 'Noto Sans KR',sans-serif;color:var(--muted);padding:10px 12px 4px;border-top:1px solid var(--line);margin-top:4px}
+#exList .grp:first-child{border-top:0;margin-top:0}
+#exList .ans{padding-left:28px;color:#B8721A;font-size:13px}
+.role{font:600 12px 'Noto Sans KR',sans-serif;border-radius:999px;padding:3px 10px;background:#E6F0EC;color:#1F6F66}
+.role.t{background:#FBEBD8;color:#9A5A12}
+.myv{display:grid;grid-template-columns:minmax(0,1fr) 110px;gap:8px 12px;align-items:center}
+.myv label{font-size:14px}.myv label small{display:block;color:var(--muted);font-size:12px}
+.myv input{height:34px;border:1px solid var(--line);border-radius:8px;padding:0 10px;font:14px 'JetBrains Mono',monospace;background:var(--panel)}
+.tn h4{margin:14px 0 4px;font:17px Jua,sans-serif}.tn ol,.tn ul{margin:4px 0 0;padding-left:20px;font-size:14px;line-height:1.6}
+.tn .clue{background:#FBF4E2;border:1px dashed #C9B98F;border-radius:12px;padding:10px 12px;font-size:14px;line-height:1.6;color:#4A3F2A}
 .chip{height:40px;border:1px solid var(--line);border-radius:12px;display:inline-flex;align-items:center;gap:8px;padding:0 6px 0 12px}
 .chip select{border:0;background:transparent;height:36px;font-weight:700}
 .dot{width:9px;height:9px;border-radius:50%;background:var(--muted);flex:none}
@@ -230,6 +241,7 @@ button.pill{cursor:pointer;font-family:inherit;color:inherit}
       <select id="species" aria-label="펫 종류"><option value="PENGUIN">펭귄</option><option value="MONKEY">원숭이</option><option value="LION" selected>사자</option></select></label>
     <div class="seg daynight" role="group" aria-label="낮 연습 / 밤 실전"><button id="mSim" class="on" title="낮: 연습장(가상 펫)에서 연습해요 (SIM)">☀ 낮 연습</button><button id="mReal" title="밤: 진짜 로봇으로 해 봐요 (REAL)">☾ 밤 실전</button></div>
     <button class="btn" id="bleBtn">● 밴드 연결</button>
+    <span class="role" id="roleTag"></span>
     <span class="grow"></span>
     <button class="btn" id="compileBtn">‹› 컴파일</button>
     <button class="btn" id="runBtn">▶ 가상 실행</button>
@@ -252,7 +264,7 @@ button.pill{cursor:pointer;font-family:inherit;color:inherit}
 
     <section class="col right">
       <div class="card">
-        <div class="tabs"><button class="tab" data-pane="pOpen">CCTV 기록실</button><button class="tab on" data-pane="pPet">연습장</button><button class="tab" data-pane="pGraph">센서 그래프</button><button class="tab" data-pane="pCards">카드</button><button class="tab" data-pane="pFace">표정 만들기</button><button class="tab" data-pane="pLog">관찰 일지</button><button class="tab" data-pane="pHelp">함수 도움말</button></div>
+        <div class="tabs"><button class="tab" data-pane="pOpen">CCTV 기록실</button><button class="tab on" data-pane="pPet">연습장</button><button class="tab" data-pane="pGraph">센서 그래프</button><button class="tab" data-pane="pCards">카드</button><button class="tab" data-pane="pFace">표정 만들기</button><button class="tab" data-pane="pLog">관찰 일지</button><button class="tab" data-pane="pMy">내가 정한 값</button><button class="tab" data-pane="pTeach" id="teachTab" hidden>수업 안내</button><button class="tab" data-pane="pHelp">함수 도움말</button></div>
 
         <div class="pane" id="pOpen">
           <div class="cctv" id="cctvView"><div id="cctvPic"></div>
@@ -273,7 +285,7 @@ button.pill{cursor:pointer;font-family:inherit;color:inherit}
           <div class="band">
             <div><div class="pad" id="pad" aria-label="가상 밴드 기울기 패드"><small style="top:2px;left:58px">앞</small><small style="bottom:2px;left:58px">뒤</small><small style="left:4px;top:66px">왼</small><small style="right:4px;top:66px">오</small><div class="knob" id="knob"></div></div></div>
             <div class="ctrl">
-              <h3>신호 웨어러블 장치</h3>
+              <h3>크랭크의 신호 웨어러블 장치</h3>
               <p class="note" style="margin:0">패드를 끌거나 방향키로 손목을 기울여요. 문양 보관함(카드함)을 열면 카드를 꺼내 펫에게 보여 줄 수 있어요.</p>
               <div class="row"><button class="mini" id="lidBtn">문양 보관함 열기 (Space)</button><button class="mini" id="patBtn">머리 쓰다듬기 (누르고 있기)</button></div>
               <div class="row" id="quickCards"></div>
@@ -340,6 +352,13 @@ button.pill{cursor:pointer;font-family:inherit;color:inherit}
           <div class="sec">내 관찰 일지</div>
           <div id="logList"></div>
         </div>
+        <div class="pane" id="pMy">
+          <div class="sec" style="margin-top:0">내가 정한 값 <small style="font:13px 'Noto Sans KR';color:var(--muted)">· 예제를 실행하거나 올리면 공작소가 기억해요</small></div>
+          <p class="note">여기 있는 값은 다음 주 예제를 열 때 빈칸에 자동으로 채워져요. 고치고 싶으면 숫자를 바꾸고 [저장]을 눌러요.</p>
+          <div class="myv" id="myvList"></div>
+          <div class="row" style="margin-top:12px"><button class="btn primary" id="myvSave">저장</button><button class="btn" id="myvApply">지금 코드에 넣기</button><span class="grow"></span><button class="btn" id="myvReset">모두 지우기</button></div>
+        </div>
+        <div class="pane" id="pTeach"><div class="row"><label style="flex:1">주차 <select id="tnWeek" class="mini" style="height:34px"></select></label></div><div class="tn" id="tnBody"></div></div>
         <div class="pane" id="pHelp"><div id="helpList"></div></div>
       </div>
     </section>
@@ -376,7 +395,9 @@ function tagSVG(id,dark='#111',light='#fff'){
 /* ---------- 예제 ----------
    예제는 examples/ 폴더의 .ino 파일에서 불러와요.
    메뉴에 보이는 이름과 순서는 examples/index.json 에서 정해요 ("default": true 는 처음 열 때 보이는 예제). */
-let EX={},EX_DEFAULT='';
+let EX={},EX_DEFAULT='',EX_LIST=[];
+// 학생용 / 교사용: teacher.html 로 열거나 주소 뒤에 ?role=teacher 를 붙이면 교사용이에요
+const ROLE=(/teacher/i.test(location.pathname)||new URLSearchParams(location.search).get('role')==='teacher')?'teacher':'student';
 const EX_FALLBACK=`Pet pet(LION, SIM);
 
 void setup() {
@@ -391,9 +412,13 @@ void loop() {
 async function loadExamples(){
   try{
     const list=await (await fetch('examples/index.json',{cache:'no-cache'})).json();
-    const texts=await Promise.all(list.map(x=>fetch('examples/'+x.file,{cache:'no-cache'}).then(r=>r.ok?r.text():null).catch(()=>null)));
-    EX={};EX_DEFAULT='';
-    list.forEach((x,i)=>{if(texts[i]==null){log(`예제 파일을 찾지 못했어요: examples/${x.file}`,'er');return}EX[x.title]=texts[i];if(x.default&&!EX_DEFAULT)EX_DEFAULT=x.title});
+        const vis=list.filter(x=>ROLE==='teacher'||!x.teacher);
+    const texts2=await Promise.all(vis.map(x=>fetch('examples/'+x.file,{cache:'no-cache'}).then(r=>r.ok?r.text():null).catch(()=>null)));
+    const ans=ROLE==='teacher'?await Promise.all(vis.map(x=>x.answer?fetch('examples/'+x.answer,{cache:'no-cache'}).then(r=>r.ok?r.text():null).catch(()=>null):null)):[];
+    EX={};EX_DEFAULT='';EX_LIST=[];
+    vis.forEach((x,i)=>{if(texts2[i]==null){log(`예제 파일을 찾지 못했어요: examples/${x.file}`,'er');return}EX[x.title]=texts2[i];EX_LIST.push({title:x.title,group:x.group||'기타'});
+      if(ans[i]){const k=x.title+' (정답)';EX[k]=ans[i];EX_LIST.push({title:k,group:x.group||'기타',ans:true})}
+      if((ROLE==='teacher'?x.default:x.studentDefault)&&!EX_DEFAULT)EX_DEFAULT=x.title});
   }catch(e){log('예제 목록(examples/index.json)을 불러오지 못했어요: '+(e.message||e),'er')}
   renderExList();
 }
@@ -475,6 +500,7 @@ function compile(quiet){
   const src=ta.value;
   if(!quiet){out.innerHTML='';log('코드 검사 중...','mu')}
   if(!checkBlanks(src,quiet))return null;
+  saveMyVals(src);
   const {js,petVars}=translate(src);
   const decl=noCmt(src).match(/\bPet\s+\w+\s*\(\s*(\w+)\s*(?:,\s*(\w+))?\s*(?:,\s*\w+)?\s*\)/);
   if(!petVars.length||!decl){
@@ -499,7 +525,7 @@ function compile(quiet){
 
 /* ---------- 시뮬레이션 상태 ---------- */
 const W=800,H=500;
-const S={pressure:0,species:'LION',name:'',x:400,y:300,hd:0,vl:0,vr:0,face:'normal',wagEnd:0,sit:0,mood:60,hunger:40,turnAcc:0,cardId:0,cardFresh:false,cardUntil:0,eatUntil:0,food:'',armL:0,armR:0,aL:0,aR:0};
+const S={pressure:0,species:'LION',name:'',x:400,y:300,hd:0,vl:0,vr:0,face:'normal',wagEnd:0,sit:0,mood:60,hunger:40,turnAcc:0,cardId:0,cardFresh:false,cardUntil:0,eatUntil:0,food:'',armL:0,armR:0,aL:0,aR:0,tail:90};
 const B={pitch:0,roll:0,lid:false,pressure:0,real:false,twin:false};
 let running=false,runTok=0,guard=0;
 const STOP={stop:1};
@@ -543,6 +569,7 @@ const pet={
   leftArm(a){S.armL=clamp(+a||0,0,180)},
   rightArm(a){S.armR=clamp(+a||0,0,180)},
   arms(l,r){this.leftArm(l);this.rightArm(r)},
+  tail(a){S.tail=clamp(+a||0,0,180)},
   async raise(){S.face='happy';this.arms(170,170);await sleep(900);this.arms(0,0);await sleep(200)},
   async flap(n=3){for(let i=0;i<n;i++){this.arms(110,110);await sleep(180);this.arms(20,20);await sleep(180)}this.arms(0,0)},
   async wave(n=2){for(let i=0;i<n;i++){this.rightArm(170);await sleep(220);this.rightArm(110);await sleep(220)}this.rightArm(0);await sleep(150)},
@@ -753,9 +780,12 @@ $('bleBtn').onclick=async()=>{
 let twinCard=-1;
 document.querySelectorAll('[data-menu]').forEach(b=>b.onclick=e=>{e.stopPropagation();const m=$(b.dataset.menu),o=m.classList.contains('open');document.querySelectorAll('.menu').forEach(x=>x.classList.remove('open'));if(!o)m.classList.add('open')});
 document.addEventListener('click',()=>document.querySelectorAll('.menu').forEach(x=>x.classList.remove('open')));
-function renderExList(){$('exList').innerHTML=Object.keys(EX).length?Object.keys(EX).map(k=>`<button data-ex="${esc(k)}">${esc(k)}</button>`).join(''):'<button disabled>예제를 불러오는 중...</button>'}
+function renderExList(){if(!EX_LIST.length){$('exList').innerHTML='<button disabled>예제를 불러오는 중...</button>';return}
+  let h='',g=null;for(const e of EX_LIST){if(e.group!==g){g=e.group;h+=`<div class="grp">${esc(g)}</div>`}h+=`<button data-ex="${esc(e.title)}"${e.ans?' class="ans"':''}>${e.ans?'↳ 정답 보기':esc(e.title)}</button>`}
+  $('exList').innerHTML=h}
 renderExList();
-$('exList').onclick=e=>{const k=e.target.dataset.ex;if(k){stop(true);setCode(EX[k]);out.innerHTML='';log(`예제 불러옴: ${k}`,'mu')}};
+$('exList').onclick=e=>{const k=e.target.dataset.ex;if(k){stop(true);out.innerHTML='';const r=fillMyVals(EX[k]);setCode(r.code);log(`예제 불러옴: ${k}`,'mu');
+  if(r.n)log(`내가 정한 값 ${r.n}개를 빈칸에 채웠어요 (${r.names.join(', ')}) · [내가 정한 값] 탭에서 바꿀 수 있어요`,'mu')}};
 $('fNew').onclick=()=>{stop(true);setCode('Pet pet(LION, SIM);\n\nvoid setup() {\n  \n}\n\nvoid loop() {\n  \n}\n')};
 $('fSave').onclick=()=>{store.set('pet-saved',ta.value);toast('브라우저에 저장했어요')};
 $('fLoad').onclick=()=>{const v=store.get('pet-saved');if(v){setCode(v);toast('저장한 스케치를 불러왔어요')}else toast('저장한 스케치가 없어요')};
@@ -764,6 +794,38 @@ $('fileIn').onchange=e=>{const f=e.target.files[0];if(f)f.text().then(t=>{setCod
 $('fCopy').onclick=()=>navigator.clipboard.writeText(ta.value).then(()=>toast('코드를 복사했어요'),()=>toast('복사가 막혀 있어요. 직접 선택해 복사해 주세요'));
 
 $('nameOk').onclick=nameDone;$('nameIn').addEventListener('keydown',e=>{if(e.key==='Enter')nameDone()});
+/* ---------- 내가 정한 값: 학생이 정한 기준값을 기억했다가 다음 예제 빈칸에 채워요 ---------- */
+const MYV_INFO={FRONT_ANGLE:['앞으로 가는 기울기','2주','°'],BACK_ANGLE:['뒤로 가는 기울기','2주','°'],TURN_ANGLE:['도는 기울기','2주','°'],
+  GO_SPEED:['앞으로 가는 세기','3주','0~255'],TURN_TIME:['제자리 한 바퀴 시간','3·4주','ms'],BACK_SPEED:['바닥에서 뒤로 가는 세기','4주','0~255'],TURN_SPEED:['바닥에서 도는 세기','4주','0~255'],
+  STRONG_TILT:['놀라는 기울기','5주','°'],ARM_UP:['팔 올리는 각도','6주','°'],ARM_DOWN:['팔 내리는 각도','6주','°'],WAVE_TIME:['한 번 흔드는 시간','6주','ms'],
+  SOFT_PRESS:['살짝 만진 압력','7주','0~4095'],HARD_PRESS:['세게 누른 압력','7주','0~4095']};
+const MYV_KEY='pet-myvals';
+const myVals=()=>store.get(MYV_KEY)||{};
+const MYV_LINE=/^([ \t]*(?:const[ \t]+)?(?:int|long|float)[ \t]+)([A-Z][A-Z0-9_]*)([ \t]*=[ \t]*)(_{3,}|-?\d+(?:\.\d+)?)([ \t]*;)/gm;
+function fillMyVals(code){const v=myVals(),names=[];
+  const c=code.replace(MYV_LINE,(m,a,n,eq,val,end)=>{if(/^_+$/.test(val)&&MYV_INFO[n]&&v[n]!=null){names.push(n);return a+n+eq+v[n]+end}return m});
+  return {code:c,n:names.length,names}}
+function saveMyVals(src){const v=myVals();let ch=0;src.replace(MYV_LINE,(m,a,n,eq,val)=>{if(MYV_INFO[n]&&!/^_+$/.test(val)&&v[n]!==+val){v[n]=+val;ch++}return m});
+  if(ch){store.set(MYV_KEY,v);renderMyVals()}}
+function renderMyVals(){const v=myVals();$('myvList').innerHTML=Object.entries(MYV_INFO).map(([k,[lab,wk,u]])=>`<label for="mv_${k}">${lab} <small>${wk} · ${k} (${u})</small></label><input id="mv_${k}" data-k="${k}" inputmode="numeric" value="${v[k]??''}" placeholder="아직 없음">`).join('')}
+$('myvSave').onclick=()=>{const v={};document.querySelectorAll('#myvList input').forEach(i=>{const t=i.value.trim();if(t!==''&&Number.isFinite(+t))v[i.dataset.k]=+t});store.set(MYV_KEY,v);toast('내가 정한 값을 저장했어요')};
+$('myvApply').onclick=()=>{$('myvSave').onclick();const v=myVals();let n=0;const c=ta.value.replace(MYV_LINE,(m,a,k,eq,val,end)=>{if(MYV_INFO[k]&&v[k]!=null&&String(v[k])!==val){n++;return a+k+eq+v[k]+end}return m});setCode(c);toast(n?`코드에 ${n}개 넣었어요`:'바꿀 값이 없어요')};
+$('myvReset').onclick=()=>{if(confirm('내가 정한 값을 모두 지울까요?')){store.set(MYV_KEY,{});renderMyVals();toast('모두 지웠어요')}};
+renderMyVals();
+
+/* ---------- 수업 안내 (교사용) ---------- */
+$('roleTag').textContent=ROLE==='teacher'?'교사용':'학생용';$('roleTag').classList.toggle('t',ROLE==='teacher');
+if(ROLE==='teacher'){$('teachTab').hidden=false;
+  fetch('examples/notes.json',{cache:'no-cache'}).then(r=>r.json()).then(N=>{
+    $('tnWeek').innerHTML=N.map((w,i)=>`<option value="${i}">${w.week}주 · ${esc(w.title)}</option>`).join('');
+    const show=i=>{const w=N[i];$('tnBody').innerHTML=`<h4>목표</h4><p style="margin:0;font-size:14px">${esc(w.goal)}</p>
+      <h4>크랭크의 단서 ${w.week}</h4><div class="clue">${esc(w.clue)}</div>
+      <h4>진행 순서</h4><ol>${w.flow.map(x=>`<li>${esc(x)}</li>`).join('')}</ol>
+      <h4>배우는 개념</h4><p style="margin:0;font-size:14px">${esc(w.concept)}</p>
+      <h4>예제</h4><ul>${w.examples.length?w.examples.map(f=>`<li><code>${esc(f)}</code> · [예제] 메뉴에서 열고, 바로 아래 '↳ 정답 보기'로 정답을 볼 수 있어요</li>`).join(''):'<li>없음</li>'}</ul>
+      <h4>유의할 점</h4><ul>${w.tips.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`};
+    $('tnWeek').onchange=e=>show(+e.target.value);show(0)}).catch(()=>{$('tnBody').textContent='수업 안내(examples/notes.json)를 불러오지 못했어요'})}
+
 /* ---------- 탭 ---------- */
 document.querySelectorAll('[data-pane]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-pane]').forEach(x=>x.classList.toggle('on',x===b));document.querySelectorAll('.pane').forEach(p=>p.classList.toggle('on',p.id===b.dataset.pane))});
 
@@ -936,7 +998,7 @@ feRender();loadTeamFaces();
 const HELP=[['펫 만들기',[['Pet pet(LION, SIM);','펫 객체를 만들어요. 종류는 PENGUIN · MONKEY · LION, 모드는 SIM(가상) · REAL(실물)'],['pet.adopt();','펫 입양: 이름을 지어 주는 창이 떠요. 지은 이름은 펫이 기억해요 '],['pet.name("보리");','코드에서 바로 이름을 정해요']]],
  ['움직이기',[['pet.drive(band.pitch(), band.roll());','밴드로 운전해요. 앞뒤로 기울이면 직진·후진, 좌우로 기울이면 그 방향으로 제자리 회전 (10° 이하는 무시)'],['pet.move(180, 180);','왼쪽 · 오른쪽 바퀴 속도를 정해요 (-255~255)'],['pet.forward(1000);','1초 동안 앞으로 가요. backward, left, right도 있어요'],['pet.stop();','멈춰요'],['pet.spin();','제자리에서 한 바퀴 돌아요. spin(2)는 두 바퀴']]],
  ['표현하기',[['pet.face("happy");','OLED 표정: 기본 표정 normal · happy · sad · surprised · sleepy · love · angry, 또는 \'표정 만들기\' 탭에서 그린 표정 이름'],['pet.wag(3);','꼬리 서보로 꼬리를 3번 흔들어요'],['pet.hello();','한 팔을 흔들며 인사해요'],['pet.dance();','춤을 춰요'],['pet.sit();','멈춰서 얌전히 앉아 있어요']]],
- ['팔 움직이기',[['pet.leftArm(90);','왼팔 각도: 0은 내림, 90은 앞으로, 180은 번쩍 올림. rightArm도 있어요'],['pet.arms(180, 0);','두 팔을 한 번에: (왼팔, 오른팔)'],['pet.raise();','만세! 두 팔을 번쩍 들었다 내려요'],['pet.flap(3);','양팔을 3번 파닥파닥'],['pet.wave(2);','오른팔로 2번 손 흔들기'],['pet.hug();','두 팔로 안아요']]],
+ ['팔 움직이기',[['pet.leftArm(90);','왼팔 각도: 0은 내림, 90은 앞으로, 180은 번쩍 올림. rightArm도 있어요'],['pet.arms(180, 0);','두 팔을 한 번에: (왼팔, 오른팔)'],['pet.tail(120);','꼬리 각도: 90은 가운데, 60과 120은 양쪽'],['pet.raise();','만세! 두 팔을 번쩍 들었다 내려요'],['pet.flap(3);','양팔을 3번 파닥파닥'],['pet.wave(2);','오른팔로 2번 손 흔들기'],['pet.hug();','두 팔로 안아요']]],
  ['감지하기',[['int id = pet.card();','HuskyLens가 새로 본 카드 번호 1~13, 나만의 카드 14~ (없으면 -1, CARD_NONE). 카드 한 장을 보여 주면 한 번만 알려 줘요. 1~6 얼굴 연습(CARD_HAPPY · SAD · SURPRISED · SLEEPY · LOVE · ANGRY), 7~13 말(CARD_HELLO 안녕 · CARD_WELCOME 반가워 · CARD_PLAY 놀자 · CARD_EXCITED 신난다 · CARD_FOOD 먹이 · CARD_WAIT 기다려 · CARD_OKAY 괜찮아)'],['pet.touched()','머리를 쓰다듬고 있으면 true'],['pet.pressure()','머리 압력센서 값 0~4095'],['band.pitch()','밴드 앞뒤 기울기 (앞이 +)'],['band.roll()','밴드 좌우 기울기 (오른쪽이 +)'],['band.connected()','밴드 신호가 0.5초 안에 들어왔으면 true. 실물 펫에서 밴드가 꺼지면 멈추게 할 때 써요'],['band.lidOpen()','문양 보관함(카드함) 뚜껑이 열려 있으면 true. 스위치 입력으로 운전 모드와 카드 모드를 나눠요']]],
  ['돌보기',[['pet.eat("fish");','먹이 주기: fish · banana · meat · snack. 좋아하는 먹이면 배고픔이 크게 줄어요'],['pet.mood()','기분 0~100'],['pet.hunger()','배고픔 0~100 (시간이 지나면 올라가요)'],['pet.addMood(10);','기분을 직접 올리거나 내려요']]],
  ['카드 번호 이름',[['CARD_HAPPY','1번 happy. CARD_SAD 2, CARD_SURPRISED 3, CARD_SLEEPY 4, CARD_LOVE 5, CARD_ANGRY 6 (얼굴 연습)'],['CARD_HELLO','7번 안녕. CARD_WELCOME 8 반가워, CARD_PLAY 9 놀자, CARD_EXCITED 10 신난다'],['CARD_FOOD','11번 먹이. CARD_WAIT 12 기다려, CARD_OKAY 13 괜찮아'],['CARD_NONE','-1: 카드가 안 보일 때']]],
@@ -973,7 +1035,7 @@ const bg=document.createElement('canvas');bg.width=W;bg.height=H;
   tree(80,140,.8);tree(730,470,.9);tree(130,480,.6);
   g.fillStyle='#A9B69A';[[560,250,14],[575,262,9],[300,90,10]].forEach(r=>{g.beginPath();g.arc(r[0],r[1],r[2],0,7);g.fill()});
   g.fillStyle='#7CB85A';for(let i=0;i<40;i++){const x=(i*211)%W,y=(i*97+31)%H;g.beginPath();g.moveTo(x,y);g.lineTo(x-4,y-10);g.lineTo(x+1,y-4);g.lineTo(x+4,y-12);g.lineTo(x+6,y);g.fill()}
-  g.fillStyle='rgba(47,107,53,.55)';g.font='bold 13px "Noto Sans KR",sans-serif';g.fillText('작업실 연습장 · 낮',14,H-14);
+  g.fillStyle='rgba(47,107,53,.55)';g.font='bold 13px "Noto Sans KR",sans-serif';g.fillText('크랭크의 연습장 · 낮',14,H-14);
 })();
 const COL={PENGUIN:{body:'#4A5A78',belly:'#C9D3DE',acc:'#F2A33A'},MONKEY:{body:'#6E5A4E',belly:'#C7B4A0',acc:'#6B4430'},LION:{body:'#8C7A5A',belly:'#D9CDB4',acc:'#C98A2A'}};
 function rr(c,x,y,w,h,r){c.beginPath();c.roundRect?c.roundRect(x,y,w,h,r):c.rect(x,y,w,h)}
@@ -997,7 +1059,7 @@ function drawFace(c,face,t,raw){
 }
 function drawPet(c,t){
   const col=COL[S.species],moving=Math.abs(S.vl)+Math.abs(S.vr)>.05;
-  const wag=performance.now()<S.wagEnd?Math.sin(t/55)*.7:(S.sit?-.5:0);
+  const wag=performance.now()<S.wagEnd?Math.sin(t/55)*.7:(S.sit?-.5:clamp((S.tail-90)/40*.7,-1.4,1.4));
   const bob=moving?Math.sin(t/60)*2.2:Math.sin(t/600)*1;
   const turning=Math.abs(S.vl-S.vr)>1.2;const sx=turning?Math.max(.25,Math.abs(Math.cos(S.turnAcc))):1;
   c.save();c.translate(S.x,S.y);c.scale(1.35,1.35);
@@ -1143,7 +1205,7 @@ function frame(now){
 
 /* ---------- 시작 ---------- */
 renderCards();renderMaker();setLid(false);
-{const draft=store.get('pet-draft-v3');setCode(draft||EX_FALLBACK);loadExamples().then(()=>{if(!draft&&EX_DEFAULT)setCode(EX[EX_DEFAULT])})}
+{const draft=store.get('pet-draft-v3');setCode(draft||EX_FALLBACK);loadExamples().then(()=>{if(!draft&&EX_DEFAULT)setCode(fillMyVals(EX[EX_DEFAULT]).code)})}
 log('펫 공작소예요. ☀ 낮 연습으로 연습장에서 먼저 확인하고, ☾ 밤 실전으로 바꿔 오늘 밤 로봇에 보내요.','mu');
 log('가상 밴드: 오른쪽 패드를 끌거나 방향키 · 카드 버튼 · 머리 쓰다듬기','mu');
 fit();requestAnimationFrame(frame);

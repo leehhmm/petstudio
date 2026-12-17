@@ -147,6 +147,7 @@ class Pet {
   void leftArm(int angle);
   void rightArm(int angle);
   void arms(int left, int right);
+  void tail(int angle);  // 꼬리 각도 (90 = 가운데, 60/120 = 양쪽)
   void raise();          // 만세
   void flap(int n = 3);  // 양팔 파닥파닥
   void wave(int n = 2);  // 한 팔로 인사
@@ -203,6 +204,7 @@ class Pet {
   void setWheels(int l, int r);
   void servoDeg(int pin, int deg);
   volatile int _armL = 0, _armR = 0;
+  volatile int _tail = 90;
   void drawFace(uint32_t now);
   void sendStatus();
   void log(const char* what);

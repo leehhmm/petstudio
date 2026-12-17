@@ -290,6 +290,7 @@ void Pet::rightArm(int a) {
   servoDeg(PET_PIN_ARM_R, PET_ARM_R_REVERSE ? 180 - _armR : _armR);
 }
 void Pet::arms(int l, int r) { leftArm(l); rightArm(r); }
+void Pet::tail(int a) { ensure(); _tail = constrain(a, 0, 180); }
 void Pet::raise() { log("raise"); _face = FACE_HAPPY; arms(170, 170); delay(900); arms(0, 0); delay(200); }
 void Pet::flap(int n) { log("flap"); for (int i = 0; i < n; i++) { arms(110, 110); delay(180); arms(20, 20); delay(180); } arms(0, 0); }
 void Pet::wave(int n) { log("wave"); for (int i = 0; i < n; i++) { rightArm(170); delay(220); rightArm(110); delay(220); } rightArm(0); delay(150); }
@@ -342,7 +343,7 @@ void Pet::serviceTask() {
     }
     // 꼬리
     if (now < _wagUntil) servoDeg(PET_PIN_TAIL, 90 + (int)(40 * sin(now / 55.0)));
-    else servoDeg(PET_PIN_TAIL, _sitting ? 60 : 90);
+    else servoDeg(PET_PIN_TAIL, _sitting ? 60 : _tail);
     // 카드: 새로 보인 카드만 한 번 알려 줌
     if (huskyOk && now - lastHusky > 100) {
       lastHusky = now;

@@ -78,7 +78,7 @@ PY
 "$BIN/arduino-cli" config init --overwrite >/dev/null
 "$BIN/arduino-cli" config set board_manager.additional_urls https://espressif.github.io/arduino-esp32/package_esp32_index.json
 
-echo "[5/6] 라이브러리: U8g2, HuskyLens"
+echo "[5/6] 라이브러리: U8g2, HuskyLens, ESP32Servo"
 mkdir -p "$LIBS"
 rm -rf "$LIBS/U8g2" "$LIBS/HUSKYLENS"
 git clone -q --depth 1 --branch 2.37.1 https://github.com/olikraus/U8g2_Arduino.git "$LIBS/U8g2" 2>/dev/null \
@@ -87,6 +87,9 @@ git clone -q --depth 1 https://github.com/HuskyLens/HUSKYLENSArduino.git "$TMP/h
 mv "$TMP/hl/HUSKYLENS" "$LIBS/HUSKYLENS"
 # 새 컴파일러(GCC 14)에서 나는 HuskyLens 라이브러리 오류 수정
 sed -i 's/return &send_buffer;/return send_buffer;/' "$LIBS/HUSKYLENS/HuskyLensProtocolCore.c"
+# 6주 서보 예제(진짜 아두이노 코드)용
+rm -rf "$LIBS/ESP32Servo"
+git clone -q --depth 1 https://github.com/madhephaestus/ESP32Servo.git "$LIBS/ESP32Servo"
 
 echo "[6/6] DoroPet 라이브러리"
 rm -rf "$LIBS/DoroPet"

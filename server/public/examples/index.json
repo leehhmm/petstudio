@@ -1,143 +1,196 @@
 [
   {
-    "title": "완성본: 12주 모든 기능 (최종 시연)",
+    "title": "2주 · 장치가 깨어나다",
+    "file": "week02-wake.ino",
+    "group": "1단원 · 신호를 보내다",
+    "answer": "answers/week02-wake.ino",
+    "studentDefault": true
+  },
+  {
+    "title": "3주 ① 바퀴 모터 직접 돌리기",
+    "file": "week03a-motor.ino",
+    "group": "1단원 · 신호를 보내다",
+    "answer": "answers/week03a-motor.ino"
+  },
+  {
+    "title": "3주 ② 바퀴로 움직임 만들기",
+    "file": "week03b-moves.ino",
+    "group": "1단원 · 신호를 보내다",
+    "answer": "answers/week03b-moves.ino"
+  },
+  {
+    "title": "4주 · 첫걸음 (실물 보정)",
+    "file": "week04-calibrate.ino",
+    "group": "2단원 · 몸짓을 갖추다",
+    "answer": "answers/week04-calibrate.ino"
+  },
+  {
+    "title": "5주 ① OLED에 직접 그리기",
+    "file": "week05a-oled.ino",
+    "group": "2단원 · 몸짓을 갖추다",
+    "answer": "answers/week05a-oled.ino"
+  },
+  {
+    "title": "5주 ② 상황에 맞는 표정",
+    "file": "week05b-face.ino",
+    "group": "2단원 · 몸짓을 갖추다",
+    "answer": "answers/week05b-face.ino"
+  },
+  {
+    "title": "6주 ① 서보 모터 직접 돌리기",
+    "file": "week06a-servo.ino",
+    "group": "2단원 · 몸짓을 갖추다",
+    "answer": "answers/week06a-servo.ino"
+  },
+  {
+    "title": "6주 ② 내 몸짓 함수 만들기",
+    "file": "week06b-gestures.ino",
+    "group": "2단원 · 몸짓을 갖추다",
+    "answer": "answers/week06b-gestures.ino"
+  },
+  {
+    "title": "7주 ① 압력센서 값 읽기",
+    "file": "week07a-pressure.ino",
+    "group": "3단원 · 느끼고 알아보다",
+    "answer": "answers/week07a-pressure.ino"
+  },
+  {
+    "title": "7주 ② 손길에 따라 기분 바꾸기",
+    "file": "week07b-mood.ino",
+    "group": "3단원 · 느끼고 알아보다",
+    "answer": "answers/week07b-mood.ino"
+  },
+  {
+    "title": "8주 ① 허스키렌즈로 카드 번호 읽기",
+    "file": "week08a-husky.ino",
+    "group": "3단원 · 느끼고 알아보다",
+    "answer": "answers/week08a-husky.ino"
+  },
+  {
+    "title": "8주 ② 표정 카드 따라 하기",
+    "file": "week08b-face-cards.ino",
+    "group": "3단원 · 느끼고 알아보다",
+    "answer": "answers/week08b-face-cards.ino"
+  },
+  {
+    "title": "9주 · 첫 출동 (합치기)",
+    "file": "week09-first-night.ino",
+    "group": "3단원 · 느끼고 알아보다",
+    "answer": "answers/week09-first-night.ino"
+  },
+  {
+    "title": "10주 · 로봇의 말 ① 인사하기",
+    "file": "week10-hello.ino",
+    "group": "4단원 · 마음을 전하다",
+    "answer": "answers/week10-hello.ino"
+  },
+  {
+    "title": "11주 · 로봇의 말 ② 돌보기와 나만의 행동",
+    "file": "week11-care.ino",
+    "group": "4단원 · 마음을 전하다",
+    "answer": "answers/week11-care.ino"
+  },
+  {
+    "title": "1단원 묶음 (1~3주): 신호로 운전하기",
+    "file": "unit1-drive.ino",
+    "group": "단원 묶음 (지금까지 만든 것 합친 완성본)",
+    "answer": "answers/unit1-drive.ino"
+  },
+  {
+    "title": "2단원 묶음 (4~6주): 운전 + 표정 + 몸짓",
+    "file": "unit2-body.ino",
+    "group": "단원 묶음 (지금까지 만든 것 합친 완성본)",
+    "answer": "answers/unit2-body.ino"
+  },
+  {
+    "title": "3단원 묶음 (7~9주): 첫 출동 버전",
+    "file": "unit3-first-night.ino",
+    "group": "단원 묶음 (지금까지 만든 것 합친 완성본)",
+    "answer": "answers/unit3-first-night.ino"
+  },
+  {
+    "title": "최종 완성본 (1~12주 모든 기능 · 최종 시연)",
     "file": "final-all.ino",
+    "group": "단원 묶음 (지금까지 만든 것 합친 완성본)",
+    "answer": "answers/final-all.ino",
     "default": true
   },
   {
-    "title": "중간발표 시연: 운전 + 표정 + 팔",
-    "file": "demo-midterm.ino"
-  },
-  {
-    "title": "2주 · 장치가 깨어나다 (빈칸)",
-    "file": "week02-wake.ino"
-  },
-  {
-    "title": "2주 · 장치가 깨어나다 (정답)",
-    "file": "week02-wake-answer.ino"
-  },
-  {
-    "title": "3주 · 로봇의 다리 (빈칸)",
-    "file": "week03-legs.ino"
-  },
-  {
-    "title": "3주 · 로봇의 다리 (정답)",
-    "file": "week03-legs-answer.ino"
-  },
-  {
-    "title": "4주 · 로봇의 얼굴 (빈칸)",
-    "file": "week04-face.ino"
-  },
-  {
-    "title": "4주 · 로봇의 얼굴 (정답)",
-    "file": "week04-face-answer.ino"
-  },
-  {
-    "title": "5주 · 로봇의 팔과 꼬리 (빈칸)",
-    "file": "week05-gestures.ino"
-  },
-  {
-    "title": "5주 · 로봇의 팔과 꼬리 (정답)",
-    "file": "week05-gestures-answer.ino"
-  },
-  {
-    "title": "6주 · 손길을 느끼다 (빈칸)",
-    "file": "week06-touch.ino"
-  },
-  {
-    "title": "6주 · 손길을 느끼다 (정답)",
-    "file": "week06-touch-answer.ino"
-  },
-  {
-    "title": "7주 · 로봇의 눈 (빈칸)",
-    "file": "week07-eyes.ino"
-  },
-  {
-    "title": "7주 · 로봇의 눈 (정답)",
-    "file": "week07-eyes-answer.ino"
-  },
-  {
-    "title": "8주 · 첫 출동 (빈칸)",
-    "file": "week08-first-night.ino"
-  },
-  {
-    "title": "8주 · 첫 출동 (정답)",
-    "file": "week08-first-night-answer.ino"
-  },
-  {
-    "title": "9주 · 말 가르치기 ① (빈칸)",
-    "file": "week09-words.ino"
-  },
-  {
-    "title": "9주 · 말 가르치기 ① (정답)",
-    "file": "week09-words-answer.ino"
-  },
-  {
-    "title": "10주 · 말 가르치기 ② (빈칸)",
-    "file": "week10-care.ino"
-  },
-  {
-    "title": "10주 · 말 가르치기 ② (정답)",
-    "file": "week10-care-answer.ino"
-  },
-  {
-    "title": "11주 · 나만의 말 (빈칸)",
-    "file": "week11-my-words.ino"
-  },
-  {
-    "title": "11주 · 나만의 말 (정답)",
-    "file": "week11-my-words-answer.ino"
-  },
-  {
-    "title": "12주 · 잘 자",
-    "file": "week12-goodnight.ino"
-  },
-  {
-    "title": "밴드로 운전하고 카드에 반응하기",
-    "file": "band-drive-cards.ino"
-  },
-  {
-    "title": "실물 펫 운전: 밴드로 펫 로봇 움직이기",
-    "file": "real-band-drive.ino"
-  },
-  {
-    "title": "밴드 펌웨어: 트레이너 밴드 (밴드 보드에 올리기)",
-    "file": "band-firmware.ino"
+    "title": "밴드 펌웨어: 신호 웨어러블 장치 (밴드 보드에 올리기)",
+    "file": "band-firmware.ino",
+    "group": "교사용 · 준비와 부품 테스트",
+    "teacher": true
   },
   {
     "title": "밴드 테스트: 카드함 스위치 (13번)",
-    "file": "test-band-switch.ino"
+    "file": "test-band-switch.ino",
+    "group": "교사용 · 준비와 부품 테스트",
+    "teacher": true
   },
   {
     "title": "밴드 테스트: 기울기 센서 MPU6050",
-    "file": "test-band-mpu.ino"
+    "file": "test-band-mpu.ino",
+    "group": "교사용 · 준비와 부품 테스트",
+    "teacher": true
   },
   {
     "title": "밴드 테스트: 작은 OLED",
-    "file": "test-band-oled.ino"
+    "file": "test-band-oled.ino",
+    "group": "교사용 · 준비와 부품 테스트",
+    "teacher": true
   },
   {
-    "title": "센서 테스트: 머리 압력센서",
-    "file": "test-pressure.ino"
+    "title": "부품 테스트: 머리 압력센서",
+    "file": "test-pressure.ino",
+    "group": "교사용 · 준비와 부품 테스트",
+    "teacher": true
   },
   {
-    "title": "센서 테스트: 밴드 기울기 (가상 펫으로)",
-    "file": "test-tilt.ino"
+    "title": "부품 테스트: 밴드 기울기 (가상 펫으로)",
+    "file": "test-tilt.ino",
+    "group": "교사용 · 준비와 부품 테스트",
+    "teacher": true
   },
   {
-    "title": "센서 테스트: OLED 표정",
-    "file": "test-oled.ino"
+    "title": "부품 테스트: OLED 표정",
+    "file": "test-oled.ino",
+    "group": "교사용 · 준비와 부품 테스트",
+    "teacher": true
   },
   {
-    "title": "센서 테스트: 바퀴 모터",
-    "file": "test-motor.ino"
+    "title": "부품 테스트: 바퀴 모터",
+    "file": "test-motor.ino",
+    "group": "교사용 · 준비와 부품 테스트",
+    "teacher": true
   },
   {
-    "title": "센서 테스트: 팔 · 꼬리 서보",
-    "file": "test-servo.ino"
+    "title": "부품 테스트: 팔 · 꼬리 서보",
+    "file": "test-servo.ino",
+    "group": "교사용 · 준비와 부품 테스트",
+    "teacher": true
   },
   {
-    "title": "센서 테스트: HuskyLens 카드 인식",
-    "file": "test-husky.ino"
+    "title": "부품 테스트: HuskyLens 카드 인식",
+    "file": "test-husky.ino",
+    "group": "교사용 · 준비와 부품 테스트",
+    "teacher": true
+  },
+  {
+    "title": "실물 펫 운전: 밴드로 펫 로봇 움직이기",
+    "file": "real-band-drive.ino",
+    "group": "교사용 · 준비와 부품 테스트",
+    "teacher": true
+  },
+  {
+    "title": "밴드로 운전하고 카드에 반응하기",
+    "file": "band-drive-cards.ino",
+    "group": "교사용 · 준비와 부품 테스트",
+    "teacher": true
+  },
+  {
+    "title": "중간발표 시연: 운전 + 표정 + 팔",
+    "file": "demo-midterm.ino",
+    "group": "교사용 · 준비와 부품 테스트",
+    "teacher": true
   }
 ]

@@ -14,9 +14,10 @@ arduino-cli config set board_manager.additional_urls https://espressif.github.io
 arduino-cli core update-index
 arduino-cli core install esp32:esp32@3.3.13
 
-Write-Host "[3/5] U8g2 라이브러리"
+Write-Host "[3/5] U8g2, ESP32Servo 라이브러리"
 arduino-cli lib update-index
 arduino-cli lib install U8g2
+arduino-cli lib install ESP32Servo
 
 Write-Host "[4/5] HuskyLens 라이브러리"
 $Libs = Join-Path ([Environment]::GetFolderPath("MyDocuments")) "Arduino\libraries"

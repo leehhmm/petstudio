@@ -70,16 +70,32 @@ Dockerfile을 빌드해 주는 호스팅 서비스(Render, Railway, Fly.io, 학�
 웹페이지 **예제** 메뉴에 나오는 코드는 `server/public/examples/` 폴더에 있습니다.
 
 - 예제 하나 = `.ino` 파일 하나입니다. 파일을 열어 고치면 그대로 예제가 바뀝니다.
-- 메뉴에 보이는 이름과 순서는 `examples/index.json`에서 정합니다.
+- 메뉴에 보이는 이름, 순서, 묶음은 `examples/index.json`에서 정합니다.
   ```json
   [
-    { "title": "밴드로 운전하고 카드에 반응하기", "file": "band-drive-cards.ino", "default": true },
-    { "title": "2주 · 장치가 깨어나다 (빈칸)", "file": "week02-wake.ino" }
+    { "title": "2주 · 장치가 깨어나다", "file": "week02-wake.ino", "group": "1단원 · 신호를 보내다", "answer": "answers/week02-wake.ino", "studentDefault": true },
+    { "title": "밴드 펌웨어", "file": "band-firmware.ino", "group": "교사용 · 준비와 부품 테스트", "teacher": true }
   ]
   ```
-  - `title`: 메뉴에 보이는 이름
-  - `file`: 같은 폴더의 파일 이름 (영어 · 숫자 · `-` 권장)
-  - `"default": true`: 페이지를 처음 열 때 보이는 예제 (하나만)
+  - `title`: 메뉴에 보이는 이름 · `group`: 메뉴에서 묶이는 제목
+  - `file`: 학생이 여는 빈칸 버전 (`___` 와 ❓ 질문)
+  - `answer`: 정답 파일. **교사용 페이지에서만** 예제 아래 '↳ 정답 보기'로 보여요
+  - `"teacher": true`: 교사용 페이지에서만 보이는 예제 (펌웨어, 부품 테스트)
+  - `"default": true` / `"studentDefault": true`: 교사용 / 학생용 페이지를 처음 열 때 보이는 예제
+- 수업 예제를 고칠 때는 학생용 파일과 `answers/` 정답 파일을 같이 고쳐 주세요.
+
+### 학생용 · 교사용 페이지
+
+- `student.html`(= `index.html`): 빈칸 예제만, 정답과 수업 안내는 안 보여요.
+- `teacher.html`: 정답 보기, [수업 안내] 탭(주차별 목표 · 단서 쪽지 · 진행 순서 · 유의점, `examples/notes.json`)이 보여요.
+- 두 파일은 내용이 같고 파일 이름으로 구분해요. `index.html`을 고친 뒤 `scripts/make-pages.sh`를 실행하면 두 파일이 맞춰져요.
+
+### 내가 정한 값
+
+- 예제 맨 위 `int FRONT_ANGLE = ___;` 처럼 대문자 이름의 값은 학생이 실행하거나 올릴 때 공작소가 기억해요(브라우저 저장).
+- 다음 주 예제를 열면 같은 이름의 빈칸이 자동으로 채워지고, [내가 정한 값] 탭에서 고칠 수 있어요.
+- 기억하는 이름 목록은 `index.html`의 `MYV_INFO`에 있어요.
+
 - **추가**: `.ino` 파일을 새로 만들고 `index.json`에 한 줄 추가합니다. 쉼표(`,`)를 빠뜨리지 않게 주의합니다.
 - **삭제**: `index.json`에서 그 줄을 지우고 파일도 지웁니다.
 - GitHub 웹사이트에서 파일을 열고 연필(✏) 버튼으로 고친 뒤 **Commit changes**를 누르면, 1~2분 뒤 GitHub Pages 페이지에 반영됩니다 (Ctrl + F5로 새로 고침).

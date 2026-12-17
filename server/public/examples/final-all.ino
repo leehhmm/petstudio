@@ -1,237 +1,111 @@
-// 완성본: 2~12주 기능을 모두 담은 최종 코드 (최종 시연용)
-// 운전(2·3주) · 표정(4주) · 몸짓과 앱 버튼(5주) · 손길과 기분(6주) · 표정 카드(7주)
-// 운전/카드 모드(8주) · 말 카드 1~13(9·10주) · 나만의 카드 14번과 밤 루틴(11주) · 잘 자 15번(12주)
-// 카드함을 닫으면 운전 모드, 열면 카드 모드예요
+// 최종 완성본 (1~12주 모든 기능 · 최종 시연)
+// 그동안 만든 것을 하나로 합친 완성본이에요. 결석했거나 처음부터 다시 할 때 올려요
+// 맨 위 '내가 정한 값'만 채우면 바로 돌아가요 (공작소가 기억한 값이 있으면 자동으로 채워져요)
+// ▶ ☀ 낮 연습에서 [▶ 가상 실행]으로 먼저 해 보고, ☾ 밤 실전으로 바꿔 [로봇에 올리기]를 눌러요
+
 Pet pet(LION, SIM);
-int mood = 50;      // 6주: 로봇의 기분 (0 ~ 100)
-int step = 0;      // 11주: 밤 루틴이 몇 번째 단계까지 왔는지
 
-void setup() {
-  Serial.begin(115200);
-}
+// ===== 내가 정한 값 (공작소가 기억했다가 다음 주 예제에도 채워 줘요) =====
+int FRONT_ANGLE = ___;   // 2주: 앞으로 가는 기울기 (그 주에 정한 값을 적어요)
+int BACK_ANGLE = ___;   // 2주: 뒤로 가는 기울기 (그 주에 정한 값을 적어요)
+int TURN_ANGLE = ___;   // 2주: 도는 기울기 (그 주에 정한 값을 적어요)
+int GO_SPEED = ___;   // 3주: 앞으로 가는 세기 (그 주에 정한 값을 적어요)
+int BACK_SPEED = ___;   // 4주: 바닥에서 뒤로 가는 세기 (그 주에 정한 값을 적어요)
+int TURN_SPEED = ___;   // 4주: 바닥에서 도는 세기 (그 주에 정한 값을 적어요)
+int STRONG_TILT = ___;   // 5주: 놀라는 기울기 (그 주에 정한 값을 적어요)
+int ARM_UP = ___;   // 6주: 팔 올리는 각도 (그 주에 정한 값을 적어요)
+int ARM_DOWN = ___;   // 6주: 팔 내리는 각도 (그 주에 정한 값을 적어요)
+int WAVE_TIME = ___;   // 6주: 한 번 흔드는 시간 (그 주에 정한 값을 적어요)
+int SOFT_PRESS = ___;   // 7주: 살짝 만진 압력 (그 주에 정한 값을 적어요)
+int HARD_PRESS = ___;   // 7주: 세게 누른 압력 (그 주에 정한 값을 적어요)
 
-// ===== 2주 · 운전: 장치를 기울이면 움직여요 =====
+// ----- 운전 (2주·4주에 만든 것) -----
 void driveByBand() {
-  int p = band.pitch();   // 앞뒤 기울기 (앞으로 숙이면 +)
-  int r = band.roll();    // 좌우 기울기 (오른쪽 +)
-  if (p > 20) {
-    pet.move(180, 180);
-  }
-  else if (p < -20) {
-    pet.move(-220, -220);
-  }
-  else if (r > 20) {
-    pet.move(140, -140);
-  }
-  else if (r < -20) {
-    pet.move(-140, 140);
-  }
-  else {
-    pet.stop();
-  }
+  int p = band.pitch();   // 앞뒤 기울기 (앞 +, 뒤 -)
+  int r = band.roll();    // 좌우 기울기 (오른쪽 +, 왼쪽 -)
+  if (p > FRONT_ANGLE) pet.move(GO_SPEED, GO_SPEED);
+  else if (p < -BACK_ANGLE) pet.move(-BACK_SPEED, -BACK_SPEED);
+  else if (r > TURN_ANGLE) pet.move(TURN_SPEED, -TURN_SPEED);
+  else if (r < -TURN_ANGLE) pet.move(-TURN_SPEED, TURN_SPEED);
+  else pet.stop();
 }
 
-// ===== 4주 · 표정: 상황에 맞는 얼굴 =====
+// ----- 5주: 상황에 맞는 표정 -----
 void faceByMove() {
   int p = band.pitch();
   int r = band.roll();
-  if (abs(p) > 40 || abs(r) > 40) {
-    pet.face("surprised");
-  }
-  else if (abs(p) > 20 || abs(r) > 20) {
-    pet.face("happy");
-  }
-  else {
-    pet.face("normal");
-  }
+  if (abs(p) > STRONG_TILT || abs(r) > STRONG_TILT) pet.face("surprised");
+  else if (abs(p) > FRONT_ANGLE || abs(r) > TURN_ANGLE) pet.face("happy");
+  else pet.face("normal");
 }
 
-// ===== 5주 · 몸짓: 나만의 인사 =====
-void myHello() {
-  pet.face("love");
-  for (int i = 0; i < 3; i++) {
-    pet.rightArm(170);
-    delay(250);
-    pet.rightArm(110);
-    delay(250);
+// ----- 6주에 만든 손 흔들기 (기억나죠?) -----
+void myWave(int times) {
+  for (int i = 0; i < times; i++) {
+    pet.rightArm(ARM_UP);   delay(WAVE_TIME);
+    pet.rightArm(ARM_DOWN); delay(WAVE_TIME);
   }
   pet.rightArm(0);
-  pet.wag(2);
-  pet.face("normal");
 }
 
-// 앱의 [만세] [인사] 버튼
-void doCommand() {
-  int cmd = pet.command();
-  if (cmd == CMD_RAISE) {
-    pet.raise();
-  }
-  if (cmd == CMD_HELLO) {
-    myHello();
-  }
-}
-
-// ===== 6주 · 손길: 세기에 따라 다르게, 기분 모으기 =====
-// 눌렀으면 true, 안 눌렀으면 false 를 돌려줘요
-bool feelTouch() {
-  int f = pet.pressure();
-  if (f > 2000) {          // 세게
-    pet.face("surprised");
-    pet.arms(40, 40);
-    delay(300);
-    pet.arms(0, 0);
-  }
-  else if (f > 800) {      // 보통
-    pet.face("happy");
-    mood = mood + 1;
-  }
-  else if (f > 100) {      // 살짝
-    pet.face("love");
-    pet.wag(1);
-    mood = mood + 2;
-  }
-  else {
-    return false;
-  }
-  if (mood > 80) {
-    pet.raise();
-    mood = 50;
-  }
-  return true;
-}
-
-// ===== 9주 · 말 카드 ①: 안녕 · 반가워 · 놀자 · 신난다 =====
-void sayHello() {          // 안녕: 한 팔로 인사
-  pet.face("happy");
-  pet.wave(2);
-  pet.face("normal");
-}
-void sayWelcome() {        // 반가워: 두 팔 번쩍
+// ----- 10주: 인사 카드 -----
+void sayHello() { pet.face("happy"); myWave(2); pet.face("normal"); }
+void sayWelcome() {
   pet.face("love");
-  pet.raise();
+  for (int i = 0; i < 2; i++) { pet.arms(ARM_UP, ARM_UP); delay(WAVE_TIME); pet.arms(0, 0); delay(WAVE_TIME); }
   pet.face("normal");
 }
-void sayPlay() {           // 놀자: 꼬리 신나게
-  pet.face("happy");
-  pet.wag(5);
-  pet.face("normal");
+void sayPlay() {
+  pet.face("happy"); pet.move(150, -150);
+  for (int i = 0; i < 3; i++) { pet.tail(60); delay(150); pet.tail(120); delay(150); }
+  pet.stop(); pet.tail(90); pet.face("normal");
 }
-void sayExcited() {        // 신난다
-  pet.face("happy");
-  pet.spin();
-  pet.flap(3);
-  pet.face("normal");
-}
+void sayExcited() { pet.face("love"); myWave(3); pet.face("normal"); }
 
-// ===== 10주 · 말 카드 ②: 먹이 · 기다려 · 괜찮아 =====
-void showFood() {          // 먹이: 쪼아 먹는 시늉
-  pet.face("happy");
-  for (int i = 0; i < 3; i++) {
-    pet.forward(150);
-    pet.backward(150);
-  }
-  pet.face("normal");
-}
-void showWait() {          // 기다려: 양팔을 번갈아 천천히
-  pet.stop();
-  for (int i = 0; i < 2; i++) {
-    pet.leftArm(60);
-    delay(600);
-    pet.leftArm(0);
-    pet.rightArm(60);
-    delay(600);
-    pet.rightArm(0);
-  }
-}
-void showOkay() {          // 괜찮아: 멈추고 눈만 천천히 깜빡
-  pet.stop();
-  for (int i = 0; i < 3; i++) {
-    pet.face("blink");
-    delay(800);
-    pet.face("normal");
-    delay(800);
-  }
-}
-
-// ===== 11주 · 나만의 말과 밤 루틴 =====
-void myCard() {            // 14번: 나만의 카드
+// ----- 11주: 돌봄 카드와 나만의 카드 -----
+void sayFood() { pet.face("happy"); pet.arms(90, 90); delay(1500); pet.arms(0, 0); pet.face("normal"); }
+void sayWait() { pet.stop(); pet.face("sleepy"); delay(3000); pet.face("normal"); }
+void sayOkay() {
   pet.face("love");
-  pet.hug();
-  pet.wag(3);
+  for (int i = 0; i < 3; i++) { pet.tail(70); delay(400); pet.tail(110); delay(400); }
+  pet.tail(90); pet.face("normal");
 }
-// 안녕 → 먹이 → 괜찮아 → 14번 을 순서대로 보여 주면 루틴 완성!
-void checkRoutine(int id) {
-  if (step == 0 && id == CARD_HELLO) {
-    step = 1;
-  }
-  else if (step == 1 && id == CARD_FOOD) {
-    step = 2;
-  }
-  else if (step == 2 && id == CARD_OKAY) {
-    step = 3;
-  }
-  else if (step == 3 && id == 14) {
-    pet.dance();
-    Serial.println("밤 루틴 완성!");
-    step = 0;
-  }
-  else if (id >= 7) {
-    step = 0;              // 말 카드 순서가 틀리면 처음부터
-  }
-  Serial.print("밤 루틴 단계 ");
-  Serial.println(step);
+void myCard() { pet.face("love"); myWave(2); }   // 14번: 나만의 행동으로 바꿔요
+
+// ----- 8주: 표정 카드 -----
+void faceCards(int c) {
+  if (c == 1) pet.face("happy");
+  else if (c == 2) pet.face("sad");
+  else if (c == 3) pet.face("surprised");
+  else if (c == 4) pet.face("sleepy");
+  else if (c == 5) pet.face("love");
+  else if (c == 6) pet.face("angry");
 }
 
-// ===== 12주 · 잘 자 (15번 카드) =====
-void goodNight() {
-  pet.stop();
-  pet.face("blink");
-  delay(1000);
-  pet.arms(60, 60);         // 두 팔을 살짝 들었다가
-  delay(800);
-  pet.arms(30, 30);         // 아주 천천히 내려요
-  delay(800);
-  pet.arms(0, 0);
-  pet.wag(1);
-  pet.face("sleepy");
-  delay(3000);
-}
-
-// ===== 7주 · 카드: 보여 준 카드에 반응해요 =====
-void handleCard(int id) {
-  if (id == CARD_HAPPY) pet.face("happy");
-  if (id == CARD_SAD) pet.face("sad");
-  if (id == CARD_SURPRISED) pet.face("surprised");
-  if (id == CARD_SLEEPY) pet.face("sleepy");
-  if (id == CARD_LOVE) pet.face("love");
-  if (id == CARD_ANGRY) pet.face("angry");
-  if (id >= 1 && id <= 6) delay(1500);     // 표정을 잠깐 보여 줘요
-  if (id == CARD_HELLO) sayHello();
-  if (id == CARD_WELCOME) sayWelcome();
-  if (id == CARD_PLAY) sayPlay();
-  if (id == CARD_EXCITED) sayExcited();
-  if (id == CARD_FOOD) showFood();
-  if (id == CARD_WAIT) showWait();
-  if (id == CARD_OKAY) showOkay();
-  if (id == 14) myCard();
-  checkRoutine(id);
-  if (id == 15) goodNight();
+void setup() {
+  myWave(2);
 }
 
 void loop() {
-  // 운전 모드: 장치가 연결돼 있고, 그리고 카드함이 닫혀 있을 때
-  if (band.connected() && !band.lidOpen()) {
-    driveByBand();
-    if (!feelTouch()) {
-      faceByMove();
-    }
+  bool cardMode = band.lidOpen();     // 카드함 열림 = 카드 모드, 닫힘 = 운전 모드
+  int v = pet.pressure();
+
+  if (!cardMode && v < HARD_PRESS) driveByBand();
+  else pet.stop();
+
+  if (cardMode) {
+    int c = pet.card();
+    if (c >= 1 && c <= 6) faceCards(c);
+    else if (c == 7) sayHello();
+    else if (c == 8) sayWelcome();
+    else if (c == 9) sayPlay();
+    else if (c == 10) sayExcited();
+    else if (c == 11) sayFood();
+    else if (c == 12) sayWait();
+    else if (c == 13) sayOkay();
+    else if (c == 14) myCard();
   }
-  // 카드 모드: 카드함을 열었거나 신호가 끊기면
-  else {
-    pet.stop();
-    int id = pet.card();
-    if (id >= 0) handleCard(id);
-  }
-  doCommand();
+  else if (v > SOFT_PRESS) pet.face("love");
+  else faceByMove();
   delay(50);
 }
